@@ -1,0 +1,7 @@
+/vendor/
+/node_modules/
+/.wp-env.override.json
+/dist/
+.DS_Store
+*.log
+.env

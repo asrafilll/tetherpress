@@ -1,0 +1,40 @@
+<?php
+/**
+ * Plugin Name:       TetherPress
+ * Plugin URI:        https://github.com/asrafilll/tetherpress
+ * Description:       Open-source MCP server for WordPress. Any AI agent can work on your site with scoped access, a full change history and one-call undo.
+ * Version:           0.1.0
+ * Requires at least: 6.9
+ * Requires PHP:      8.1
+ * Author:            TetherPress contributors
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       tetherpress
+ *
+ * @package TetherPress
+ */
+
+declare(strict_types=1);
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'TETHERPRESS_VERSION', '0.1.0' );
+define( 'TETHERPRESS_FILE', __FILE__ );
+define( 'TETHERPRESS_DIR', plugin_dir_path( __FILE__ ) );
+
+$tetherpress_autoload = __DIR__ . '/vendor/autoload_packages.php';
+
+if ( ! is_readable( $tetherpress_autoload ) ) {
+	add_action(
+		'admin_notices',
+		static function (): void {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'TetherPress is missing its vendor folder. Run "composer install" or install a release zip.', 'tetherpress' ) . '</p></div>';
+		}
+	);
+	return;
+}
+
+require_once $tetherpress_autoload;
+
+register_activation_hook( __FILE__, array( \TetherPress\Install::class, 'activate' ) );
+add_action( 'plugins_loaded', array( \TetherPress\Plugin::class, 'boot' ) );

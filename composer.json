@@ -1,0 +1,26 @@
+{
+	"name": "tetherpress/tetherpress",
+	"description": "Open-source MCP server for WordPress with scoped access, a change journal and undo.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=8.1",
+		"automattic/jetpack-autoloader": "^6.0",
+		"wordpress/mcp-adapter": "^0.7.3"
+	},
+	"autoload": {
+		"psr-4": {
+			"TetherPress\\": "src/"
+		}
+	},
+	"config": {
+		"platform": {
+			"php": "8.1"
+		},
+		"sort-packages": true,
+		"optimize-autoloader": true,
+		"allow-plugins": {
+			"automattic/jetpack-autoloader": true
+		}
+	}
+}
