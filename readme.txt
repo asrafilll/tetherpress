@@ -1,0 +1,138 @@
+=== TetherPress ===
+Contributors: tetherpress
+Tags: mcp, ai, ai agent, claude, chatgpt
+Requires at least: 6.9
+Tested up to: 6.9
+Requires PHP: 8.1
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Let any AI app work on your WordPress site through MCP. Every change is saved, and you can undo it.
+
+== Description ==
+
+TetherPress connects your WordPress site to the AI app you already use, such as Claude, ChatGPT, Cursor, VS Code with Copilot, Codex or Gemini CLI. It does this through MCP (Model Context Protocol), the open standard these apps use to talk to other tools.
+
+Once connected, you can ask the AI app to do things on your site in plain words: write a draft, fix a typo on a page, tidy up categories, or tell you which plugins are active.
+
+**Everything is allowed, and everything can be undone.**
+
+TetherPress does not ask you to set up permissions. The AI app can use every ability on your site, including abilities added by other plugins. What keeps your site safe is the change history:
+
+* Every change is saved before it happens, with what it looked like before.
+* You can undo any change from the Activity screen, or ask the AI app to undo it.
+* Posts an AI app created go to the trash on undo. Nothing is deleted for good.
+* An AI app can try a change first (a "dry run") and show you the before and after without saving it.
+
+**Off switches when you want them.**
+
+* One switch pauses all AI access to the site.
+* You can turn off any single ability, for example "delete posts".
+* The switches apply everywhere an AI app can reach the site.
+
+**Easy to connect.**
+
+* Paste your site's address into the AI app and sign in with your WordPress account. No passwords to copy, no config files.
+* Claude has a one-click "Add to Claude" button on the TetherPress → Connect screen.
+* For apps that cannot sign in yet, TetherPress shows a ready-to-copy setup with an application password.
+
+**Built for ordinary sites.**
+
+* Works on bare WordPress 6.9 and newer, on shared hosting.
+* A Health check finds common hosting problems (for example a server that removes the login header) and tells you how to fix them.
+* Support for popular page builders, SEO and translation plugins comes as plugin packs that turn on only when that plugin is active.
+
+**No lock-in.**
+
+TetherPress is free and open source (GPLv2 or later). There is no account, no licence key, no upsell and no phone-home.
+
+TetherPress is built on the WordPress Abilities API (part of WordPress 6.9) and the official WordPress MCP Adapter.
+
+Source code and issue tracker: https://github.com/asrafilll/tetherpress
+
+== Installation ==
+
+1. In your WordPress admin, go to Plugins → Add New and search for "TetherPress". Or upload the tetherpress zip under Plugins → Add New → Upload Plugin.
+2. Activate TetherPress.
+3. Open TetherPress in the admin menu and go to Connect.
+4. Pick your AI app and follow the steps on screen. For most apps you paste your site's MCP address, which looks like https://example.com/wp-json/mcp/tetherpress, and then sign in with your WordPress account.
+5. Ask the AI app something simple, like "What is the name of my WordPress site?", to check that it works.
+
+If the connection fails, open TetherPress → Health check. It tests the things that usually go wrong and explains how to fix each one.
+
+Step-by-step guides for each AI app are in the documentation: https://github.com/asrafilll/tetherpress/tree/main/docs/guide
+
+== Frequently Asked Questions ==
+
+= Which AI apps work with TetherPress? =
+
+Any app that supports MCP servers. That includes Claude (web, desktop, phone and Claude Code), ChatGPT, Cursor, VS Code with GitHub Copilot, OpenAI Codex and Gemini CLI. Apps that can add a remote MCP server by URL connect directly. Apps that only run local MCP servers can connect through a small helper (@automattic/mcp-wordpress-remote) and an application password.
+
+= Is my data sent anywhere? =
+
+TetherPress itself sends nothing anywhere. There is no phone-home, no tracking and no account. Your site's content goes only to the AI app you connect, and only when that app asks for it. What the AI app does with that data is covered by that app's own privacy policy.
+
+= Can I undo what the AI app did? =
+
+Yes. Every change made through TetherPress is saved with its previous state. Open TetherPress → Activity, pick the change and choose Undo. You can also ask the AI app to undo it. If someone edited the same item after the AI app did, TetherPress tells you before it undoes anything.
+
+= Can I stop the AI app from doing certain things? =
+
+Yes. TetherPress → Abilities lists everything an AI app can do on your site. Turn off any ability you do not want used. To stop all AI access at once, use the pause switch on the TetherPress home screen.
+
+= Who can connect an AI app? =
+
+Any logged-in user can connect an AI app to their own account. The AI app can only do what that user is allowed to do in WordPress. An editor's AI app cannot change settings that need an administrator.
+
+= What if my host blocks it? =
+
+Some hosts remove the login header that AI apps send, or security plugins turn off application passwords. Open TetherPress → Health check. It finds these problems and shows the fix, often a short snippet for your .htaccess file or a setting to change in your security plugin.
+
+= Does it work on a site on my own computer? =
+
+Apps that run on your computer, such as Claude Code, Cursor or VS Code, can reach a local site. Cloud apps, such as Claude on the web or ChatGPT, cannot reach a site that only runs on your computer. Use a site that is online, or a tunnel, for those.
+
+= Does it work with page builders, SEO or translation plugins? =
+
+Yes. Any plugin that registers abilities with the WordPress Abilities API works right away. For popular plugins that do not do this yet, TetherPress includes plugin packs. A pack turns on only when its plugin is active, and you can switch packs off under TetherPress → Settings.
+
+= Does it cost anything? =
+
+No. TetherPress is free and open source. You may need a paid plan with your AI app to use MCP connections, depending on the app.
+
+= What happens when I delete the plugin? =
+
+Deleting TetherPress from the Plugins screen removes its database tables (change history and activity log) and its settings. Your posts and pages stay as they are.
+
+== Screenshots ==
+
+1. Home: what needs your attention and the latest changes, with the switch that pauses all AI access.
+2. Connect an AI: pick your app, then copy the address or use "Add to Claude".
+3. Sign-in page: the AI app asks to connect, and you allow it with your WordPress account.
+4. Activity: every change an AI app made, newest first.
+5. Change detail: before and after, with the Undo button.
+6. Abilities: everything an AI app can do on your site, each with its own off switch.
+7. Connected apps: the AI apps that can reach your site, and a way to disconnect each one.
+8. Settings: general options and plugin packs.
+9. Health check: tests for common hosting problems, with a fix for each.
+
+== Changelog ==
+
+= 1.0.0 =
+* New: allow-all policy. Every ability is on by default, with no permission tiers or approval prompts.
+* New: off switches. Pause all AI access, or turn off single abilities.
+* New: change history with undo and redo for every change an AI app makes.
+* New: sign in with your WordPress account (OAuth 2.1), including a one-click "Add to Claude" button.
+* New: admin screens for Home, Connect, Activity, Abilities, Connected apps, Settings and Health check.
+* New: Health check that finds common hosting problems and explains the fix.
+* New: plugin packs for popular plugins, turned on only when their plugin is active.
+* New: activity log of every AI call, with secrets removed.
+
+= 0.1.0 =
+* First development release: MCP server, off switches, change journal, undo and core post tools.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+First stable release. Adds sign-in with your WordPress account, the admin screens, undo and redo from the Activity screen, and the Health check.
