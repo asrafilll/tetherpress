@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Runs every check: php -l, phpcs (WordPress standards), phpstan (level 6), phpunit (wp-env tests env).
+# Usage: bin/check [--no-unit]   Uses local php/composer when installed, Docker otherwise.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if command -v php >/dev/null 2>&1; then
+	PHP=(php)
+else
+	PHP=(docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/app -w /app php:8.1-cli php)
+fi
+if command -v composer >/dev/null 2>&1; then
+	COMPOSER=(composer)
+else
+	COMPOSER=(docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app composer:2)
+fi
+WPENV="npx -y @wordpress/env@10"
+
+step() { printf '\n== %s\n' "$1"; }
+
+step "autoloader (new classes need a fresh classmap)"
+"${COMPOSER[@]}" dump-autoload --quiet
+
+step "php -l"
+"${PHP[@]}" -r '
+	$files = array_merge( array( "tetherpress.php", "uninstall.php" ), glob( "src/*.php" ), glob( "src/*/*.php" ), glob( "tests/*.php" ) );
+	$bad = 0;
+	foreach ( $files as $f ) {
+		exec( "php -l " . escapeshellarg( $f ) . " 2>&1", $out, $code );
+		if ( $code ) { echo implode( "\n", $out ), "\n"; $bad++; }
+		$out = array();
+	}
+	echo count( $files ), " files, ", $bad, " with syntax errors\n";
+	exit( $bad ? 1 : 0 );'
+
+step "phpcs (WordPress Coding Standards)"
+"${PHP[@]}" -d memory_limit=1G vendor/bin/phpcs -q
+
+step "phpstan (level 6)"
+"${PHP[@]}" -d memory_limit=2G vendor/bin/phpstan analyse --no-progress --memory-limit=2G
+
+if [ "${1:-}" = "--no-unit" ]; then
+	exit 0
+fi
+
+step "phpunit (wp-env tests environment)"
+$WPENV run tests-cli --env-cwd="wp-content/plugins/$(basename "$PWD")" vendor/bin/phpunit

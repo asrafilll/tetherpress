@@ -159,7 +159,8 @@ final class ChangeSet {
 	 * @throws \InvalidArgumentException When the type is not registered.
 	 */
 	private function record( string $type, string $key, $before, bool $existed ): void {
-		Journal::adapter( $type ); // Throws for unknown types, which rolls the write back.
+		Journal::adapter( $type );
+		// Throws for unknown types, which rolls the write back.
 		$id = $type . "\0" . $key;
 		if ( isset( $this->rows[ $id ] ) ) {
 			return;

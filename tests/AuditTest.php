@@ -104,7 +104,15 @@ final class AuditTest extends TestCase {
 		$this->assertSame( 'Claude Desktop', $this->audit_rows( 'tetherpress/site-info' )[0]['client'] );
 		$this->assertSame( 'Claude Desktop', Journal::get( $result['change_id'] )['client'] );
 		$this->assertSame( 1, Journal::recent( array( 'client' => 'Claude Desktop' ) )['total'] );
-		$this->assertSame( 1, Audit::recent( array( 'client' => 'Claude Desktop', 'ability' => 'tetherpress/site-info' ) )['total'] );
+		$this->assertSame(
+			1,
+			Audit::recent(
+				array(
+					'client'  => 'Claude Desktop',
+					'ability' => 'tetherpress/site-info',
+				)
+			)['total']
+		);
 	}
 
 	public function test_recent_and_failures(): void {

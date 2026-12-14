@@ -42,7 +42,7 @@ final class Install {
 	/** Removes what older versions created: the rate-limit table and the site lock options. */
 	private static function drop_removed(): void {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from $wpdb->prefix.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.NotPrepared -- Table name is built from $wpdb->prefix.
 		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::table( 'rate' ) );
 		foreach ( array( 'tetherpress_site_host', 'tetherpress_allowed_tiers', 'tetherpress_rate_limit', 'tetherpress_tier_overrides' ) as $old ) {
 			delete_option( $old );

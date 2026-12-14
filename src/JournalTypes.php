@@ -286,9 +286,9 @@ final class JournalTypes {
 		if ( ! $table ) {
 			return null;
 		}
-		$column  = sanitize_key( $meta_type . '_id' );
-		$id_col  = 'user' === $meta_type ? 'umeta_id' : 'meta_id';
-		$values  = $wpdb->get_col(
+		$column = sanitize_key( $meta_type . '_id' );
+		$id_col = 'user' === $meta_type ? 'umeta_id' : 'meta_id';
+		$values = $wpdb->get_col(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core meta table and column names.
 			$wpdb->prepare( "SELECT meta_value FROM {$table} WHERE {$column} = %d AND meta_key = %s ORDER BY {$id_col}", $id, $meta_key )
 		);
@@ -415,10 +415,11 @@ final class JournalTypes {
 		$raw      = (string) $before['value'];
 		$autoload = (string) ( $before['autoload'] ?? 'auto' );
 		$current  = self::option_current( $name );
-		if ( $current === array(
+		$wanted   = array(
 			'value'    => $raw,
 			'autoload' => $autoload,
-		) ) {
+		);
+		if ( $wanted === $current ) {
 			return true;
 		}
 
@@ -592,7 +593,7 @@ final class JournalTypes {
 	 */
 	private static function term_recreate( int $id, array $before ) {
 		global $wpdb;
-		$ok = $wpdb->insert(
+		$ok       = $wpdb->insert(
 			$wpdb->terms,
 			array(
 				'term_id'    => $id,
@@ -601,7 +602,7 @@ final class JournalTypes {
 				'term_group' => (int) $before['term_group'],
 			)
 		);
-		$tt = array(
+		$tt       = array(
 			'term_id'     => $id,
 			'taxonomy'    => $before['taxonomy'],
 			'description' => $before['description'],

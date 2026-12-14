@@ -488,7 +488,7 @@ final class Posts {
 				'before' => self::clip( $old ),
 				'after'  => self::clip( $new ),
 			);
-		}
+		}//end foreach
 
 		$date_ts = null;
 		if ( isset( $input['date'] ) && '' !== (string) $input['date'] ) {

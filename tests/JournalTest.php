@@ -83,7 +83,16 @@ final class JournalTest extends TestCase {
 				add_post_meta( $id, $key, wp_slash( self::pick() ) );
 				add_post_meta( $id, $key, wp_slash( self::pick() ) );
 			} elseif ( 2 === $shape ) {
-				add_post_meta( $id, $key, wp_slash( array( 'a' => self::pick(), 'b' => array( self::pick(), 7, true, null, 1.5 ) ) ) );
+				add_post_meta(
+					$id,
+					$key,
+					wp_slash(
+						array(
+							'a' => self::pick(),
+							'b' => array( self::pick(), 7, true, null, 1.5 ),
+						)
+					)
+				);
 			} elseif ( 3 === $shape ) {
 				add_post_meta( $id, $key, wp_slash( self::pick() ) );
 			}
@@ -279,7 +288,7 @@ final class JournalTest extends TestCase {
 				return array();
 			}
 		);
-		$set = Journal::get( $result['change_id'] );
+		$set    = Journal::get( $result['change_id'] );
 		$this->assertSame( 'test/update', $set['ability'] );
 		$this->assertSame( 'active', $set['status'] );
 		$this->assertSame( 'post:' . $id, $set['rows'][0]['row'] );

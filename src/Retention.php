@@ -21,7 +21,7 @@ final class Retention {
 
 	/** Hooks the cron job and makes sure it is scheduled. */
 	public static function register(): void {
-		add_action( self::HOOK, array( self::class, 'prune' ) );
+		add_action( self::HOOK, array( self::class, 'run' ) );
 		add_action( 'init', array( self::class, 'schedule' ) );
 	}
 
@@ -35,6 +35,11 @@ final class Retention {
 	/** Removes the scheduled job. */
 	public static function unschedule(): void {
 		wp_clear_scheduled_hook( self::HOOK );
+	}
+
+	/** Cron callback. */
+	public static function run(): void {
+		self::prune();
 	}
 
 	/**

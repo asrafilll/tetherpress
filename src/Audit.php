@@ -101,14 +101,12 @@ final class Audit {
 	 */
 	public static function after( string $name, $input, $result ): void {
 		unset( $input, $result );
-		for ( $i = count( self::$open ) - 1; $i >= 0; $i-- ) {
+		$top = count( self::$open ) - 1;
+		for ( $i = $top; $i >= 0; $i-- ) {
 			if ( self::$open[ $i ]['name'] !== $name ) {
 				continue;
 			}
-			while ( count( self::$open ) - 1 > $i ) {
-				$orphan = end( self::$open );
-				self::finish( $orphan['token'], 'error', __( 'Ended without a result.', 'tetherpress' ) );
-			}
+			self::close_from( $i + 1, __( 'Ended without a result.', 'tetherpress' ) );
 			self::finish( self::$open[ $i ]['token'], 'done', '' );
 			return;
 		}
@@ -211,9 +209,9 @@ final class Audit {
 	 * @param string $reason Error text.
 	 */
 	private static function close_from( int $mark, string $reason ): void {
-		while ( count( self::$open ) > $mark ) {
-			$entry = end( self::$open );
-			self::finish( $entry['token'], 'error', '' !== $reason ? $reason : __( 'Ended without a result.', 'tetherpress' ) );
+		$reason = '' !== $reason ? $reason : __( 'Ended without a result.', 'tetherpress' );
+		foreach ( array_reverse( array_slice( self::$open, $mark ) ) as $entry ) {
+			self::finish( $entry['token'], 'error', $reason );
 		}
 	}
 
@@ -260,7 +258,7 @@ final class Audit {
 				error_log( sprintf( 'TetherPress: %s failed: %s', $entry['name'], $detail ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Opt-in developer log.
 			}
 			return;
-		}
+		}//end foreach
 	}
 
 	/** Writes the Gate's denials for this request, once per ability. */
@@ -324,7 +322,8 @@ final class Audit {
 		$session = isset( $_SERVER['HTTP_MCP_SESSION_ID'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_MCP_SESSION_ID'] ) ) : '';
 		$user    = get_current_user_id();
 		$class   = '\WP\MCP\Transport\Infrastructure\SessionManager';
-		if ( '' === $session || ! $user || ! class_exists( $class ) || ! method_exists( $class, 'get_all_user_sessions' ) ) {
+		// @phpstan-ignore function.alreadyNarrowedType (The MCP Adapter plugin may load an older version.)
+		if ( '' === $session || ! $user || ! is_callable( $class . '::get_all_user_sessions' ) ) {
 			return '';
 		}
 		try {
@@ -455,7 +454,8 @@ final class Audit {
 
 		$count_sql = "SELECT COUNT(*) FROM {$table} WHERE {$sql_where}";
 		$total     = (int) $wpdb->get_var( $args ? $wpdb->prepare( $count_sql, $args ) : $count_sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed fragments with placeholders.
-		$rows      = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$sql_where} ORDER BY id DESC LIMIT %d OFFSET %d", array_merge( $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed fragments with placeholders.
+		$list_sql  = "SELECT * FROM {$table} WHERE {$sql_where} ORDER BY id DESC LIMIT %d OFFSET %d";
+		$rows      = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed fragments with placeholders.
 
 		return array(
 			'items' => array_map( array( self::class, 'format' ), is_array( $rows ) ? $rows : array() ),
@@ -472,7 +472,7 @@ final class Audit {
 	public static function failures( int $since_ts ): array {
 		global $wpdb;
 		$table = Install::table( 'audit' );
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE status IN ('error','denied') AND created_at >= %s ORDER BY id DESC LIMIT 200", gmdate( 'Y-m-d H:i:s', $since_ts ) ), ARRAY_A );
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE status IN (%s, %s) AND created_at >= %s ORDER BY id DESC LIMIT 200", 'error', 'denied', gmdate( 'Y-m-d H:i:s', $since_ts ) ), ARRAY_A );
 		return array_map( array( self::class, 'format' ), is_array( $rows ) ? $rows : array() );
 	}
 

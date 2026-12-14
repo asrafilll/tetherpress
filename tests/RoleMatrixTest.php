@@ -59,8 +59,8 @@ final class RoleMatrixTest extends TestCase {
 	 * @param array<string,bool> $expected Expected outcome per action.
 	 */
 	public function test_role_matrix( string $role, array $expected ): void {
-		$admin = $this->login( 'administrator' );
-		$other = self::factory()->post->create(
+		$admin        = $this->login( 'administrator' );
+		$other        = self::factory()->post->create(
 			array(
 				'post_status' => 'publish',
 				'post_author' => $admin,
@@ -79,14 +79,14 @@ final class RoleMatrixTest extends TestCase {
 		$user   = $this->login( $role );
 		$actual = array();
 
-		$created           = $this->run_ability(
+		$created          = $this->run_ability(
 			'tetherpress/create-post',
 			array(
 				'title'  => 'Mine',
 				'status' => 'draft',
 			)
 		);
-		$actual['create']  = is_array( $created );
+		$actual['create'] = is_array( $created );
 		if ( is_array( $created ) ) {
 			$own        = (int) $created['id'];
 			$own_change = $created['change_id'];

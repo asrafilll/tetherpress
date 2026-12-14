@@ -72,7 +72,7 @@ final class PostsTest extends TestCase {
 		$this->assertSame( str_replace( 'T', ' ', $date ) . ':00', get_post( $future['id'] )->post_date );
 
 		// Existing draft with a past date cannot be scheduled without a new date.
-		$draft = self::factory()->post->create(
+		$draft   = self::factory()->post->create(
 			array(
 				'post_status' => 'draft',
 				'post_date'   => '2020-01-01 10:00:00',

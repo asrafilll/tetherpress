@@ -170,7 +170,11 @@ final class Journal {
 		unset( self::$children[ $cs->id() ] );
 
 		if ( is_wp_error( $result ) ) {
-			$wpdb->query( $own ? 'ROLLBACK' : "ROLLBACK TO SAVEPOINT {$savepoint}" );
+			if ( $own ) {
+				$wpdb->query( 'ROLLBACK' );
+			} else {
+				$wpdb->query( "ROLLBACK TO SAVEPOINT {$savepoint}" );
+			}
 			// Tables without transactions keep their rows; remove them so no change_id points to a half write.
 			foreach ( array_merge( array( $cs ), $children ) as $set ) {
 				$wpdb->delete( Install::table( 'changes' ), array( 'change_set' => $set->id() ) );
@@ -180,8 +184,8 @@ final class Journal {
 		}
 
 		if ( $depth > 0 ) {
-			$parent                                   = self::$stack[ $depth - 1 ];
-			self::$children[ $parent->id() ]          = array_merge( self::$children[ $parent->id() ] ?? array(), array( $cs ), $children );
+			$parent                          = self::$stack[ $depth - 1 ];
+			self::$children[ $parent->id() ] = array_merge( self::$children[ $parent->id() ] ?? array(), array( $cs ), $children );
 		}
 		foreach ( array_merge( array( $cs ), $children ) as $set ) {
 			self::flush( $set );
@@ -249,7 +253,7 @@ final class Journal {
 			if ( 1 !== $ok ) {
 				return new WP_Error( 'tetherpress_journal_failed', __( 'Could not save the change history, so nothing was changed.', 'tetherpress' ) );
 			}
-		}
+		}//end foreach
 
 		$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE change_set = %s", $cs->id() ) );
 		if ( count( $rows ) !== $count ) {
@@ -465,8 +469,8 @@ final class Journal {
 			array_push( $args, $like, $like, $like, trim( (string) $filters['search'] ) );
 		}
 
-		$per_page = max( 1, min( 100, (int) ( $filters['per_page'] ?? 20 ) ) );
-		$page     = max( 1, (int) ( $filters['page'] ?? 1 ) );
+		$per_page  = max( 1, min( 100, (int) ( $filters['per_page'] ?? 20 ) ) );
+		$page      = max( 1, (int) ( $filters['page'] ?? 1 ) );
 		$sql_where = implode( ' AND ', $where );
 
 		$total_sql = "SELECT COUNT(DISTINCT change_set) FROM {$table} WHERE {$sql_where}";
@@ -499,7 +503,7 @@ final class Journal {
 				'labels'     => array_slice( $labels, 0, 5 ),
 				'summary'    => self::summary( $labels, $objects ),
 			);
-		}
+		}//end foreach
 		return array(
 			'items' => $items,
 			'total' => $total,
@@ -537,9 +541,9 @@ final class Journal {
 			'rows'           => array(),
 		);
 		foreach ( $rows as $row ) {
-			$before         = self::row_before( $row );
+			$before          = self::row_before( $row );
 			list( , $after ) = self::row_after( $row );
-			$item           = array(
+			$item            = array(
 				'row'         => self::row_key( $row ),
 				'object_type' => $row['object_type'],
 				'object_id'   => (int) $row['object_id'],
@@ -584,7 +588,8 @@ final class Journal {
 	private static function row_conflict( array $row, ?array $fields ): ?array {
 		list( $known, $after ) = self::row_after( $row );
 		if ( ! $known ) {
-			return null; // Rows from 0.1.x have no after-state to compare with.
+			return null;
+			// Rows from 0.1.x have no after-state to compare with.
 		}
 		$type = (string) $row['object_type'];
 		$key  = self::adapter_key( $row );
@@ -658,7 +663,7 @@ final class Journal {
 		$post_id = 'post' === $row['object_type'] || 'meta:post' === $row['object_type'] ? (int) $row['object_id'] : 0;
 		if ( $post_id ) {
 			list( , $after ) = self::row_after( $row );
-			$revisions = wp_get_post_revisions(
+			$revisions       = wp_get_post_revisions(
 				$post_id,
 				array(
 					'posts_per_page' => 1,
@@ -666,13 +671,19 @@ final class Journal {
 					'order'          => 'DESC',
 				)
 			);
-			$revision  = $revisions ? reset( $revisions ) : null;
+			$revision        = $revisions ? reset( $revisions ) : null;
 			// The newest revision mirrors the post after its last save. If it matches what this
 			// change wrote, the revision is ours; otherwise someone saved after us.
-			$ours = is_array( $after ) && $revision
-				&& $revision->post_title === ( $after['post_title'] ?? null )
-				&& $revision->post_content === ( $after['post_content'] ?? null )
-				&& $revision->post_excerpt === ( $after['post_excerpt'] ?? null );
+			$ours = false;
+			if ( is_array( $after ) && $revision ) {
+				$wrote = array_intersect_key( $after, array_flip( array( 'post_title', 'post_content', 'post_excerpt' ) ) );
+				$saved = array(
+					'post_title'   => $revision->post_title,
+					'post_content' => $revision->post_content,
+					'post_excerpt' => $revision->post_excerpt,
+				);
+				$ours  = array_intersect_key( $saved, $wrote ) === $wrote;
+			}
 			if ( $revision && ! $ours && $revision->post_modified_gmt >= $row['created_at'] ) {
 				return array(
 					'changed_by' => array(
@@ -695,7 +706,7 @@ final class Journal {
 					'changed_at' => self::iso( $modified ),
 				);
 			}
-		}
+		}//end if
 		return array(
 			'changed_by' => null,
 			'changed_at' => null,
@@ -718,7 +729,7 @@ final class Journal {
 		$table   = Install::table( 'changes' );
 		$dry_run = ! empty( $opts['dry_run'] );
 		$force   = ! empty( $opts['force'] );
-		$only    = array_values( array_filter( array_map( 'strval', (array) ( $opts['only'] ?? array() ) ), 'strlen' ) );
+		$only    = array_values( array_filter( array_map( 'strval', (array) ( $opts['only'] ?? array() ) ), static fn( string $item ): bool => '' !== $item ) );
 
 		$rows = self::rows( $change_id );
 		if ( ! $rows ) {
@@ -727,7 +738,7 @@ final class Journal {
 		if ( null !== $rows[0]['undone_at'] ) {
 			return new WP_Error( 'tetherpress_already_undone', __( 'That change was already undone.', 'tetherpress' ), array( 'status' => 409 ) );
 		}
-		if ( (int) $rows[0]['user_id'] !== get_current_user_id() && ! current_user_can( 'manage_options' ) ) {
+		if ( get_current_user_id() !== (int) $rows[0]['user_id'] && ! current_user_can( 'manage_options' ) ) {
 			return new WP_Error( 'tetherpress_forbidden', __( 'Only an administrator can undo another user\'s changes.', 'tetherpress' ), array( 'status' => 403 ) );
 		}
 
@@ -836,7 +847,7 @@ final class Journal {
 					if ( isset( $adapter['flush'] ) ) {
 						( $adapter['flush'] )( $step['key'] );
 					}
-				}
+				}//end foreach
 
 				// Postcondition: every object is back to its earlier state, or nothing is.
 				foreach ( $plan as $i => $step ) {
@@ -936,7 +947,7 @@ final class Journal {
 				'before'  => self::row_before( $row ),
 				'fields'  => $fields,
 			);
-		}
+		}//end foreach
 
 		$unknown = array_diff( $keys_only, $matched );
 		if ( $unknown ) {

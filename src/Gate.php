@@ -111,7 +111,7 @@ final class Gate {
 		}
 
 		$uri   = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$route = isset( $_GET['rest_route'] ) ? (string) wp_unslash( $_GET['rest_route'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$route = isset( $_GET['rest_route'] ) ? (string) wp_unslash( $_GET['rest_route'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only routing check.
 		if ( str_contains( $uri, '/' . rest_get_url_prefix() . '/mcp/' ) || str_starts_with( $route, '/mcp/' ) ) {
 			$is_agent = true;
 		}
@@ -120,6 +120,7 @@ final class Gate {
 	}
 
 	private static function is_stdio_mcp(): bool {
+		// @phpstan-ignore function.impossibleType (WP-CLI is not in the stubs.)
 		if ( ! class_exists( '\WP_CLI' ) || ! method_exists( '\WP_CLI', 'get_runner' ) ) {
 			return false;
 		}
@@ -131,7 +132,10 @@ final class Gate {
 		return self::$tiers[ $name ] ?? 'write';
 	}
 
-	/** @param array<string, mixed> $args */
+	/**
+	 * @param string               $name Ability name.
+	 * @param array<string, mixed> $args Ability args.
+	 */
 	private static function tier_from_args( string $name, array $args ): string {
 		$annotations = $args['meta']['annotations'] ?? array();
 		$tier        = 'write';
