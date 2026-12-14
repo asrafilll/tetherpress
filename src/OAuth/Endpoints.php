@@ -174,7 +174,7 @@ final class Endpoints {
 	 */
 	public static function pre_serve( $served, $result, WP_REST_Request $request ): bool {
 		$route = $request->get_route();
-		if ( Http::is_cors_route( $route ) || Auth::is_protected_route( $route ) ) {
+		if ( Http::is_cors_route( $route ) ) {
 			Http::send_cors();
 		}
 		if ( $served || ! $result instanceof WP_REST_Response ) {
