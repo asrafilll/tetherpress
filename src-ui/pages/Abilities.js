@@ -30,8 +30,6 @@ import { Skeleton } from '../components/ui/skeleton';
 import { ConfirmDialog } from '../components/ui/alert-dialog';
 import { notify } from '../components/ui/toast';
 
-const PREVIEW = 4;
-
 function Tier( { tier } ) {
 	const spec = {
 		read: {
@@ -112,112 +110,115 @@ function Count( { on, total } ) {
 function Group( {
 	group,
 	abilities,
-	expanded,
-	onExpand,
+	open,
+	locked,
+	onOpenChange,
 	onToggle,
 	onToggleGroup,
-	forceOpen,
 } ) {
-	// Short lists show in full; "Show 1 more" would only hide one row.
-	const open = expanded || forceOpen || abilities.length <= PREVIEW + 2;
-	const shown = open ? abilities : abilities.slice( 0, PREVIEW );
-	const more =
-		abilities.length <= PREVIEW + 2 ? 0 : abilities.length - PREVIEW;
+	const listId = `tp-group-list-${ group.id }`;
+	const Chevron = open ? ChevronUp : ChevronDown;
+	const heading = (
+		<>
+			<span
+				className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] font-display text-17 font-bold text-white"
+				style={ { background: group.color } }
+				aria-hidden="true"
+			>
+				{ group.letter }
+			</span>
+			<span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+				<span
+					className="truncate font-display text-15 font-bold text-ink"
+					title={ group.name }
+				>
+					{ group.name }
+				</span>
+				{ group.description && (
+					<span className="truncate text-13 font-normal text-ink3">
+						{ group.description }
+					</span>
+				) }
+			</span>
+		</>
+	);
 	return (
 		<Card
 			as="section"
 			className="overflow-hidden"
 			aria-labelledby={ `tp-group-${ group.id }` }
 		>
-			<div className="flex items-center gap-3.5 px-5 py-4">
-				<span
-					className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] font-display text-17 font-bold text-white"
-					style={ { background: group.color } }
-					aria-hidden="true"
+			<div className="flex items-center gap-3.5 px-5 py-4 max-sm:gap-2.5 max-sm:px-4">
+				<h2
+					id={ `tp-group-${ group.id }` }
+					className="m-0 flex min-w-0 flex-1"
 				>
-					{ group.letter }
-				</span>
-				<div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-					<h2
-						id={ `tp-group-${ group.id }` }
-						className="truncate font-display text-15 font-bold text-ink"
-						title={ group.name }
-					>
-						{ group.name }
-					</h2>
-					{ group.description && (
-						<p className="truncate text-13 text-ink3">
-							{ group.description }
-						</p>
+					{ locked ? (
+						<span className="flex min-w-0 flex-1 items-center gap-3.5">
+							{ heading }
+						</span>
+					) : (
+						<button
+							type="button"
+							className="-m-1.5 flex min-w-0 flex-1 items-center gap-3.5 rounded-lg p-1.5 text-left hover:bg-line-soft"
+							aria-expanded={ open }
+							aria-controls={ listId }
+							onClick={ () => onOpenChange( group.id, ! open ) }
+						>
+							{ heading }
+							<Chevron
+								className="h-4 w-4 shrink-0 text-ink3"
+								aria-hidden="true"
+							/>
+							<span className="sr-only">
+								{ open
+									? __( 'Hide the list', 'tetherpress' )
+									: __( 'Show the list', 'tetherpress' ) }
+							</span>
+						</button>
 					) }
-				</div>
+				</h2>
 				<Count on={ group.on } total={ group.total } />
 				<Switch
 					checked={ group.on > 0 }
 					onCheckedChange={ ( v ) => onToggleGroup( group, v ) }
 					aria-label={
-						/* translators: %s: plugin name. */ sprintf(
-							__( 'All %s abilities', 'tetherpress' ),
+						/* translators: %s: group or plugin name. */ sprintf(
+							__( 'Everything in %s', 'tetherpress' ),
 							group.name
 						)
 					}
 				/>
 			</div>
-			<ul className="pb-2 pl-[74px] pr-5 max-sm:pl-5">
-				{ shown.map( ( a ) => (
-					<li
-						key={ a.name }
-						className="flex items-center gap-3 border-t border-line-soft py-[11px]"
-					>
-						<span
-							className={ cn(
-								'min-w-0 flex-1 text-14 font-medium [overflow-wrap:anywhere]',
-								a.enabled ? 'text-ink' : 'text-ink3'
-							) }
-							title={ a.description || a.name }
+			{ open && (
+				<ul
+					id={ listId }
+					className="pb-2 pl-[74px] pr-5 max-sm:pl-4 max-sm:pr-4"
+				>
+					{ abilities.map( ( a ) => (
+						<li
+							key={ a.name }
+							className="flex items-center gap-3 border-t border-line-soft py-[11px]"
 						>
-							{ a.label }
-						</span>
-						<Tier tier={ a.tier } />
-						<Switch
-							checked={ a.enabled }
-							onCheckedChange={ ( v ) => onToggle( a, v ) }
-							aria-label={ a.label }
-						/>
-					</li>
-				) ) }
-				{ more > 0 && ! forceOpen && (
-					<li className="border-t border-line-soft">
-						<button
-							type="button"
-							className="flex items-center gap-1.5 rounded py-2.5 text-13 font-semibold text-accent hover:text-accent-ink"
-							aria-expanded={ open }
-							onClick={ () => onExpand( group.id ) }
-						>
-							{ open
-								? __( 'Show less', 'tetherpress' )
-								: sprintf(
-										/* translators: %s: number. */ __(
-											'Show %s more',
-											'tetherpress'
-										),
-										num( more )
-								  ) }
-							{ open ? (
-								<ChevronUp
-									className="h-3.5 w-3.5"
-									aria-hidden="true"
-								/>
-							) : (
-								<ChevronDown
-									className="h-3.5 w-3.5"
-									aria-hidden="true"
-								/>
-							) }
-						</button>
-					</li>
-				) }
-			</ul>
+							<span
+								className={ cn(
+									'min-w-0 flex-1 text-14 font-medium [overflow-wrap:anywhere]',
+									a.enabled ? 'text-ink' : 'text-ink3'
+								) }
+								title={ a.description || a.name }
+							>
+								{ a.label }
+							</span>
+							<Tier tier={ a.tier } />
+							<Switch
+								checked={ a.enabled }
+								onCheckedChange={ ( v ) => onToggle( a, v ) }
+								aria-label={ a.label }
+							/>
+						</li>
+					) ) }
+				</ul>
+			) }
 		</Card>
 	);
 }
@@ -259,6 +260,8 @@ export default function Abilities() {
 	const [ busy, setBusy ] = useState( false );
 
 	const q = search.trim().toLowerCase();
+	// While searching or filtering by on/off, every matching group is open.
+	const filtering = !! q || state !== 'any';
 	const groups = useMemo( () => {
 		if ( ! data ) {
 			return [];
@@ -389,6 +392,8 @@ export default function Abilities() {
 	};
 
 	const allOff = data && data.total > 0 && data.on === 0;
+	const allOpen =
+		groups.length > 0 && groups.every( ( g ) => expanded[ g.group.id ] );
 	const head = (
 		<PageHead
 			title={ __( 'Abilities', 'tetherpress' ) }
@@ -680,6 +685,28 @@ export default function Abilities() {
 						},
 					] }
 				/>
+				{ ! filtering && groups.length > 1 && (
+					<button
+						type="button"
+						className="ml-auto rounded px-1 py-2 text-13 font-semibold text-accent hover:text-accent-ink max-sm:ml-0"
+						onClick={ () =>
+							setExpanded(
+								allOpen
+									? {}
+									: Object.fromEntries(
+											groups.map( ( g ) => [
+												g.group.id,
+												true,
+											] )
+									  )
+							)
+						}
+					>
+						{ allOpen
+							? __( 'Close all groups', 'tetherpress' )
+							: __( 'Open all groups', 'tetherpress' ) }
+					</button>
+				) }
 			</div>
 
 			{ groups.length ? (
@@ -688,12 +715,16 @@ export default function Abilities() {
 						key={ group.id }
 						group={ group }
 						abilities={ abilities }
-						forceOpen={ !! q || state !== 'any' }
-						expanded={ !! expanded[ group.id ] }
-						onExpand={ ( id ) =>
+						locked={ filtering || groups.length === 1 }
+						open={
+							filtering ||
+							groups.length === 1 ||
+							!! expanded[ group.id ]
+						}
+						onOpenChange={ ( id, value ) =>
 							setExpanded( ( e ) => ( {
 								...e,
-								[ id ]: ! e[ id ],
+								[ id ]: value,
 							} ) )
 						}
 						onToggle={ toggle }
