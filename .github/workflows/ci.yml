@@ -13,10 +13,8 @@ concurrency:
 permissions:
   contents: read
 
-# All jobs run on the owner's self-hosted runner (server "terabithia").
-# The repo is public, so pull requests from forks are skipped here: running
-# untrusted code on a self-hosted machine is unsafe. A maintainer can push the
-# branch to this repo to run CI on it.
+# All jobs run on GitHub-hosted runners (free for public repos), so pull
+# requests from forks are checked too.
 #
 # Docker runs PHP, Composer and WP-CLI; every container runs as the runner's
 # user so the workspace never fills with root-owned files.
@@ -24,8 +22,7 @@ permissions:
 jobs:
   lint:
     name: PHP lint (${{ matrix.php }})
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -41,8 +38,7 @@ jobs:
 
   check:
     name: Checks (bin/check)
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -67,8 +63,7 @@ jobs:
 
   smoke:
     name: Smoke test (wp-env)
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -100,8 +95,7 @@ jobs:
   build-zip:
     name: Build zip
     needs: [lint]
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

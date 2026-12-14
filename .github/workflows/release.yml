@@ -14,7 +14,7 @@ concurrency:
 jobs:
   release:
     name: Build zip and attach to the GitHub Release
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
