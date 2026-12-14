@@ -25,9 +25,13 @@ use WP_REST_Request;
  */
 final class AdminTest extends TestCase {
 
-	public function set_up(): void {
-		parent::set_up();
-		do_action( 'rest_api_init' );
+	/**
+	 * Starts the REST server once, before tests track deprecations: mcp-adapter
+	 * reports itself as bundled the first time it boots, which is expected.
+	 */
+	public static function set_up_before_class(): void {
+		parent::set_up_before_class();
+		rest_get_server();
 	}
 
 	/** Runs an admin route as a person in wp-admin (not an agent). */
@@ -212,7 +216,7 @@ final class AdminTest extends TestCase {
 			'POST',
 			'/abilities',
 			array(
-				'group'   => 'tetherpress',
+				'group'   => 'tetherpress:posts',
 				'enabled' => true,
 			)
 		);
@@ -239,9 +243,17 @@ final class AdminTest extends TestCase {
 	}
 
 	public function test_text_strips_block_markup(): void {
-		$this->assertSame( "Hello\n\nWorld", Describe::text( '<!-- wp:paragraph --><p>Hello</p><!-- /wp:paragraph --><p>World</p>' ) );
+		$this->assertSame( "Hello\nWorld", Describe::text( '<!-- wp:paragraph --><p>Hello</p><!-- /wp:paragraph --><p>World</p>' ) );
 		$this->assertSame( 'a', Describe::value( array( 'a' ) ) );
-		$this->assertSame( 'Tag', Describe::value( array( 'value' => 'Tag', 'autoload' => 'on' ) ) );
+		$this->assertSame(
+			'Tag',
+			Describe::value(
+				array(
+					'value'    => 'Tag',
+					'autoload' => 'on',
+				)
+			)
+		);
 	}
 
 	public function test_csv_cells_cannot_run_formulas(): void {

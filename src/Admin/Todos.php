@@ -81,7 +81,7 @@ final class Todos {
 					),
 					'dismissible' => true,
 				);
-			}
+			}//end foreach
 			if ( $other ) {
 				$todos[] = array(
 					'id'          => 'health-' . md5( implode( ',', array_column( $other, 'id' ) ) ),
@@ -101,7 +101,7 @@ final class Todos {
 					'dismissible' => true,
 				);
 			}
-		}
+		}//end if
 
 		$recent = ChangeLog::list(
 			array(

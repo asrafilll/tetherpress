@@ -118,9 +118,11 @@ function Group( {
 	onToggleGroup,
 	forceOpen,
 } ) {
-	const open = expanded || forceOpen;
+	// Short lists show in full; "Show 1 more" would only hide one row.
+	const open = expanded || forceOpen || abilities.length <= PREVIEW + 2;
 	const shown = open ? abilities : abilities.slice( 0, PREVIEW );
-	const more = abilities.length - PREVIEW;
+	const more =
+		abilities.length <= PREVIEW + 2 ? 0 : abilities.length - PREVIEW;
 	return (
 		<Card
 			as="section"
@@ -504,12 +506,27 @@ export default function Abilities() {
 					</div>
 					<Button
 						onClick={ () => {
-							setPlugin( n.group );
+							const ids = n.groups || [ n.group ];
+							setPlugin( ids.length === 1 ? ids[ 0 ] : 'all' );
 							setExpanded( ( e ) => ( {
 								...e,
-								[ n.group ]: true,
+								...Object.fromEntries(
+									ids.map( ( id ) => [ id, true ] )
+								),
 							} ) );
 							dismissNew();
+							setTimeout(
+								() =>
+									document
+										.getElementById(
+											`tp-group-${ ids[ 0 ] }`
+										)
+										?.scrollIntoView( {
+											behavior: 'smooth',
+											block: 'start',
+										} ),
+								50
+							);
 						} }
 					>
 						{ __( 'Review them', 'tetherpress' ) }

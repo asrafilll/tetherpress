@@ -71,7 +71,7 @@ final class Describe {
 		if ( function_exists( 'wp_get_ability' ) ) {
 			$ability = wp_get_ability( $name );
 			if ( $ability ) {
-				return (string) $ability->get_label();
+				return AbilityList::label( $name, (string) $ability->get_label() );
 			}
 		}
 		$short = str_contains( $name, '/' ) ? substr( $name, strpos( $name, '/' ) + 1 ) : $name;
@@ -240,6 +240,29 @@ final class Describe {
 					: __( 'Custom field', 'tetherpress' ),
 				'icon'   => 'edit',
 				'object' => 'meta:post' === $row['object_type'] ? self::object_links( $id ) : null,
+			);
+		}
+
+		// One other object (a category, a comment, a menu link): the journal's own label names it.
+		$objects = array_values( array_filter( $rows, static fn( $r ) => ! str_starts_with( (string) $r['object_type'], 'meta:' ) ) );
+		if ( 1 === count( $objects ) && '' !== $objects[0]['label'] ) {
+			$row   = $objects[0];
+			$label = function_exists( 'mb_strtolower' ) ? mb_strtolower( mb_substr( $row['label'], 0, 1 ) ) . mb_substr( $row['label'], 1 ) : lcfirst( $row['label'] );
+			if ( empty( $row['existed'] ) ) {
+				/* translators: %s: what was created, e.g. category “Promo”. */
+				$title = sprintf( __( 'Created %s', 'tetherpress' ), $label );
+			} elseif ( null === ( $row['after'] ?? null ) ) {
+				/* translators: %s: what was deleted, e.g. category “Promo”. */
+				$title = sprintf( __( 'Deleted %s', 'tetherpress' ), $label );
+			} else {
+				/* translators: %s: what was changed, e.g. category “Promo”. */
+				$title = sprintf( __( 'Changed %s', 'tetherpress' ), $label );
+			}
+			return array(
+				'title'  => $title,
+				'detail' => self::ability_label( $ability ),
+				'icon'   => null === ( $row['after'] ?? null ) && ! empty( $row['existed'] ) ? 'trash' : 'edit',
+				'object' => null,
 			);
 		}
 

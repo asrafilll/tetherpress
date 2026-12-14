@@ -17,6 +17,23 @@ final class AbilityList {
 
 	private const KNOWN = 'tetherpress_known_abilities';
 
+	/**
+	 * TetherPress's own abilities, split by what they work on so the list stays short.
+	 * Area => [ability name suffixes]. Abilities not listed land in "More tools".
+	 */
+	private const AREAS = array(
+		'posts'      => array( 'list-posts', 'get-post', 'create-post', 'update-post', 'delete-post' ),
+		'blocks'     => array( 'get-blocks', 'update-block', 'list-block-types' ),
+		'media'      => array( 'list-media', 'get-media', 'upload-media', 'update-media', 'delete-media' ),
+		'terms'      => array( 'list-terms', 'create-term', 'update-term', 'delete-term', 'assign-terms' ),
+		'menus'      => array( 'list-menus', 'list-menu-items', 'add-menu-item', 'update-menu-item', 'delete-menu-item', 'reorder-menu-items' ),
+		'comments'   => array( 'list-comments', 'moderate-comments', 'reply-to-comment', 'update-comment' ),
+		'settings'   => array( 'site-info', 'get-options', 'update-options' ),
+		'users'      => array( 'list-users', 'get-user' ),
+		'extensions' => array( 'list-plugins', 'activate-plugin', 'deactivate-plugin', 'list-themes', 'switch-theme' ),
+		'history'    => array( 'list-changes', 'undo' ),
+	);
+
 	/** Logo colours for groups, picked by name so they stay stable. */
 	private const PALETTE = array( '#7F54B3', '#A4286A', '#0E7C86', '#C2410C', '#1D4ED8', '#047857', '#B45309', '#6D28D9', '#BE123C', '#0369A1' );
 
@@ -34,13 +51,17 @@ final class AbilityList {
 				continue;
 			}
 			$cat   = (string) $ability->get_category();
+			$group = '' !== $cat ? $cat : (string) strstr( $name . '/', '/', true );
+			if ( 'tetherpress' === $group ) {
+				$group = 'tetherpress:' . self::area( $name );
+			}
 			$out[] = array(
 				'name'        => $name,
-				'label'       => (string) $ability->get_label(),
+				'label'       => self::label( $name, (string) $ability->get_label() ),
 				'description' => (string) $ability->get_description(),
 				'tier'        => Gate::tier( $name ),
 				'enabled'     => ! in_array( $name, $disabled, true ),
-				'group'       => '' !== $cat ? $cat : (string) strstr( $name . '/', '/', true ),
+				'group'       => $group,
 			);
 		}
 		return $out;
@@ -84,16 +105,14 @@ final class AbilityList {
 		unset( $group );
 
 		$groups = array_values( $groups );
+		// TetherPress areas first, in the order of AREAS; then other plugins by name.
+		$rank = array_flip( array_map( static fn( $a ) => 'tetherpress:' . $a, array_merge( array_keys( self::AREAS ), array( 'other' ) ) ) );
 		usort(
 			$groups,
-			static function ( $x, $y ) {
-				if ( 'tetherpress' === $x['id'] ) {
-					return -1;
-				}
-				if ( 'tetherpress' === $y['id'] ) {
-					return 1;
-				}
-				return strcasecmp( $x['name'], $y['name'] );
+			static function ( $x, $y ) use ( $rank ) {
+				$rx = $rank[ $x['id'] ] ?? 100;
+				$ry = $rank[ $y['id'] ] ?? 100;
+				return $rx !== $ry ? $rx <=> $ry : strcasecmp( $x['name'], $y['name'] );
 			}
 		);
 
@@ -108,8 +127,99 @@ final class AbilityList {
 		);
 	}
 
+	/** Area of a TetherPress ability, like "posts" or "menus". */
+	private static function area( string $name ): string {
+		$short = substr( $name, strlen( 'tetherpress/' ) );
+		foreach ( self::AREAS as $area => $names ) {
+			if ( in_array( $short, $names, true ) ) {
+				return $area;
+			}
+		}
+		return 'other';
+	}
+
+	/** Plain-English label for a TetherPress ability on this screen; other plugins' labels stay as they wrote them. */
+	public static function label( string $name, string $fallback ): string {
+		$labels = array(
+			'tetherpress/list-posts'         => __( 'Find posts and pages', 'tetherpress' ),
+			'tetherpress/get-post'           => __( 'Read a post or page', 'tetherpress' ),
+			'tetherpress/create-post'        => __( 'Create posts and pages', 'tetherpress' ),
+			'tetherpress/update-post'        => __( 'Edit posts and pages', 'tetherpress' ),
+			'tetherpress/delete-post'        => __( 'Delete posts and pages', 'tetherpress' ),
+			'tetherpress/get-blocks'         => __( 'Read the blocks on a page', 'tetherpress' ),
+			'tetherpress/update-block'       => __( 'Edit one block on a page', 'tetherpress' ),
+			'tetherpress/list-block-types'   => __( 'See which blocks are available', 'tetherpress' ),
+			'tetherpress/list-media'         => __( 'Find images and files', 'tetherpress' ),
+			'tetherpress/get-media'          => __( 'Read image and file details', 'tetherpress' ),
+			'tetherpress/upload-media'       => __( 'Add images and files from a link', 'tetherpress' ),
+			'tetherpress/update-media'       => __( 'Edit image details and alt text', 'tetherpress' ),
+			'tetherpress/delete-media'       => __( 'Delete images and files', 'tetherpress' ),
+			'tetherpress/list-terms'         => __( 'Read categories and tags', 'tetherpress' ),
+			'tetherpress/create-term'        => __( 'Create categories and tags', 'tetherpress' ),
+			'tetherpress/update-term'        => __( 'Edit categories and tags', 'tetherpress' ),
+			'tetherpress/delete-term'        => __( 'Delete categories and tags', 'tetherpress' ),
+			'tetherpress/assign-terms'       => __( 'Put posts in categories and tags', 'tetherpress' ),
+			'tetherpress/list-menus'         => __( 'Read menus', 'tetherpress' ),
+			'tetherpress/list-menu-items'    => __( 'Read the links in a menu', 'tetherpress' ),
+			'tetherpress/add-menu-item'      => __( 'Add links to menus', 'tetherpress' ),
+			'tetherpress/update-menu-item'   => __( 'Edit menu links', 'tetherpress' ),
+			'tetherpress/delete-menu-item'   => __( 'Remove menu links', 'tetherpress' ),
+			'tetherpress/reorder-menu-items' => __( 'Reorder menu links', 'tetherpress' ),
+			'tetherpress/list-comments'      => __( 'Read comments', 'tetherpress' ),
+			'tetherpress/moderate-comments'  => __( 'Approve, spam or trash comments', 'tetherpress' ),
+			'tetherpress/reply-to-comment'   => __( 'Reply to comments', 'tetherpress' ),
+			'tetherpress/update-comment'     => __( 'Edit comments', 'tetherpress' ),
+			'tetherpress/site-info'          => __( 'Read basic site info', 'tetherpress' ),
+			'tetherpress/get-options'        => __( 'Read site settings', 'tetherpress' ),
+			'tetherpress/update-options'     => __( 'Change site settings', 'tetherpress' ),
+			'tetherpress/list-users'         => __( 'See who has an account', 'tetherpress' ),
+			'tetherpress/get-user'           => __( 'Read a user’s profile', 'tetherpress' ),
+			'tetherpress/list-plugins'       => __( 'See installed plugins', 'tetherpress' ),
+			'tetherpress/activate-plugin'    => __( 'Turn plugins on', 'tetherpress' ),
+			'tetherpress/deactivate-plugin'  => __( 'Turn plugins off', 'tetherpress' ),
+			'tetherpress/list-themes'        => __( 'See installed themes', 'tetherpress' ),
+			'tetherpress/switch-theme'       => __( 'Switch the theme', 'tetherpress' ),
+			'tetherpress/list-changes'       => __( 'Read the change history', 'tetherpress' ),
+			'tetherpress/undo'               => __( 'Undo changes', 'tetherpress' ),
+		);
+		return $labels[ $name ] ?? $fallback;
+	}
+
+	/**
+	 * Name and description of a TetherPress area group.
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private static function area_info( string $area ): array {
+		$areas = array(
+			'posts'      => array( __( 'Posts and pages', 'tetherpress' ), __( 'Write, edit and tidy your content', 'tetherpress' ) ),
+			'blocks'     => array( __( 'Blocks', 'tetherpress' ), __( 'Single blocks inside a post or page', 'tetherpress' ) ),
+			'media'      => array( __( 'Media', 'tetherpress' ), __( 'Images and files in the Media Library', 'tetherpress' ) ),
+			'terms'      => array( __( 'Categories and tags', 'tetherpress' ), __( 'How your posts are grouped', 'tetherpress' ) ),
+			'menus'      => array( __( 'Menus', 'tetherpress' ), __( 'The links in your site’s menus', 'tetherpress' ) ),
+			'comments'   => array( __( 'Comments', 'tetherpress' ), __( 'What visitors write under your posts', 'tetherpress' ) ),
+			'settings'   => array( __( 'Site settings', 'tetherpress' ), __( 'Site title, tagline and other settings', 'tetherpress' ) ),
+			'users'      => array( __( 'Users', 'tetherpress' ), __( 'People with an account (read only)', 'tetherpress' ) ),
+			'extensions' => array( __( 'Plugins and themes', 'tetherpress' ), __( 'Turn plugins on or off and switch themes', 'tetherpress' ) ),
+			'history'    => array( __( 'History and undo', 'tetherpress' ), __( 'What AI apps changed, and taking it back', 'tetherpress' ) ),
+		);
+		return $areas[ $area ] ?? array( __( 'More TetherPress tools', 'tetherpress' ), '' );
+	}
+
 	/** @return array<string, mixed> */
 	private static function group_info( string $slug, string $sample ): array {
+		if ( str_starts_with( $slug, 'tetherpress:' ) ) {
+			list( $name, $desc ) = self::area_info( substr( $slug, strlen( 'tetherpress:' ) ) );
+			return array(
+				'id'          => $slug,
+				'name'        => $name,
+				'description' => $desc,
+				'provider'    => 'TetherPress',
+				'letter'      => strtoupper( function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 1 ) : substr( $name, 0, 1 ) ),
+				'color'       => '#5B5BF0',
+				'abilities'   => array(),
+			);
+		}
 		$name = '';
 		$desc = '';
 		if ( function_exists( 'wp_get_ability_category' ) ) {
@@ -122,14 +232,12 @@ final class AbilityList {
 		if ( '' === $name ) {
 			$name = Describe::provider( $sample );
 		}
-		if ( 'tetherpress' === $slug ) {
-			$desc = __( 'Posts, pages, media and history', 'tetherpress' );
-		}
-		$color = 'tetherpress' === $slug ? '#5B5BF0' : self::PALETTE[ abs( crc32( $slug ) ) % count( self::PALETTE ) ];
+		$color = self::PALETTE[ abs( crc32( $slug ) ) % count( self::PALETTE ) ];
 		return array(
 			'id'          => $slug,
 			'name'        => $name,
 			'description' => $desc,
+			'provider'    => '',
 			'letter'      => strtoupper( function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 1 ) : substr( $name, 0, 1 ) ),
 			'color'       => $color,
 			'abilities'   => array(),
@@ -160,19 +268,26 @@ final class AbilityList {
 				$by_group[ $a['group'] ][] = $a;
 			}
 		}
+		// One notice per plugin: TetherPress's own areas count as one plugin.
 		$out = array();
 		foreach ( $groups as $g ) {
 			if ( empty( $by_group[ $g['id'] ] ) ) {
 				continue;
 			}
-			$out[] = array(
-				'group' => $g['id'],
-				'name'  => $g['name'],
-				'count' => count( $by_group[ $g['id'] ] ),
-				'tiers' => array_values( array_unique( array_column( $by_group[ $g['id'] ], 'tier' ) ) ),
-			);
+			$key  = '' !== $g['provider'] ? $g['provider'] : $g['id'];
+			$name = '' !== $g['provider'] ? $g['provider'] : $g['name'];
+			if ( ! isset( $out[ $key ] ) ) {
+				$out[ $key ] = array(
+					'group'  => $g['id'],
+					'groups' => array(),
+					'name'   => $name,
+					'count'  => 0,
+				);
+			}
+			$out[ $key ]['groups'][] = $g['id'];
+			$out[ $key ]['count']   += count( $by_group[ $g['id'] ] );
 		}
-		return $out;
+		return array_values( $out );
 	}
 
 	public static function mark_seen(): void {
