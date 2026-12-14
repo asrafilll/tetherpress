@@ -48,6 +48,7 @@ final class Plugin {
 		Server::register();
 		OAuth\OAuth::register();
 		Health\Checks::register();
+		Admin\Admin::register();
 
 		self::silence_bundled_notice();
 

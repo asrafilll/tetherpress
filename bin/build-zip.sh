@@ -47,10 +47,10 @@ find "$STAGE/vendor" -type d \( -name tests -o -name .github -o -name docs \) -p
 for f in tetherpress.php uninstall.php readme.txt LICENSE src vendor/autoload_packages.php; do
 	[ -e "$STAGE/$f" ] || { echo "Missing from build: $f" >&2; exit 1; }
 done
-if [ -f package.json ] && [ ! -d "$STAGE/build" ]; then
-	echo "package.json exists but build/ is missing (npm run build failed?)" >&2; exit 1
+if [ -f package.json ] && [ ! -f "$STAGE/build/index.js" ]; then
+	echo "package.json exists but build/index.js is missing (npm run build failed?)" >&2; exit 1
 fi
-for f in design tests bin docs node_modules .github .git .wp-env.json composer.json package.json; do
+for f in design tests bin docs node_modules src-ui .github .git .wp-env.json composer.json package.json; do
 	[ ! -e "$STAGE/$f" ] || { echo "Dev file leaked into build: $f" >&2; exit 1; }
 done
 stray_md=$(cd "$STAGE" && find . -maxdepth 1 -name '*.md')
