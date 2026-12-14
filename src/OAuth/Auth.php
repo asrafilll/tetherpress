@@ -93,10 +93,18 @@ final class Auth {
 
 	/** Name of the OAuth app making the current request, for the activity log. */
 	public static function audit_client( $name ) {
-		if ( null === self::$token ) {
-			return $name;
+		if ( null !== self::$token ) {
+			return Clients::name( (string) self::$token['client_id'] );
 		}
-		return Clients::name( (string) self::$token['client_id'] );
+		$uuid = function_exists( 'rest_get_authenticated_app_password' ) ? rest_get_authenticated_app_password() : null;
+		if ( $uuid && get_current_user_id() ) {
+			$item = \WP_Application_Passwords::get_user_application_password( get_current_user_id(), (string) $uuid );
+			if ( $item ) {
+				$label = (string) $item['name'];
+				return str_starts_with( $label, Connections::KEY_PREFIX ) ? substr( $label, strlen( Connections::KEY_PREFIX ) ) : $label;
+			}
+		}
+		return $name;
 	}
 
 	/** @return array<string, mixed>|null */

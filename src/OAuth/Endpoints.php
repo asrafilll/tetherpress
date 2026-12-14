@@ -145,7 +145,8 @@ final class Endpoints {
 		$body = $request->get_body_params();
 		$json = $request->get_json_params();
 		foreach ( $keys as $key ) {
-			$value = $body[ $key ] ?? ( is_array( $json ) ? ( $json[ $key ] ?? null ) : null ) ?? $request->get_query_params()[ $key ] ?? '';
+			// Body only: secrets such as codes and tokens never belong in a URL.
+			$value = $body[ $key ] ?? ( is_array( $json ) ? ( $json[ $key ] ?? null ) : null ) ?? '';
 			if ( is_array( $value ) ) {
 				// RFC 8707 allows several resource values; we serve exactly one.
 				$value = 'resource' === $key && 1 === count( $value ) ? reset( $value ) : '';
