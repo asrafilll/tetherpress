@@ -8,4 +8,8 @@ parameters:
 		- tests/phpstan-bootstrap.php
 	scanDirectories:
 		- vendor/wordpress/mcp-adapter/includes
+	# Third-party plugins the packs talk to. Every call is guarded with function_exists / class_exists.
+	scanFiles:
+		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+		- tests/stubs/packs.php
 	treatPhpDocTypesAsCertain: false
