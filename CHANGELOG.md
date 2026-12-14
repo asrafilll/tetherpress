@@ -21,6 +21,12 @@ Planned as 1.0.0, the first stable release.
 - Translation template `languages/tetherpress.pot`.
 - Release tooling: `bin/build-zip.sh`, `bin/test-zip.sh`, `bin/bump-version.sh`, `bin/make-pot.sh`, and CI on the self-hosted runner.
 - User guides in `docs/guide/` for each supported AI app, undo, off switches and troubleshooting.
+- Abilities for media (upload from a URL with alt text, edit, trash), categories, tags and other public taxonomies, classic menus, site settings, comments, users (read only), plugins (turn on and off) and themes (switch). All writes can be undone.
+- Block editing: `get-blocks` reads a post as a block tree; `update-block` changes one block by path or id and leaves the rest of the content byte for byte the same; `list-block-types`.
+- `delete-post` (moves to the trash and brings comments back on undo), featured images and registered custom fields on `create-post` and `update-post`, for pages and every public content type.
+- Site settings go through an allowlist (`tetherpress_allowed_options` filter). Security-sensitive settings (site address, admin email, registration, roles, plugins, themes, keys, salts, tokens, cron, TetherPress's own settings) are refused even when a filter adds them.
+- New direct MCP tools: `get-blocks`, `update-block`, `upload-media`. Abilities can declare an output schema.
+- Journal types for post terms, comments, plugin state and the active theme, so their changes undo with conflict detection.
 
 ### Changed
 

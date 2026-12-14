@@ -16,6 +16,17 @@ TetherPress connects your WordPress site to the AI app you already use, such as 
 
 Once connected, you can ask the AI app to do things on your site in plain words: write a draft, fix a typo on a page, tidy up categories, or tell you which plugins are active.
 
+**What an AI app can do on your site**
+
+* Write and edit posts, pages and other content, set featured images, and move posts to the trash.
+* Change a single block on a page (a heading, a paragraph, a button) without touching the rest.
+* Add images from a web address with alt text, and fix titles, captions and alt text in the media library.
+* Create, rename and assign categories and tags.
+* Add, rename, move and remove menu links.
+* Change everyday settings such as the site title, tagline, time zone, homepage and permalinks. Settings that control security, like the site address or the admin email, stay out of reach.
+* Approve, reply to, edit or clean up comments.
+* See who writes on the site, list plugins and themes, turn plugins on or off, and switch the theme.
+
 **Everything is allowed, and everything can be undone.**
 
 TetherPress does not ask you to set up permissions. The AI app can use every ability on your site, including abilities added by other plugins. What keeps your site safe is the change history:
@@ -131,6 +142,8 @@ Deleting TetherPress from the Plugins screen removes its database tables (change
 * New: Health check that finds common hosting problems and explains the fix.
 * New: plugin packs for popular plugins, turned on only when their plugin is active.
 * New: activity log of every AI call, with secrets removed.
+* New: work with media, categories and tags, menus, site settings, comments, users, plugins and themes. Every change can be undone.
+* New: edit one block of a page without rewriting the rest.
 
 = 0.1.0 =
 * First development release: MCP server, off switches, change journal, undo and core post tools.

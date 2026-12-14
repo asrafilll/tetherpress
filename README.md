@@ -14,7 +14,24 @@ It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Cod
 - **Dry run.** Every write accepts `dry_run: true` and returns a before/after diff without saving.
 - **Activity log.** Agent calls are logged with secrets redacted.
 
-Core tools: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `list-changes`, `undo`. Every other public ability on the site is reachable through the standard discover / get-info / execute tools.
+### Abilities
+
+Every write returns a `change_id` for `tetherpress/undo` and accepts `dry_run`. **Bold** ones are direct MCP tools; the rest are reachable through the standard discover / get-info / execute tools, like every other public ability on the site.
+
+| Group | Abilities |
+|---|---|
+| Site and history | **`site-info`**, **`list-changes`**, **`undo`** |
+| Posts, pages and custom types | **`list-posts`**, **`get-post`**, **`create-post`**, **`update-post`** (also featured image and registered custom fields), `delete-post` (trash) |
+| Blocks | **`get-blocks`**, **`update-block`** (one block by path or id; the rest of the page stays byte for byte the same), `list-block-types` |
+| Media | **`upload-media`** (from a URL, with alt text), `list-media`, `get-media`, `update-media`, `delete-media` (trash) |
+| Categories, tags and other taxonomies | `list-terms`, `create-term`, `update-term`, `delete-term`, `assign-terms` |
+| Menus (classic themes) | `list-menus`, `list-menu-items`, `add-menu-item`, `update-menu-item`, `delete-menu-item`, `reorder-menu-items` |
+| Site settings | `get-options`, `update-options` (allowlist of safe settings; site address, admin email, roles, keys and similar are always refused) |
+| Comments | `list-comments`, `moderate-comments` (approve, unapprove, spam, trash), `reply-to-comment`, `update-comment` |
+| Users | `list-users`, `get-user` (read only; emails only for people who can list users) |
+| Plugins and themes | `list-plugins`, `activate-plugin`, `deactivate-plugin` (never TetherPress itself), `list-themes`, `switch-theme` |
+
+All names start with `tetherpress/` (MCP tool names use `-`: `tetherpress-update-block`). Installing, updating or deleting plugins and themes is not part of 1.0. Block themes keep their menus in navigation posts; edit those with `get-blocks` and `update-block`.
 
 ## Guides
 

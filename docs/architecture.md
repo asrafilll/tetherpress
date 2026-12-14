@@ -37,7 +37,7 @@ $result = Journal::write( 'tetherpress/update-post', function ( ChangeSet $cs ) 
 
 - `write()` starts a transaction (a savepoint when nested, or when the `tetherpress_journal_in_transaction` filter says someone else owns the transaction), runs the callback, takes an **after** snapshot of every recorded object, inserts the rows and commits. If the callback returns a `WP_Error`, throws, records nothing, or any journal insert fails, it rolls back, deletes the set's rows (for tables without transactions) and returns a `WP_Error`. A `change_id` is only returned after the rows are counted back. Object caches of touched objects are cleared after commit and after rollback.
 - Table `{prefix}tetherpress_changes`: one row per object, grouped by `change_set`. Columns: ability, user, client (AI app name), object type / id / key, label, `existed`, `before_value`, `after_value`, `created_at`, `undone_at`, `undone_by`, `redo_id`, `undo_of`. Values are stored as `b64:` + base64(serialize()), so meta and option bytes come back exactly (no lossy JSON); they are read back with `allowed_classes => false`. Objects recorded "just in case" that did not change are dropped at commit.
-- Types are adapters (`current`, `restore`, `remove`, `label`, optional `normalize`, `can`, `flush`, `removed`, `related`). Built in: `post` (raw row: title, content, excerpt, status, slug, parent, menu order, dates, author, password, comment/ping status; `post_modified` is kept for "who changed it" but never restored), `meta:<type>` (every raw value of one key), `option` (raw value + autoload), `term` (term + taxonomy row + linked objects). Restores use the WordPress API first so hooks run, then write raw values directly when a filter changed them. Other code adds types with `Journal::register_type()`.
+- Types are adapters (`current`, `restore`, `remove`, `label`, optional `normalize`, `can`, `flush`, `removed`, `related`). `CoreTypes` adds `post_terms`, `comment`, `plugin` and `theme` (see Abilities). Built in: `post` (raw row: title, content, excerpt, status, slug, parent, menu order, dates, author, password, comment/ping status; `post_modified` is kept for "who changed it" but never restored), `meta:<type>` (every raw value of one key), `option` (raw value + autoload), `term` (term + taxonomy row + linked objects). Restores use the WordPress API first so hooks run, then write raw values directly when a filter changed them. Other code adds types with `Journal::register_type()`.
 - Read API for the admin screens: `recent( $filters )` → `{items, total}` (filters: user_id, ability, client, object_type, object_id, date_from, date_to, search, status `active|undone`, page, per_page); `get( $change_id )` → the set with rows (`row`, `object_type`, `object_id`, `key`, `label`, `existed`, `before`, `after`, and per-field `fields` for posts); `conflicts( $change_id )` → objects whose current state differs from the stored after-state, with `changed_by` / `changed_at` when known (later TetherPress change, post revision, `post_modified` + `_edit_last`).
 - `undo( $change_id, [ dry_run, force, only ] )`:
   1. Refuses unknown, already undone, and other users' sets (unless the user can `manage_options`), and objects the user cannot change.
@@ -47,7 +47,7 @@ $result = Journal::write( 'tetherpress/update-post', function ( ChangeSet $cs ) 
   5. Returns `redo_id`. Undoing that set is a redo; after a full redo the original change is active again and can be undone again.
 - Created posts go to the trash, never deleted (also when the site turned trash off). Trashing an already trashed post counts as done, so a retried undo succeeds.
 - Retention: a daily cron job (`tetherpress_prune_history`) deletes journal and activity rows older than `tetherpress_history_days` (default 90).
-- Known limits: side effects outside the database (emails, remote calls by other plugins) are not rolled back; DDL run by another plugin inside a write commits the transaction early; on tables without transactions (MyISAM) a failed write deletes its journal rows but cannot undo half-applied core writes.
+- Known limits: side effects outside the database (emails, remote calls by other plugins, files a plugin writes on activation, uploaded files of a trashed attachment) are not rolled back; DDL run by another plugin inside a write (for example a plugin creating its tables on activation) commits the transaction early; on tables without transactions (MyISAM) a failed write deletes its journal rows but cannot undo half-applied core writes.
 
 ## Activity log (`src/Audit.php`)
 
@@ -62,10 +62,51 @@ $result = Journal::write( 'tetherpress/update-post', function ( ChangeSet $cs ) 
 
 Plain options with defaults in `Settings::DEFAULTS`, read through getters: `tetherpress_enabled` ('1'), `tetherpress_disabled_abilities` ([]), `tetherpress_history_days` (90), `tetherpress_show_reads` ('0'), `tetherpress_connect_role` ('editor' or 'administrator'), `tetherpress_remove_data` ('0'), `tetherpress_dev_log` ('0'), `tetherpress_weekly_email` ('0'), `tetherpress_packs_disabled` ([]). Deleting the plugin keeps tables and options unless `tetherpress_remove_data` is '1'.
 
+## Abilities (`src/Abilities/`)
+
+One class per group, registered by `Registry::abilities()`: `Site`, `Posts`, `Changes`, `Media`, `Terms`, `Menus`, `Options`, `Comments`, `Users`, `Blocks`, `Plugins`, `Themes`. `Registry::add()` takes an optional output schema; WordPress validates every result against it, so the schemas stay honest (`Shape` holds the shared fragments, and output objects refuse unknown keys). Every write runs its validation first, returns the same diff on `dry_run`, then writes inside `Journal::write()` and returns the values read back after the write.
+
+### Direct tools (`Registry::CORE`)
+
+Ten abilities are direct MCP tools, so small models can act without a discovery round trip: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `get-blocks`, `update-block`, `upload-media`, `list-changes`, `undo`. Together with the three mcp-adapter tools that is 13 tools.
+
+Rule for joining the list: the ability is needed in most content sessions, and nothing else on the list can do its job. Block editing (read the tree, change one block) and putting an image in the media library meet it. Everything else is reachable through `mcp-adapter-discover-abilities` / `get-ability-info` / `execute-ability`: terms, menus, settings, comments, users, plugins and themes are occasional tasks, and listing them all would double the tool list every client loads at start. `delete-post`, `list-media` and the other reads stay behind discovery for the same reason. The server instructions name the groups so the model knows to discover them.
+
+### Journal types for the new objects (`src/CoreTypes.php`)
+
+Registered with `Journal::register_type()` at boot, like a third-party type:
+
+- `post_terms` (`post_id:taxonomy` → sorted term ids). The built-in `term` type leaves links out of its comparison, so assignments get their own type.
+- `comment` (raw row: content, author fields, status, parent, dates, user). Restore uses `wp_update_comment()`, then writes back what filters changed and recounts the post. Remove (undo of a reply) moves to the trash and never deletes, also when the site turned trash off. Related rows: the trash meta.
+- `plugin` (plugin file → `active` / `inactive`). Restore calls `activate_plugin()` / `deactivate_plugins()`, so activation hooks run. TetherPress refuses to turn itself off.
+- `theme` (`active` → stylesheet). Restore calls `switch_theme()`.
+
+Media and menu items are posts, so they use the built-in `post` and `meta:post` types. Trash goes through `JournalTypes::post_remove()`, which never deletes for good.
+
+### Undo details per group
+
+- `delete-post` records every comment of the post first: trashing a post marks its comments `post-trashed`, and undoing only the post would leave them hidden.
+- `delete-term` records each linked post's terms and each child term first: WordPress gives posts left without a category the default one and moves child terms up a level, and undo must reverse both.
+- Menu changes record every item whose position or parent moves (`add-menu-item` at a position shifts the items after it; `delete-menu-item` moves sub-items up a level).
+- `update-options` with a permalink setting calls `WP_Rewrite::set_permalink_structure()` (or the category/tag base setter), flushes rules and records `rewrite_rules` first, so undo puts back the old rules with the old structure.
+- `upload-media` downloads with `download_url()` (which uses `wp_safe_remote_get()`, so private addresses are refused) before the write, sideloads inside it, and deletes the copied files if the write rolls back.
+
+### Blocks
+
+`get-blocks` and `update-block` use WordPress 6.9's `WP_Block_Processor` to find the byte offsets of every delimiter. Each block gets a path (indexes among its siblings, top-level whitespace skipped; non-whitespace top-level HTML is a `core/freeform` block) and a `block_id`: the first 12 hex characters of md5(path + the block's exact bytes), so an id from an earlier read is refused once that block or its position changed. An edit replaces only bytes of the target block: the opening delimiter for `attrs` (re-encoded with `serialize_block_attributes()`), the span between the delimiters for `inner_html` (only for blocks without inner blocks), or the whole block for `markup` (`""` deletes it; markup with an unclosed block is refused). The rest of `post_content` stays byte-identical; nothing is re-serialized from a parsed tree. If a save filter (kses for users without `unfiltered_html`) changes the content anyway, the result lists it under `adjusted`. Synced patterns (`wp_block`) and block-theme navigation (`wp_navigation`) can be edited this way too.
+
+### Site settings
+
+`get-options` / `update-options` work on an allowlist (`Options::defaults()`: title, tagline, time zone, date and time format, week start, language, reading, homepage, permalinks, discussion, media sizes, site icon, default category), each with a type and limits. The list is filterable with `tetherpress_allowed_options` (name => spec, or plain names handled as text). A denylist is applied after the filter and cannot be lifted: `siteurl`, `home`, `admin_email`, `users_can_register`, `default_role`, plugin and theme options, cron, upload paths, mail server settings, user roles, transients, `tetherpress_*`, and any name that looks like a key, secret, token, salt, password or nonce. Values go through the type check, then WordPress's own `sanitize_option()`.
+
+### Users
+
+Read only. Callers with `list_users` see username, email, roles and sign-up date. Others see only people with published posts and public fields (like the REST API), plus their own email. Password hashes, activation keys, sessions and application passwords are never returned.
+
 ## Server (`src/Server.php`)
 
 - Server id `tetherpress`, route `mcp/tetherpress`, created on `mcp_adapter_init`.
-- Tools: the TetherPress core abilities plus mcp-adapter's discover / get-info / execute for everything else.
+- Tools: the TetherPress core abilities (`Registry::CORE`) plus mcp-adapter's discover / get-info / execute for everything else.
 - The server description doubles as the MCP `instructions` sent at initialize.
 
 ## OAuth sign-in (`src/OAuth/`)
@@ -107,6 +148,6 @@ client ──POST /oauth/token (code + PKCE verifier + resource) ──▶ acces
 
 1. Admin screens, designed in `design/tetherpress.lembar` (latest version of each row): Home (needs you + latest 10), Connect an AI, sign-in page, Activity, change detail, Abilities, Connected apps, Settings, Health check.
 2. ~~OAuth 2.1 sign-in~~ (done, see above).
-3. More core abilities: media, terms, menus, options (with protected-option denylist and secret masking), blocks (server-side parse/serialize with diff).
+3. ~~More core abilities: media, terms, menus, options, comments, users, blocks, plugins and themes~~ (done, see Abilities). Next: create and delete menus, menu locations, widgets.
 4. Packs (detected, optional): Kadence Blocks, Slim SEO / Yoast / Rank Math, Polylang / WPML, Meta Box / ACF, Imagify. One documented pack interface with contract tests.
 5. Visual QA on the agent side (Playwright + axe-core) with short-lived wp-admin login.
