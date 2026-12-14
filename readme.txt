@@ -53,7 +53,7 @@ TetherPress does not ask you to set up permissions. The AI app can use every abi
 
 * Works on bare WordPress 6.9 and newer, on shared hosting.
 * A Health check finds common hosting problems (for example a server that removes the sign-in header) and fixes most of them for you.
-* Support for popular page builders, SEO and translation plugins comes as plugin packs that turn on only when that plugin is active.
+* Plugin packs for Yoast SEO, Rank Math, Slim SEO, Polylang, WooCommerce, Advanced Custom Fields and Kadence Blocks. A pack turns on only when its plugin is active, and every change it makes can be undone.
 
 **No lock-in.**
 

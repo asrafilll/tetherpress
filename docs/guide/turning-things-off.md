@@ -34,6 +34,12 @@ For apps connected with an application password, you can also go to **Users → 
 
 TetherPress includes plugin packs for popular plugins such as page builders, SEO and translation plugins. A pack turns on only when its plugin is active. You can switch packs off under **TetherPress → Settings → Plugin support**.
 
+With WP-CLI, list the pack ids to turn off (see [Plugin packs](packs.md) for the ids):
+
+```sh
+wp option update tetherpress_packs_disabled '["woocommerce"]' --format=json
+```
+
 ## For developers: WP-CLI
 
 The same switches are stored as options, so you can set them with WP-CLI:

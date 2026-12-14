@@ -16,7 +16,8 @@ Planned as 1.0.0, the first stable release.
 - OAuth 2.1 sign-in (discovery, dynamic client registration, PKCE), so AI apps connect by URL and the user signs in with their WordPress account. One-click "Add to Claude" on the Connect screen.
 - Admin screens: Home, Connect an AI, sign-in page, Activity, change detail, Abilities, Connected apps, Settings and Health check.
 - Health check: tests for common hosting problems (Authorization header removed by the server, application passwords turned off, permalinks, caching or firewall blocking `/wp-json/`) with a fix for each.
-- Plugin packs: optional support for popular page builders, SEO and translation plugins, turned on only when their plugin is active.
+- Plugin packs: abilities for Yoast SEO, Rank Math, Slim SEO, Polylang, WooCommerce, Advanced Custom Fields and Kadence Blocks. A pack loads only when its plugin is active; administrators can turn off a whole pack (`tetherpress_packs_disabled`). Every pack write is journaled and can be undone, with conflict detection. WooCommerce orders never include payment data, and customer email and phone are masked for users who cannot manage WooCommerce.
+- Pack API for other plugins: the `TetherPress\Packs\Pack` interface, the `tetherpress_packs` filter and `Packs::ability()`. Each active pack gets its own ability category, `tetherpress-pack-<id>`.
 - Activity log screen for every AI call, with secrets redacted.
 - Translation template `languages/tetherpress.pot`.
 - Release tooling: `bin/build-zip.sh`, `bin/test-zip.sh`, `bin/bump-version.sh`, `bin/make-pot.sh`, and CI on the self-hosted runner.

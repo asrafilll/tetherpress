@@ -33,11 +33,28 @@ Every write returns a `change_id` for `tetherpress/undo` and accepts `dry_run`. 
 
 All names start with `tetherpress/` (MCP tool names use `-`: `tetherpress-update-block`). Installing, updating or deleting plugins and themes is not part of 1.0. Block themes keep their menus in navigation posts; edit those with `get-blocks` and `update-block`.
 
+### Plugin packs
+
+A pack adds abilities for one popular plugin. It turns on by itself when that plugin is active, and an administrator can switch any pack off. Pack abilities are reached through discover / execute, and `site-info` lists the active packs. Every write records its before-state and can be undone.
+
+| Pack | Plugin | Abilities (`tetherpress/…`) |
+|---|---|---|
+| `yoast` | Yoast SEO | `yoast-get-seo` (fields plus SEO and readability scores), `yoast-update-seo` (title, description, focus keyphrase, canonical, noindex, nofollow, Open Graph and Twitter/X title, description and image, primary category), `yoast-get-site-settings`, `yoast-update-site-settings` (title separator) |
+| `rankmath` | Rank Math SEO | `rankmath-get-seo` (with SEO score), `rankmath-update-seo` (title, description, focus keyword, robots, canonical, Open Graph, Twitter/X, primary category) |
+| `slimseo` | Slim SEO | `slimseo-get-seo`, `slimseo-update-seo` (title, description, noindex, canonical) |
+| `polylang` | Polylang | `polylang-list-languages`, `polylang-get-translations`, `polylang-set-language`, `polylang-link-translations`, `polylang-create-translation` (a draft copy to translate) |
+| `woocommerce` | WooCommerce | `woocommerce-list-products`, `woocommerce-get-product`, `woocommerce-create-product`, `woocommerce-update-product` (simple products: name, prices, SKU, stock, status, descriptions, categories, images), `woocommerce-list-orders`, `woocommerce-get-order` (no payment data; email and phone masked unless you can manage WooCommerce), `woocommerce-update-order-status`, `woocommerce-add-order-note` |
+| `acf` | Advanced Custom Fields | `acf-list-fields`, `acf-get-fields` (repeater, group and flexible content come back with names), `acf-update-fields` (type checks for text, textarea, wysiwyg, number, range, select, radio, button group, checkbox, true/false, image, url, email, date) |
+| `kadence` | Kadence Blocks | `kadence-list-blocks`, `kadence-get-block`, `kadence-update-block` (attributes by path; the rest of the page stays byte for byte the same) |
+
+Other plugins can add their own pack with the `tetherpress_packs` filter; see [docs/architecture.md](docs/architecture.md#packs-srcpacks).
+
 ## Guides
 
 - [Getting started](docs/guide/getting-started.md): install the plugin and connect your first AI app
 - Connect your app: [Claude](docs/guide/claude.md) (web, desktop, phone, Claude Code) · [ChatGPT](docs/guide/chatgpt.md) · [Cursor](docs/guide/cursor.md) · [VS Code / Copilot](docs/guide/vscode.md) · [Codex](docs/guide/codex.md) · [Gemini CLI](docs/guide/gemini.md) · [Other MCP apps](docs/guide/other-mcp-clients.md)
 - [Undo and history](docs/guide/undo-and-history.md)
+- [Plugin packs](docs/guide/packs.md): Yoast SEO, Rank Math, Slim SEO, Polylang, WooCommerce, ACF and Kadence Blocks
 - [Turning things off](docs/guide/turning-things-off.md)
 - [Troubleshooting](docs/guide/troubleshooting.md)
 
