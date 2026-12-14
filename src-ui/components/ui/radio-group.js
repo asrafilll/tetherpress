@@ -3,11 +3,23 @@ import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import { cn } from '../../lib/utils';
 
 // shadcn/ui RadioGroup, used as selectable cards on "Connect an AI".
-export const RadioGroup = forwardRef( function RadioGroup( { className, ...props }, ref ) {
-	return <RadioGroupPrimitive.Root ref={ ref } className={ cn( 'grid gap-4', className ) } { ...props } />;
+export const RadioGroup = forwardRef( function RadioGroup(
+	{ className, ...props },
+	ref
+) {
+	return (
+		<RadioGroupPrimitive.Root
+			ref={ ref }
+			className={ cn( 'grid gap-4', className ) }
+			{ ...props }
+		/>
+	);
 } );
 
-export const RadioCard = forwardRef( function RadioCard( { className, children, ...props }, ref ) {
+export const RadioCard = forwardRef( function RadioCard(
+	{ className, children, ...props },
+	ref
+) {
 	return (
 		<RadioGroupPrimitive.Item
 			ref={ ref }

@@ -19,7 +19,12 @@ import Health from './pages/Health';
 function NoAccess() {
 	return (
 		<Page>
-			<ErrorState message={ __( 'You don’t have permission to see this page. Ask a site administrator.', 'tetherpress' ) } />
+			<ErrorState
+				message={ __(
+					'You don’t have permission to see this page. Ask a site administrator.',
+					'tetherpress'
+				) }
+			/>
 		</Page>
 	);
 }
@@ -49,7 +54,11 @@ function Routes() {
 		return user.canConnect ? <Connect /> : <NoAccess />;
 	}
 	if ( ( m = match( '/connect/:client', path ) ) ) {
-		return user.canConnect ? <Connect key={ m.client } client={ m.client } /> : <NoAccess />;
+		return user.canConnect ? (
+			<Connect key={ m.client } client={ m.client } />
+		) : (
+			<NoAccess />
+		);
 	}
 	if ( path === '/settings' ) {
 		return admin( <Settings /> );
@@ -62,7 +71,9 @@ function Routes() {
 	}
 	return (
 		<Page>
-			<ErrorState message={ __( 'This page doesn’t exist.', 'tetherpress' ) } />
+			<ErrorState
+				message={ __( 'This page doesn’t exist.', 'tetherpress' ) }
+			/>
 		</Page>
 	);
 }

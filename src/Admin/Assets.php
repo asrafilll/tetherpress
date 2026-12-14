@@ -15,7 +15,7 @@ final class Assets {
 
 	public const HANDLE = 'tetherpress-admin';
 
-	public static function enqueue( string $hook ): void {
+	public static function enqueue(): void {
 		if ( ! Menu::is_our_screen() ) {
 			return;
 		}

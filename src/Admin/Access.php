@@ -9,6 +9,11 @@ declare(strict_types=1);
 
 namespace TetherPress\Admin;
 
+use TetherPress\Settings;
+
+/**
+ * Capability checks for the admin screens.
+ */
 final class Access {
 
 	/** Administrators manage everything. */
@@ -23,7 +28,7 @@ final class Access {
 
 	/** Capability needed to connect an AI app, from the "Who can connect AI apps" setting. */
 	public static function connect_capability(): string {
-		return 'administrator' === get_option( 'tetherpress_connect_role', 'editor' ) ? 'manage_options' : 'edit_others_posts';
+		return 'administrator' === Settings::connect_role() ? 'manage_options' : 'edit_others_posts';
 	}
 
 	public static function can_connect(): bool {

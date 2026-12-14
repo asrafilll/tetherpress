@@ -11,6 +11,9 @@ namespace TetherPress\Admin;
 
 use TetherPress\Settings;
 
+/**
+ * Builds and dismisses the Home to-do list.
+ */
 final class Todos {
 
 	public const META = 'tetherpress_dismissed_todos';
@@ -53,8 +56,16 @@ final class Todos {
 		}
 
 		if ( Access::is_admin() ) {
+			// Problems with a fix get their own card. Other problems share one card that opens the health check.
+			$other = array();
 			foreach ( Health::checks( false )['checks'] as $check ) {
-				if ( 'ok' === $check['status'] || 'access' === $check['id'] ) {
+				if ( 'ok' === $check['status'] ) {
+					continue;
+				}
+				if ( empty( $check['fix'] ) ) {
+					if ( 'fail' === $check['status'] ) {
+						$other[] = $check;
+					}
 					continue;
 				}
 				$todos[] = array(
@@ -63,17 +74,30 @@ final class Todos {
 					'icon'        => 'setting',
 					'title'       => $check['title'],
 					'body'        => $check['detail'],
-					'action'      => $check['fix']
-						? array(
-							'type'  => 'fix',
-							'label' => __( 'Fix it for me', 'tetherpress' ),
-							'id'    => $check['id'],
-						)
-						: array(
-							'type'  => 'link',
-							'label' => __( 'See details', 'tetherpress' ),
-							'to'    => '/health',
-						),
+					'action'      => array(
+						'type'  => 'fix',
+						'label' => __( 'Fix it for me', 'tetherpress' ),
+						'id'    => (string) $check['fix'],
+					),
+					'dismissible' => true,
+				);
+			}
+			if ( $other ) {
+				$todos[] = array(
+					'id'          => 'health-' . md5( implode( ',', array_column( $other, 'id' ) ) ),
+					'tone'        => 'red',
+					'icon'        => 'setting',
+					'title'       => 1 === count( $other ) ? $other[0]['title'] : sprintf(
+						/* translators: %d: number of problems. */
+						_n( 'The health check found %d problem', 'The health check found %d problems', count( $other ), 'tetherpress' ),
+						count( $other )
+					),
+					'body'        => 1 === count( $other ) ? $other[0]['detail'] : implode( ' · ', array_column( $other, 'title' ) ),
+					'action'      => array(
+						'type'  => 'link',
+						'label' => __( 'See details', 'tetherpress' ),
+						'to'    => '/health',
+					),
 					'dismissible' => true,
 				);
 			}
@@ -87,10 +111,10 @@ final class Todos {
 			)
 		)['items'];
 		foreach ( $recent as $item ) {
-			if ( 'change' !== $item['kind'] || $item['undone'] || ! $item['can_undo'] ) {
+			if ( 'change' !== $item['kind'] || $item['undone'] || $item['is_undo'] || ! $item['can_undo'] ) {
 				continue;
 			}
-			$conflicts = ChangeLog::conflicts_of( $item['id'] );
+			$conflicts = ChangeLog::conflicts( $item['id'] );
 			if ( ! $conflicts ) {
 				continue;
 			}
@@ -112,7 +136,7 @@ final class Todos {
 				),
 				'dismissible' => true,
 			);
-		}
+		}//end foreach
 
 		return array_values( array_filter( $todos, static fn( $t ) => ! isset( $dismissed[ $t['id'] ] ) ) );
 	}

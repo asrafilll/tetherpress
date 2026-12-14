@@ -4,5 +4,9 @@ import { createContext, useContext } from 'react';
 export const PortalContext = createContext( null );
 
 export function usePortalContainer() {
-	return useContext( PortalContext ) || document.getElementById( 'tetherpress-root' ) || undefined;
+	return (
+		useContext( PortalContext ) ||
+		document.getElementById( 'tetherpress-root' ) ||
+		undefined
+	);
 }

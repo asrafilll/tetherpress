@@ -16,35 +16,39 @@ final class Menu {
 	/** @var string[] Hook suffixes of our pages, for asset loading. */
 	private static array $hooks = array();
 
-	/** Submenu slug => [route, capability resolver]. */
+	/**
+	 * Submenu slug => route, title and capability.
+	 *
+	 * @return array<string, array{route: string, title: string, cap: string}>
+	 */
 	public static function pages(): array {
 		return array(
-			self::SLUG                    => array(
+			self::SLUG                => array(
 				'route' => '/',
 				'title' => __( 'Home', 'tetherpress' ),
 				'cap'   => 'edit_posts',
 			),
-			self::SLUG . '-connect'       => array(
+			self::SLUG . '-connect'   => array(
 				'route' => '/connect',
 				'title' => __( 'Connect an AI', 'tetherpress' ),
 				'cap'   => Access::connect_capability(),
 			),
-			self::SLUG . '-activity'      => array(
+			self::SLUG . '-activity'  => array(
 				'route' => '/activity',
 				'title' => __( 'Activity', 'tetherpress' ),
 				'cap'   => 'edit_posts',
 			),
-			self::SLUG . '-abilities'     => array(
+			self::SLUG . '-abilities' => array(
 				'route' => '/abilities',
 				'title' => __( 'Abilities', 'tetherpress' ),
 				'cap'   => 'manage_options',
 			),
-			self::SLUG . '-apps'          => array(
+			self::SLUG . '-apps'      => array(
 				'route' => '/apps',
 				'title' => __( 'Connected apps', 'tetherpress' ),
 				'cap'   => 'manage_options',
 			),
-			self::SLUG . '-settings'      => array(
+			self::SLUG . '-settings'  => array(
 				'route' => '/settings',
 				'title' => __( 'Settings', 'tetherpress' ),
 				'cap'   => 'manage_options',

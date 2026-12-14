@@ -33,13 +33,40 @@ final class RestController {
 			'changes',
 			'activity',
 			array(
-				'app'      => array( 'type' => 'string', 'default' => '' ),
-				'type'     => array( 'type' => 'string', 'enum' => ChangeLog::TYPES, 'default' => 'all' ),
-				'range'    => array( 'type' => 'string', 'enum' => array_keys( ChangeLog::RANGES ), 'default' => '7d' ),
-				'search'   => array( 'type' => 'string', 'default' => '' ),
-				'page'     => array( 'type' => 'integer', 'minimum' => 1, 'default' => 1 ),
-				'per_page' => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 100, 'default' => ChangeLog::PER_PAGE ),
-				'format'   => array( 'type' => 'string', 'enum' => array( 'json', 'csv' ), 'default' => 'json' ),
+				'app'      => array(
+					'type'    => 'string',
+					'default' => '',
+				),
+				'type'     => array(
+					'type'    => 'string',
+					'enum'    => ChangeLog::TYPES,
+					'default' => 'all',
+				),
+				'range'    => array(
+					'type'    => 'string',
+					'enum'    => array_keys( ChangeLog::RANGES ),
+					'default' => '7d',
+				),
+				'search'   => array(
+					'type'    => 'string',
+					'default' => '',
+				),
+				'page'     => array(
+					'type'    => 'integer',
+					'minimum' => 1,
+					'default' => 1,
+				),
+				'per_page' => array(
+					'type'    => 'integer',
+					'minimum' => 1,
+					'maximum' => 100,
+					'default' => ChangeLog::PER_PAGE,
+				),
+				'format'   => array(
+					'type'    => 'string',
+					'enum'    => array( 'json', 'csv' ),
+					'default' => 'json',
+				),
 			)
 		);
 		self::route( '/admin/changes/(?P<id>[a-z0-9-]{1,40})', $read, 'change', 'activity' );
@@ -49,8 +76,15 @@ final class RestController {
 			'undo',
 			'activity',
 			array(
-				'force' => array( 'type' => 'boolean', 'default' => false ),
-				'only'  => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
+				'force' => array(
+					'type'    => 'boolean',
+					'default' => false,
+				),
+				'only'  => array(
+					'type'    => 'array',
+					'items'   => array( 'type' => 'string' ),
+					'default' => array(),
+				),
 			)
 		);
 		self::route(
@@ -58,7 +92,12 @@ final class RestController {
 			$write,
 			'redo',
 			'activity',
-			array( 'redo_id' => array( 'type' => 'string', 'default' => '' ) )
+			array(
+				'redo_id' => array(
+					'type'    => 'string',
+					'default' => '',
+				),
+			)
 		);
 		self::route( '/admin/todos/(?P<id>[a-z0-9-]{1,80})/dismiss', $write, 'dismiss', 'activity' );
 
@@ -101,12 +140,30 @@ final class RestController {
 		);
 		self::route( '/admin/connect/links', $read, 'links', 'connect' );
 
-		self::route( '/admin/health', $read, 'health', 'admin', array( 'fresh' => array( 'type' => 'boolean', 'default' => false ) ) );
+		self::route(
+			'/admin/health',
+			$read,
+			'health',
+			'admin',
+			array(
+				'fresh' => array(
+					'type'    => 'boolean',
+					'default' => false,
+				),
+			)
+		);
 		self::route( '/admin/health/fix/(?P<id>[a-z0-9_-]{1,60})', $write, 'health_fix', 'admin' );
+		self::route( '/admin/health/unfix/(?P<id>[a-z0-9_-]{1,60})', $write, 'health_unfix', 'admin' );
 	}
 
 	/**
-	 * @param array<string, mixed> $args
+	 * Registers one admin route.
+	 *
+	 * @param string               $path     Route.
+	 * @param string               $methods  HTTP methods.
+	 * @param string               $callback Method on this class.
+	 * @param string               $who      admin | connect | activity.
+	 * @param array<string, mixed> $args     Route args.
 	 */
 	private static function route( string $path, string $methods, string $callback, string $who, array $args = array() ): void {
 		register_rest_route(
@@ -138,16 +195,17 @@ final class RestController {
 	public static function home(): array {
 		$scope = Access::activity_scope();
 		return array(
-			'todos'   => Todos::all(),
-			'latest'  => ChangeLog::list(
+			'todos'         => Todos::all(),
+			'latest'        => ChangeLog::list(
 				array(
 					'range'    => 'all',
 					'per_page' => 10,
 					'user_id'  => $scope,
 				)
 			)['items'],
-			'total'   => ChangeLog::total( $scope ),
-			'enabled' => Settings::is_enabled(),
+			'total'         => ChangeLog::total( $scope ),
+			'enabled'       => Settings::is_enabled(),
+			'supports_redo' => true,
 		);
 	}
 
@@ -188,7 +246,7 @@ final class RestController {
 				'filename' => 'tetherpress-activity-' . wp_date( 'Y-m-d' ) . '.csv',
 				'csv'      => $csv,
 			);
-		}
+		}//end if
 
 		$list = ChangeLog::list( $filters );
 		$apps = array();
@@ -202,17 +260,22 @@ final class RestController {
 			);
 		}
 		return array(
-			'items'      => $list['items'],
-			'total'      => $list['total'],
-			'page'       => $filters['page'],
-			'per_page'   => $filters['per_page'],
-			'all_time'   => ChangeLog::total( $filters['user_id'] ),
-			'apps'       => $apps,
-			'show_reads' => '1' === (string) get_option( 'tetherpress_show_reads', '0' ),
+			'items'         => $list['items'],
+			'total'         => $list['total'],
+			'page'          => $filters['page'],
+			'per_page'      => $filters['per_page'],
+			'all_time'      => ChangeLog::total( $filters['user_id'] ),
+			'apps'          => $apps,
+			'show_reads'    => Settings::show_reads(),
+			'supports_redo' => true,
 		);
 	}
 
-	/** Stops spreadsheet apps from running a cell as a formula. */
+	/**
+	 * Stops spreadsheet apps from running a cell as a formula.
+	 *
+	 * @param mixed $value Cell value.
+	 */
 	public static function csv_safe( $value ): string {
 		$value = (string) $value;
 		return '' !== $value && in_array( $value[0], array( '=', '+', '-', '@' ), true ) ? "'" . $value : $value;
@@ -234,7 +297,8 @@ final class RestController {
 
 	/** @return array<string, mixed>|WP_Error */
 	public static function change( WP_REST_Request $req ) {
-		return ChangeLog::detail( (string) $req['id'] );
+		$detail = ChangeLog::detail( (string) $req['id'] );
+		return is_wp_error( $detail ) ? $detail : $detail + array( 'supports_redo' => true );
 	}
 
 	/** @return array<string, mixed>|WP_Error */
@@ -247,11 +311,10 @@ final class RestController {
 			)
 		);
 		if ( is_wp_error( $res ) && 'tetherpress_conflict' === $res->get_error_code() ) {
-			$detail = ChangeLog::detail( (string) $req['id'] );
 			$res->add_data(
 				array(
 					'status'    => 409,
-					'conflicts' => is_array( $detail ) ? $detail['conflicts'] : array(),
+					'conflicts' => ChangeLog::conflicts( (string) $req['id'] ),
 				)
 			);
 		}
@@ -303,9 +366,6 @@ final class RestController {
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
-		if ( array_key_exists( 'connect_role', $params ) || array_key_exists( 'enabled', $params ) ) {
-			delete_transient( 'tetherpress_admin_health' );
-		}
 		return SiteSettings::screen();
 	}
 
@@ -342,7 +402,6 @@ final class RestController {
 		unset( $c );
 		return array(
 			'items' => $items,
-			'oauth' => Apps::has_oauth(),
 		);
 	}
 
@@ -400,9 +459,12 @@ final class RestController {
 	/** @return array<string, mixed>|WP_Error */
 	public static function health_fix( WP_REST_Request $req ) {
 		$res = Health::fix( (string) $req['id'] );
-		if ( is_wp_error( $res ) ) {
-			return $res;
-		}
-		return Health::checks( true );
+		return is_wp_error( $res ) ? $res : Health::checks( true );
+	}
+
+	/** @return array<string, mixed>|WP_Error */
+	public static function health_unfix( WP_REST_Request $req ) {
+		$res = Health::unfix( (string) $req['id'] );
+		return is_wp_error( $res ) ? $res : Health::checks( true );
 	}
 }

@@ -72,12 +72,14 @@ add_action(
 			'Change site settings',
 			'wordpress',
 			$w,
-			static function ( $input ) {
-				$set = \TetherPress\Journal::start();
-				\TetherPress\Journal::record_option( $set, 'wordpress/update-tagline', 'blogdescription' );
-				update_option( 'blogdescription', (string) ( $input['tagline'] ?? 'Kopi sangrai segar dari Bandung' ) );
-				return array( 'change_id' => $set );
-			}
+			static fn( $input ) => \TetherPress\Journal::write(
+				'wordpress/update-tagline',
+				static function ( \TetherPress\ChangeSet $cs ) use ( $input ) {
+					$cs->option_before( 'blogdescription' );
+					update_option( 'blogdescription', (string) ( $input['tagline'] ?? 'Kopi sangrai segar dari Bandung' ) );
+					return array( 'ok' => true );
+				}
+			)
 		);
 	}
 );
@@ -97,64 +99,6 @@ add_filter(
 	)
 );
 
-/*
- * Stand-ins for the OAuth branch's Connect\Links and Health\Checks, so the one-click
- * and "Fix it for me" screens can be checked before that branch lands. Only used when
- * the option tetherpress_demo_contracts is 1 and the real classes do not exist.
- */
-final class TetherPress_Demo_Links {
-	public static function all( string $mcp_url, string $site_name ): array {
-		$out = array();
-		foreach ( array( 'claude' => 'Claude', 'chatgpt' => 'ChatGPT' ) as $key => $name ) {
-			$out[ $key ] = array(
-				'name'      => $name,
-				'url'       => 'claude' === $key ? 'https://claude.ai/settings/connectors?add=' . rawurlencode( $mcp_url ) : '',
-				'steps'     => array(),
-				'reachable' => true,
-			);
-		}
-		return $out;
-	}
-}
-
-final class TetherPress_Demo_Checks {
-	public static function run( bool $fresh = false ): array {
-		$fixed = (bool) get_option( 'tetherpress_demo_header_fixed', false );
-		return array(
-			array( 'id' => 'reach', 'status' => 'ok', 'title' => 'AI apps can reach your site', 'detail' => '', 'fix' => null ),
-			array( 'id' => 'oauth', 'status' => 'ok', 'title' => 'Sign-in links work', 'detail' => '', 'fix' => null ),
-			array( 'id' => 'auth_header', 'status' => $fixed ? 'ok' : 'warn', 'title' => $fixed ? 'Keys can sign in' : 'Your host removes the sign-in header', 'detail' => 'Common on cheaper hosting. We can add one line to .htaccess to fix it, and remove it again if you want.', 'fix' => $fixed ? null : 'htaccess' ),
-			array( 'id' => 'wordfence', 'status' => 'warn', 'title' => 'Wordfence turns off app keys', 'detail' => 'Allow application passwords in Wordfence › Login Security, or connect with a sign-in link instead.', 'fix' => null, 'help' => 'https://www.wordfence.com/help/login-security/' ),
-			array( 'id' => 'history', 'status' => 'ok', 'title' => 'History is being saved · 1,284 changes, 14 MB', 'detail' => '', 'fix' => null ),
-			array( 'id' => 'versions', 'status' => 'ok', 'title' => 'PHP 8.2 and WordPress 6.9', 'detail' => '', 'fix' => null ),
-		);
-	}
-
-	public static function fix( string $id ) {
-		if ( 'auth_header' !== $id ) {
-			return new WP_Error( 'not_implemented', 'This can’t be fixed automatically yet.' );
-		}
-		update_option( 'tetherpress_demo_header_fixed', true );
-		return true;
-	}
-}
-
-add_action(
-	'plugins_loaded',
-	static function () {
-		if ( '1' !== (string) get_option( 'tetherpress_demo_contracts', '0' ) ) {
-			return;
-		}
-		if ( ! class_exists( '\TetherPress\Connect\Links' ) ) {
-			class_alias( 'TetherPress_Demo_Links', 'TetherPress\Connect\Links' );
-		}
-		if ( ! class_exists( '\TetherPress\Health\Checks' ) ) {
-			class_alias( 'TetherPress_Demo_Checks', 'TetherPress\Health\Checks' );
-		}
-	},
-	0
-);
-
 // Keep screenshots comparable with the design: no core update nag on TetherPress screens.
 add_action(
 	'admin_init',
@@ -164,4 +108,19 @@ add_action(
 			remove_action( 'network_admin_notices', 'update_nag', 3 );
 		}
 	}
+);
+
+// wp-env: the site's public port is not reachable from inside its container, so the
+// health check's calls to itself would fail. Send them to the container's own port.
+add_filter(
+	'pre_http_request',
+	static function ( $pre, $args, $url ) {
+		$public = home_url();
+		if ( false !== $pre || ! str_starts_with( $url, $public ) || ! preg_match( '#^http://localhost:\d+#', $public ) ) {
+			return $pre;
+		}
+		return wp_remote_request( 'http://localhost' . substr( $url, strlen( $public ) ), $args );
+	},
+	10,
+	3
 );

@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from './api';
 
-/** Loads one admin endpoint, with loading and error states and a reload function. */
+/**
+ * Loads one admin endpoint, with loading and error states and a reload function.
+ * @param path
+ * @param query
+ */
 export function useData( path, query ) {
-	const [ state, setState ] = useState( { data: null, error: null, loading: true } );
+	const [ state, setState ] = useState( {
+		data: null,
+		error: null,
+		loading: true,
+	} );
 	const key = path + JSON.stringify( query || {} );
 	const seq = useRef( 0 );
 
@@ -22,7 +30,11 @@ export function useData( path, query ) {
 				} )
 				.catch( ( e ) => {
 					if ( id === seq.current ) {
-						setState( ( s ) => ( { ...s, error: errorMessage( e ), loading: false } ) );
+						setState( ( s ) => ( {
+							...s,
+							error: errorMessage( e ),
+							loading: false,
+						} ) );
 					}
 				} );
 		},
@@ -34,5 +46,13 @@ export function useData( path, query ) {
 		load();
 	}, [ load ] );
 
-	return { ...state, reload: load, setData: ( fn ) => setState( ( s ) => ( { ...s, data: typeof fn === 'function' ? fn( s.data ) : fn } ) ) };
+	return {
+		...state,
+		reload: load,
+		setData: ( fn ) =>
+			setState( ( s ) => ( {
+				...s,
+				data: typeof fn === 'function' ? fn( s.data ) : fn,
+			} ) ),
+	};
 }

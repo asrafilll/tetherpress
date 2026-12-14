@@ -10,8 +10,10 @@ export const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
-				primary: 'bg-accent text-white hover:bg-accent-hover active:bg-accent-ink',
-				secondary: 'border-border bg-white text-text hover:bg-tp-bg active:bg-chip',
+				primary:
+					'bg-accent text-white hover:bg-accent-hover active:bg-accent-ink',
+				secondary:
+					'border-border bg-white text-text hover:bg-tp-bg active:bg-chip',
 				danger: 'bg-red-bad text-white hover:bg-[#B01414]',
 				ghost: 'text-ink3 hover:text-ink hover:bg-chip',
 				link: 'border-0 text-accent hover:text-accent-ink hover:underline underline-offset-2 font-semibold',
@@ -28,7 +30,19 @@ export const buttonVariants = cva(
 	}
 );
 
-export const Button = forwardRef( function Button( { className, variant, size, asChild = false, loading = false, children, disabled, ...props }, ref ) {
+export const Button = forwardRef( function Button(
+	{
+		className,
+		variant,
+		size,
+		asChild = false,
+		loading = false,
+		children,
+		disabled,
+		...props
+	},
+	ref
+) {
 	const Comp = asChild ? Slot : 'button';
 	return (
 		<Comp
@@ -43,7 +57,12 @@ export const Button = forwardRef( function Button( { className, variant, size, a
 				children
 			) : (
 				<>
-					{ loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> }
+					{ loading && (
+						<Loader2
+							className="h-4 w-4 animate-spin"
+							aria-hidden="true"
+						/>
+					) }
 					{ children }
 				</>
 			) }

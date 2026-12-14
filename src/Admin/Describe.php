@@ -24,13 +24,18 @@ final class Describe {
 
 	public static function field_label( string $field ): string {
 		$labels = array(
-			'post_title'   => __( 'Title', 'tetherpress' ),
-			'post_content' => __( 'Content', 'tetherpress' ),
-			'post_excerpt' => __( 'Excerpt', 'tetherpress' ),
-			'post_status'  => __( 'Status', 'tetherpress' ),
-			'post_name'    => __( 'Link (slug)', 'tetherpress' ),
-			'post_parent'  => __( 'Parent', 'tetherpress' ),
-			'menu_order'   => __( 'Order', 'tetherpress' ),
+			'post_title'     => __( 'Title', 'tetherpress' ),
+			'post_content'   => __( 'Content', 'tetherpress' ),
+			'post_excerpt'   => __( 'Excerpt', 'tetherpress' ),
+			'post_status'    => __( 'Status', 'tetherpress' ),
+			'post_name'      => __( 'Link (slug)', 'tetherpress' ),
+			'post_parent'    => __( 'Parent', 'tetherpress' ),
+			'menu_order'     => __( 'Order', 'tetherpress' ),
+			'post_date'      => __( 'Publish date', 'tetherpress' ),
+			'post_author'    => __( 'Author', 'tetherpress' ),
+			'post_password'  => __( 'Password', 'tetherpress' ),
+			'comment_status' => __( 'Comments', 'tetherpress' ),
+			'ping_status'    => __( 'Pingbacks', 'tetherpress' ),
 		);
 		return $labels[ $field ] ?? $field;
 	}
@@ -77,7 +82,7 @@ final class Describe {
 	public static function provider( string $name ): string {
 		if ( function_exists( 'wp_get_ability' ) ) {
 			$ability = wp_get_ability( $name );
-			if ( $ability && method_exists( $ability, 'get_category' ) ) {
+			if ( $ability ) {
 				$slug = (string) $ability->get_category();
 				if ( function_exists( 'wp_get_ability_category' ) ) {
 					$cat = wp_get_ability_category( $slug );
@@ -94,7 +99,11 @@ final class Describe {
 		return ucwords( str_replace( array( '-', '_' ), ' ', (string) $ns ) );
 	}
 
-	/** Plain text from block markup, for diffs people can read. */
+	/**
+	 * Plain text from block markup, for diffs people can read.
+	 *
+	 * @param mixed $value Any stored value.
+	 */
 	public static function text( $value ): string {
 		if ( is_array( $value ) || is_object( $value ) ) {
 			return (string) wp_json_encode( $value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
@@ -137,15 +146,17 @@ final class Describe {
 
 		// One post touched: the common case.
 		if ( 1 === count( $posts ) ) {
-			$row   = $posts[0];
-			$id    = (int) $row['object_id'];
-			$post  = get_post( $id );
-			$type  = $post ? self::type_name( $post->post_type ) : __( 'item', 'tetherpress' );
-			$title = self::quote( (string) ( $row['label'] ?? '' ) !== '' ? (string) $row['label'] : self::post_title( $id ) );
-			$obj   = self::object_links( $id );
+			$row  = $posts[0];
+			$id   = (int) $row['object_id'];
+			$post = get_post( $id );
+			$type = $post ? self::type_name( $post->post_type ) : __( 'item', 'tetherpress' );
+			// The title right after the change, so an undone rename still reads the way it was done.
+			$after_title = is_array( $row['after'] ?? null ) ? trim( wp_strip_all_tags( (string) ( $row['after']['post_title'] ?? '' ) ) ) : '';
+			$title       = self::quote( '' !== $after_title ? $after_title : self::post_title( $id ) );
+			$obj         = self::object_links( $id );
 
 			if ( empty( $row['existed'] ) ) {
-				$status = $post ? $post->post_status : '';
+				$status = is_array( $row['after'] ?? null ) ? (string) ( $row['after']['post_status'] ?? '' ) : ( $post ? $post->post_status : '' );
 				$icon   = $post && 'attachment' === $post->post_type ? 'media' : 'create';
 				return array(
 					/* translators: 1: post type name, 2: quoted title. */
@@ -157,7 +168,7 @@ final class Describe {
 				);
 			}
 
-			$changed = array_keys( self::post_field_changes( $row ) );
+			$changed = array_values( array_diff( array_keys( self::post_field_changes( $row ) ), array( 'post_date_gmt', 'post_modified', 'post_modified_gmt' ) ) );
 			$after   = self::post_field_changes( $row );
 			if ( isset( $after['post_status'] ) && 'trash' === $after['post_status']['after'] ) {
 				return array(
@@ -180,7 +191,7 @@ final class Describe {
 				'icon'   => $post && 'attachment' === $post->post_type ? 'media' : 'edit',
 				'object' => $obj,
 			);
-		}
+		}//end if
 
 		if ( count( $posts ) > 1 ) {
 			return array(
@@ -203,8 +214,8 @@ final class Describe {
 			);
 			/* translators: %s: setting name. */
 			$title  = $named[ $key ] ?? sprintf( __( 'Changed the setting %s', 'tetherpress' ), self::quote( $key ) );
-			$before = self::option_value( $row['before'] ?? null );
-			$after  = array_key_exists( 'after', $row ) && null !== $row['after'] ? self::option_value( $row['after'] ) : self::option_value_current( $key );
+			$before = self::value( $row['before'] ?? null );
+			$after  = self::value( $row['after'] ?? null );
 			$detail = empty( $row['existed'] ) ? __( 'New setting', 'tetherpress' ) : self::ability_label( $ability );
 			if ( is_string( $before ) && is_string( $after ) && empty( $set['undone'] ) ) {
 				$detail = self::quote( self::clip( $before, 40 ) ) . ' → ' . self::quote( self::clip( $after, 40 ) );
@@ -215,7 +226,7 @@ final class Describe {
 				'icon'   => 'setting',
 				'object' => null,
 			);
-		}
+		}//end if
 
 		if ( $metas && ! $options ) {
 			$row = $metas[0];
@@ -274,15 +285,15 @@ final class Describe {
 				return array();
 			}
 			$after = array();
-			foreach ( array_keys( self::FIELD_LABELS ) as $f ) {
+			foreach ( \TetherPress\JournalTypes::POST_FIELDS as $f ) {
 				$after[ $f ] = $post->{$f};
 			}
 		}
-		foreach ( array_keys( self::FIELD_LABELS ) as $f ) {
+		foreach ( \TetherPress\JournalTypes::POST_FIELDS as $f ) {
 			if ( ! array_key_exists( $f, $before ) ) {
 				continue;
 			}
-			if ( (string) $before[ $f ] !== (string) ( $after[ $f ] ?? '' ) ) {
+			if ( (string) ( $after[ $f ] ?? '' ) !== (string) $before[ $f ] ) {
 				$out[ $f ] = array(
 					'before' => $before[ $f ],
 					'after'  => $after[ $f ] ?? '',
@@ -293,19 +304,19 @@ final class Describe {
 	}
 
 	/**
-	 * @param mixed $before Journal before-state for an option ({option_value, autoload}) or a plain value.
+	 * A journal value as people think of it: an option's value, a single meta value.
+	 *
+	 * @param mixed $value Journal before/after state.
 	 * @return mixed
 	 */
-	public static function option_value( $before ) {
-		if ( is_array( $before ) && array_key_exists( 'option_value', $before ) ) {
-			return maybe_unserialize( (string) $before['option_value'] );
+	public static function value( $value ) {
+		if ( is_array( $value ) && array_key_exists( 'value', $value ) && array_key_exists( 'autoload', $value ) ) {
+			return maybe_unserialize( (string) $value['value'] );
 		}
-		return $before;
-	}
-
-	/** @return mixed */
-	public static function option_value_current( string $key ) {
-		return get_option( $key, null );
+		if ( is_array( $value ) && array_is_list( $value ) && 1 === count( $value ) && is_string( $value[0] ) ) {
+			return maybe_unserialize( $value[0] );
+		}
+		return $value;
 	}
 
 	/** @return array<string, string>|null */
@@ -319,12 +330,12 @@ final class Describe {
 			$view = (string) get_preview_post_link( $post );
 		}
 		return array(
-			'id'        => (string) $id,
-			'title'     => self::post_title( $id ),
-			'type'      => self::type_name( $post->post_type ),
-			'view_url'  => $view,
-			'edit_url'  => current_user_can( 'edit_post', $id ) ? (string) get_edit_post_link( $id, 'raw' ) : '',
-			'status'    => $post->post_status,
+			'id'       => (string) $id,
+			'title'    => self::post_title( $id ),
+			'type'     => self::type_name( $post->post_type ),
+			'view_url' => $view,
+			'edit_url' => current_user_can( 'edit_post', $id ) ? (string) get_edit_post_link( $id, 'raw' ) : '',
+			'status'   => $post->post_status,
 		);
 	}
 
@@ -365,38 +376,38 @@ final class Describe {
 			}
 			return array(
 				/* translators: 1: action, e.g. "update post", 2: quoted target (may be empty). */
-				'title'      => trim( sprintf( __( 'Tried to %1$s %2$s', 'tetherpress' ), $lc, $target ) ),
-				'detail'     => $detail,
-				'icon'       => 'failed',
-				'kind'       => 'failed',
-				'action'     => $lc,
-				'target'     => $target,
-				'object'     => $object,
+				'title'  => trim( sprintf( __( 'Tried to %1$s %2$s', 'tetherpress' ), $lc, $target ) ),
+				'detail' => $detail,
+				'icon'   => 'failed',
+				'kind'   => 'failed',
+				'action' => $lc,
+				'target' => $target,
+				'object' => $object,
 			);
 		}
 
 		if ( 'read' === ( $row['tier'] ?? '' ) ) {
 			return array(
 				/* translators: %s: tool name. */
-				'title'      => trim( sprintf( __( 'Looked at: %s', 'tetherpress' ), $label ) . ( $target ? ' ' . $target : '' ) ),
-				'detail'     => __( 'Only read, nothing changed', 'tetherpress' ),
-				'icon'       => 'read',
-				'kind'       => 'read',
-				'action'     => $lc,
-				'target'     => $target,
-				'object'     => $object,
+				'title'  => trim( sprintf( __( 'Looked at: %s', 'tetherpress' ), $label ) . ( $target ? ' ' . $target : '' ) ),
+				'detail' => __( 'Only read, nothing changed', 'tetherpress' ),
+				'icon'   => 'read',
+				'kind'   => 'read',
+				'action' => $lc,
+				'target' => $target,
+				'object' => $object,
 			);
 		}
 
 		return array(
 			/* translators: 1: quoted tool name, 2: plugin name. */
-			'title'      => sprintf( __( 'Ran %1$s from %2$s', 'tetherpress' ), self::quote( $label ), self::provider( $name ) ),
-			'detail'     => __( 'Plugin tool, can’t be undone', 'tetherpress' ),
-			'icon'       => 'plugin',
-			'kind'       => 'no_undo',
-			'action'     => $lc,
-			'target'     => $target,
-			'object'     => $object,
+			'title'  => sprintf( __( 'Ran %1$s from %2$s', 'tetherpress' ), self::quote( $label ), self::provider( $name ) ),
+			'detail' => __( 'Plugin tool, can’t be undone', 'tetherpress' ),
+			'icon'   => 'plugin',
+			'kind'   => 'no_undo',
+			'action' => $lc,
+			'target' => $target,
+			'object' => $object,
 		);
 	}
 }

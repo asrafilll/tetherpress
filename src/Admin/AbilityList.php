@@ -33,7 +33,7 @@ final class AbilityList {
 			if ( str_starts_with( $name, 'mcp-adapter/' ) ) {
 				continue;
 			}
-			$cat   = method_exists( $ability, 'get_category' ) ? (string) $ability->get_category() : '';
+			$cat   = (string) $ability->get_category();
 			$out[] = array(
 				'name'        => $name,
 				'label'       => (string) $ability->get_label(),
@@ -77,7 +77,7 @@ final class AbilityList {
 			'manage' => 2,
 		);
 		foreach ( $groups as &$group ) {
-			usort( $group['abilities'], static fn( $x, $y ) => ( $order[ $x['tier'] ] <=> $order[ $y['tier'] ] ) ?: strcasecmp( $x['label'], $y['label'] ) );
+			usort( $group['abilities'], static fn( $x, $y ) => 0 !== ( $order[ $x['tier'] ] <=> $order[ $y['tier'] ] ) ? $order[ $x['tier'] ] <=> $order[ $y['tier'] ] : strcasecmp( $x['label'], $y['label'] ) );
 			$group['on']    = count( array_filter( $group['abilities'], static fn( $a ) => $a['enabled'] ) );
 			$group['total'] = count( $group['abilities'] );
 		}

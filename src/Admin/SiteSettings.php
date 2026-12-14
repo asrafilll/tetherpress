@@ -15,41 +15,33 @@ use WP_Error;
 
 final class SiteSettings {
 
-	/** Field => [option name, default, type]. */
+	/** Screen field => option name. Values are cleaned by Settings::sanitize() on save. */
 	private const FIELDS = array(
-		'enabled'        => array( 'tetherpress_enabled', '1', 'bool' ),
-		'connect_role'   => array( 'tetherpress_connect_role', 'editor', 'role' ),
-		'history_days'   => array( 'tetherpress_history_days', 90, 'days' ),
-		'show_reads'     => array( 'tetherpress_show_reads', '0', 'bool' ),
-		'weekly_email'   => array( 'tetherpress_weekly_email', '0', 'bool' ),
-		'dev_log'        => array( 'tetherpress_dev_log', '0', 'bool' ),
-		'remove_data'    => array( 'tetherpress_remove_data', '0', 'bool' ),
-		'packs_disabled' => array( 'tetherpress_packs_disabled', array(), 'list' ),
+		'enabled'        => 'tetherpress_enabled',
+		'connect_role'   => 'tetherpress_connect_role',
+		'history_days'   => 'tetherpress_history_days',
+		'show_reads'     => 'tetherpress_show_reads',
+		'weekly_email'   => 'tetherpress_weekly_email',
+		'dev_log'        => 'tetherpress_dev_log',
+		'remove_data'    => 'tetherpress_remove_data',
+		'packs_disabled' => 'tetherpress_packs_disabled',
 	);
 
-	public const HISTORY_DAYS = array( 30, 90, 180, 365, 0 );
+	/** History lengths offered on the History tab, in days. */
+	public const HISTORY_DAYS = array( 30, 90, 180, 365, 3650 );
 
 	/** @return array<string, mixed> */
 	public static function get(): array {
-		$out = array();
-		foreach ( self::FIELDS as $field => [ $option, $default, $type ] ) {
-			$value = get_option( $option, $default );
-			switch ( $type ) {
-				case 'bool':
-					$out[ $field ] = '1' === (string) $value;
-					break;
-				case 'days':
-					$out[ $field ] = (int) $value;
-					break;
-				case 'list':
-					$out[ $field ] = is_array( $value ) ? array_values( array_map( 'strval', $value ) ) : array();
-					break;
-				default:
-					$out[ $field ] = 'administrator' === $value ? 'administrator' : 'editor';
-			}
-		}
-		$out['enabled'] = Settings::is_enabled();
-		return $out;
+		return array(
+			'enabled'        => Settings::is_enabled(),
+			'connect_role'   => Settings::connect_role(),
+			'history_days'   => Settings::history_days(),
+			'show_reads'     => Settings::show_reads(),
+			'weekly_email'   => Settings::weekly_email(),
+			'dev_log'        => Settings::dev_log(),
+			'remove_data'    => Settings::remove_data(),
+			'packs_disabled' => Settings::packs_disabled(),
+		);
 	}
 
 	/** @return array<string, mixed> Settings plus what the screen shows next to them. */
@@ -73,38 +65,27 @@ final class SiteSettings {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	public static function update( array $values ) {
+		if ( isset( $values['connect_role'] ) && ! in_array( $values['connect_role'], Settings::CONNECT_ROLES, true ) ) {
+			return new WP_Error( 'tetherpress_bad_value', __( 'Pick Administrators, or Administrators and Editors.', 'tetherpress' ), array( 'status' => 400 ) );
+		}
+		if ( isset( $values['history_days'] ) && ! in_array( (int) $values['history_days'], self::HISTORY_DAYS, true ) ) {
+			return new WP_Error( 'tetherpress_bad_value', __( 'Pick one of the history lengths in the list.', 'tetherpress' ), array( 'status' => 400 ) );
+		}
 		foreach ( $values as $field => $value ) {
 			if ( ! isset( self::FIELDS[ $field ] ) ) {
 				continue;
 			}
-			[ $option, , $type ] = self::FIELDS[ $field ];
-			switch ( $type ) {
-				case 'bool':
-					update_option( $option, rest_sanitize_boolean( $value ) ? '1' : '0' );
-					break;
-				case 'role':
-					if ( ! in_array( $value, array( 'editor', 'administrator' ), true ) ) {
-						return new WP_Error( 'tetherpress_bad_value', __( 'Pick Administrators, or Administrators and Editors.', 'tetherpress' ), array( 'status' => 400 ) );
-					}
-					update_option( $option, $value );
-					break;
-				case 'days':
-					if ( ! in_array( (int) $value, self::HISTORY_DAYS, true ) ) {
-						return new WP_Error( 'tetherpress_bad_value', __( 'Pick one of the history lengths in the list.', 'tetherpress' ), array( 'status' => 400 ) );
-					}
-					update_option( $option, (int) $value );
-					break;
-				case 'list':
-					update_option( $option, array_values( array_unique( array_map( 'sanitize_key', (array) $value ) ) ) );
-					break;
+			if ( is_bool( $value ) ) {
+				$value = $value ? '1' : '0';
 			}
+			update_option( self::FIELDS[ $field ], Settings::sanitize( self::FIELDS[ $field ], $value ) );
 		}
 		return self::get();
 	}
 
 	/** @return array<int, array<string, mixed>> */
 	public static function packs(): array {
-		$disabled = self::get()['packs_disabled'];
+		$disabled = Settings::packs_disabled();
 		$out      = array();
 		foreach ( (array) apply_filters( 'tetherpress_packs', array() ) as $pack ) {
 			$pack = (array) $pack;
@@ -121,19 +102,18 @@ final class SiteSettings {
 				'enabled'       => $active && ! in_array( $id, $disabled, true ),
 			);
 		}
-		usort( $out, static fn( $a, $b ) => ( (int) $b['plugin_active'] <=> (int) $a['plugin_active'] ) ?: strcasecmp( $a['name'], $b['name'] ) );
+		usort( $out, static fn( $a, $b ) => $a['plugin_active'] !== $b['plugin_active'] ? (int) $b['plugin_active'] <=> (int) $a['plugin_active'] : strcasecmp( $a['name'], $b['name'] ) );
 		return $out;
 	}
 
-	/** Deletes every saved change. Nothing on the site changes, but those changes can no longer be undone. */
+	/** Deletes every saved change and activity row. Nothing on the site changes, but those changes can no longer be undone. */
 	public static function delete_history(): int {
 		global $wpdb;
 		$count = ChangeLog::total();
-		if ( method_exists( \TetherPress\Journal::class, 'purge' ) ) {
-			\TetherPress\Journal::purge();
-			return $count;
+		foreach ( array( 'changes', 'audit' ) as $name ) {
+			$table = Install::table( $name );
+			$wpdb->query( "TRUNCATE TABLE {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin table named from $wpdb->prefix.
 		}
-		$wpdb->query( 'TRUNCATE TABLE ' . Install::table( 'changes' ) ); // phpcs:ignore WordPress.DB
 		return $count;
 	}
 

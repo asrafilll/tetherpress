@@ -8,7 +8,10 @@ import { usePortalContainer } from './portal';
 export const Select = SelectPrimitive.Root;
 export const SelectValue = SelectPrimitive.Value;
 
-export const SelectTrigger = forwardRef( function SelectTrigger( { className, children, ...props }, ref ) {
+export const SelectTrigger = forwardRef( function SelectTrigger(
+	{ className, children, ...props },
+	ref
+) {
 	return (
 		<SelectPrimitive.Trigger
 			ref={ ref }
@@ -27,7 +30,10 @@ export const SelectTrigger = forwardRef( function SelectTrigger( { className, ch
 	);
 } );
 
-export const SelectContent = forwardRef( function SelectContent( { className, children, position = 'popper', ...props }, ref ) {
+export const SelectContent = forwardRef( function SelectContent(
+	{ className, children, position = 'popper', ...props },
+	ref
+) {
 	const container = usePortalContainer();
 	return (
 		<SelectPrimitive.Portal container={ container }>
@@ -41,13 +47,18 @@ export const SelectContent = forwardRef( function SelectContent( { className, ch
 				) }
 				{ ...props }
 			>
-				<SelectPrimitive.Viewport className="max-h-[inherit]">{ children }</SelectPrimitive.Viewport>
+				<SelectPrimitive.Viewport className="max-h-[inherit]">
+					{ children }
+				</SelectPrimitive.Viewport>
 			</SelectPrimitive.Content>
 		</SelectPrimitive.Portal>
 	);
 } );
 
-export const SelectItem = forwardRef( function SelectItem( { className, children, ...props }, ref ) {
+export const SelectItem = forwardRef( function SelectItem(
+	{ className, children, ...props },
+	ref
+) {
 	return (
 		<SelectPrimitive.Item
 			ref={ ref }
@@ -68,8 +79,25 @@ export const SelectItem = forwardRef( function SelectItem( { className, children
 	);
 } );
 
-/** Convenience wrapper: options as [{ value, label }]. */
-export function SelectBox( { value, onValueChange, options, label, className, placeholder, ...props } ) {
+/**
+ * Convenience wrapper: options as [{ value, label }].
+ * @param root0
+ * @param root0.value
+ * @param root0.onValueChange
+ * @param root0.options
+ * @param root0.label
+ * @param root0.className
+ * @param root0.placeholder
+ */
+export function SelectBox( {
+	value,
+	onValueChange,
+	options,
+	label,
+	className,
+	placeholder,
+	...props
+} ) {
 	return (
 		<Select value={ value } onValueChange={ onValueChange } { ...props }>
 			<SelectTrigger className={ className } aria-label={ label }>

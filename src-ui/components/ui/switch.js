@@ -3,7 +3,10 @@ import * as SwitchPrimitive from '@radix-ui/react-switch';
 import { cn } from '../../lib/utils';
 
 // shadcn/ui Switch: 36×20 track, 16px knob (Lembar "Switch / On" and "Switch / Off").
-export const Switch = forwardRef( function Switch( { className, ...props }, ref ) {
+export const Switch = forwardRef( function Switch(
+	{ className, ...props },
+	ref
+) {
 	return (
 		<SwitchPrimitive.Root
 			ref={ ref }

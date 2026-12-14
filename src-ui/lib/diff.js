@@ -7,7 +7,11 @@ const LIMIT = 1600;
 
 // Words, spaces and punctuation are separate tokens, so "Indonesia." → "Indonesia, from…" only marks the new part.
 function tokens( text ) {
-	return String( text ?? '' ).match( /\s+|[\p{L}\p{N}_'’-]+|[^\s\p{L}\p{N}]/gu ) || [];
+	return (
+		String( text ?? '' ).match(
+			/\s+|[\p{L}\p{N}_'’-]+|[^\s\p{L}\p{N}]/gu
+		) || []
+	);
 }
 
 const words = ( list ) => list.filter( ( t ) => ! /^\s+$/.test( t ) ).length;
@@ -17,11 +21,24 @@ export function wordDiff( before, after ) {
 	const b = tokens( after );
 
 	// Short values (titles, settings) read better as "old → new" than word by word.
-	if ( a.length && b.length && words( a ) <= 6 && words( b ) <= 6 && before !== after ) {
-		return [ { type: 'del', text: String( before ), gap: true }, { type: 'add', text: String( after ) } ];
+	if (
+		a.length &&
+		b.length &&
+		words( a ) <= 6 &&
+		words( b ) <= 6 &&
+		before !== after
+	) {
+		return [
+			{ type: 'del', text: String( before ), gap: true },
+			{ type: 'add', text: String( after ) },
+		];
 	}
 	let start = 0;
-	while ( start < a.length && start < b.length && a[ start ] === b[ start ] ) {
+	while (
+		start < a.length &&
+		start < b.length &&
+		a[ start ] === b[ start ]
+	) {
 		start++;
 	}
 	let endA = a.length;
@@ -32,17 +49,27 @@ export function wordDiff( before, after ) {
 	}
 	const midA = a.slice( start, endA );
 	const midB = b.slice( start, endB );
-	if ( midA.length > LIMIT || midB.length > LIMIT || midA.length * midB.length > 1200000 ) {
+	if (
+		midA.length > LIMIT ||
+		midB.length > LIMIT ||
+		midA.length * midB.length > 1200000
+	) {
 		return null;
 	}
 
 	// LCS table, row by row.
 	const n = midA.length;
 	const m = midB.length;
-	const table = Array.from( { length: n + 1 }, () => new Uint16Array( m + 1 ) );
+	const table = Array.from(
+		{ length: n + 1 },
+		() => new Uint16Array( m + 1 )
+	);
 	for ( let i = n - 1; i >= 0; i-- ) {
 		for ( let j = m - 1; j >= 0; j-- ) {
-			table[ i ][ j ] = midA[ i ] === midB[ j ] ? table[ i + 1 ][ j + 1 ] + 1 : Math.max( table[ i + 1 ][ j ], table[ i ][ j + 1 ] );
+			table[ i ][ j ] =
+				midA[ i ] === midB[ j ]
+					? table[ i + 1 ][ j + 1 ] + 1
+					: Math.max( table[ i + 1 ][ j ], table[ i ][ j + 1 ] );
 		}
 	}
 	const parts = [];

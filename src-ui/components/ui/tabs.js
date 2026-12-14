@@ -5,11 +5,23 @@ import { cn } from '../../lib/utils';
 // shadcn/ui Tabs. Used vertically for the Settings side nav.
 export const Tabs = TabsPrimitive.Root;
 
-export const TabsList = forwardRef( function TabsList( { className, ...props }, ref ) {
-	return <TabsPrimitive.List ref={ ref } className={ cn( 'flex', className ) } { ...props } />;
+export const TabsList = forwardRef( function TabsList(
+	{ className, ...props },
+	ref
+) {
+	return (
+		<TabsPrimitive.List
+			ref={ ref }
+			className={ cn( 'flex', className ) }
+			{ ...props }
+		/>
+	);
 } );
 
-export const TabsTrigger = forwardRef( function TabsTrigger( { className, ...props }, ref ) {
+export const TabsTrigger = forwardRef( function TabsTrigger(
+	{ className, ...props },
+	ref
+) {
 	return (
 		<TabsPrimitive.Trigger
 			ref={ ref }
@@ -23,6 +35,15 @@ export const TabsTrigger = forwardRef( function TabsTrigger( { className, ...pro
 	);
 } );
 
-export const TabsContent = forwardRef( function TabsContent( { className, ...props }, ref ) {
-	return <TabsPrimitive.Content ref={ ref } className={ cn( 'outline-none', className ) } { ...props } />;
+export const TabsContent = forwardRef( function TabsContent(
+	{ className, ...props },
+	ref
+) {
+	return (
+		<TabsPrimitive.Content
+			ref={ ref }
+			className={ cn( 'outline-none', className ) }
+			{ ...props }
+		/>
+	);
 } );
