@@ -10,12 +10,6 @@
 		"WP_ENVIRONMENT_TYPE": "local"
 	},
 	"env": {
-		"development": {
-			"config": {
-				"WP_MEMORY_LIMIT": "512M",
-				"WP_MAX_MEMORY_LIMIT": "512M"
-			}
-		},
 		"tests": {
 			"plugins": [
 				".",

@@ -44,6 +44,10 @@ node bin/oauth-smoke.mjs || status=$?
 # A plugin that cannot be installed (offline) is skipped by packs-smoke.mjs.
 if [ "${TP_SKIP_PACKS:-}" != "1" ]; then
 	echo "--- packs: abilities for third-party plugins over MCP"
+	# Seven plugins at once need more than the default 128 MB (only while they are installed;
+	# wp-env copies this wp-config into the PHPUnit config on start, so it is removed again below).
+	$WPENV run cli -- wp config set WP_MEMORY_LIMIT 512M >/dev/null 2>&1 || true
+	$WPENV run cli -- wp config set WP_MAX_MEMORY_LIMIT 512M >/dev/null 2>&1 || true
 	PACK_PLUGINS="wordpress-seo@28.7 seo-by-rank-math slim-seo polylang woocommerce@11.0.2 advanced-custom-fields kadence-blocks"
 	active=()
 	for spec in $PACK_PLUGINS; do
@@ -70,5 +74,7 @@ if [ "${TP_SKIP_PACKS:-}" != "1" ]; then
 	if [ ${#active[@]} -gt 0 ]; then
 		$WPENV run cli -- wp plugin uninstall --deactivate "${active[@]}" >/dev/null 2>&1 || true
 	fi
+	$WPENV run cli -- wp config delete WP_MEMORY_LIMIT >/dev/null 2>&1 || true
+	$WPENV run cli -- wp config delete WP_MAX_MEMORY_LIMIT >/dev/null 2>&1 || true
 fi
 exit $status
