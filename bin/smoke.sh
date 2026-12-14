@@ -20,4 +20,9 @@ $WPENV run cli wp option update tetherpress_disabled_abilities '["tetherpress/si
 status=0
 node bin/smoke.mjs --denied tetherpress/site-info || status=$?
 $WPENV run cli wp option update tetherpress_disabled_abilities '[]' --format=json >/dev/null
+
+echo "--- gate: AI access paused must refuse every path"
+$WPENV run cli wp option update tetherpress_enabled 0 >/dev/null
+node bin/smoke.mjs --denied tetherpress/site-info || status=$?
+$WPENV run cli wp option update tetherpress_enabled 1 >/dev/null
 exit $status

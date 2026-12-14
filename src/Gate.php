@@ -9,7 +9,7 @@
  * entry point or batching.
  *
  * The permission callback must stay free of side effects: mcp-adapter calls it
- * more than once per request. Counting and audit live in Audit, on the
+ * more than once per request. The activity log lives in Audit, on the
  * before/after execute actions, which fire exactly once per execution.
  *
  * @package TetherPress
@@ -29,6 +29,9 @@ final class Gate {
 		'mcp-adapter/get-ability-info',
 		'mcp-adapter/execute-ability',
 	);
+
+	/** Labels for the activity log and the admin screen. They inform; they never block. */
+	public const TIERS = array( 'read', 'write', 'manage' );
 
 	/** @var array<string, string> Tier per ability name, captured at registration. */
 	private static array $tiers = array();
@@ -67,34 +70,13 @@ final class Gate {
 			return true;
 		}
 
-		$tier = self::tier( $name );
+		if ( ! Settings::is_enabled() ) {
+			return self::deny( __( 'An administrator paused AI access on this site. Ask them to turn it back on in TetherPress.', 'tetherpress' ) );
+		}
 
 		if ( in_array( $name, Settings::disabled_abilities(), true ) ) {
 			/* translators: %s: ability name. */
 			return self::deny( sprintf( __( 'An administrator turned off %s on this site.', 'tetherpress' ), $name ) );
-		}
-
-		$allowed = Settings::allowed_tiers();
-		if ( ! in_array( $tier, $allowed, true ) ) {
-			return self::deny(
-				sprintf(
-					/* translators: 1: ability name, 2: tier, 3: allowed tiers. */
-					__( '%1$s is a "%2$s" ability and this site only allows: %3$s. An administrator can allow it in TetherPress settings.', 'tetherpress' ),
-					$name,
-					$tier,
-					implode( ', ', $allowed )
-				)
-			);
-		}
-
-		if ( RateLimit::is_exceeded( get_current_user_id() ) ) {
-			return self::deny(
-				sprintf(
-					/* translators: %d: calls per minute. */
-					__( 'Rate limit reached (%d calls a minute). Wait a minute and try again.', 'tetherpress' ),
-					Settings::rate_limit_per_minute()
-				)
-			);
 		}
 
 		return true;
@@ -106,8 +88,9 @@ final class Gate {
 	 */
 	public static function is_agent_request(): bool {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			// WP-CLI already runs with full server access; gating it adds nothing.
-			return (bool) apply_filters( 'tetherpress_gate_cli', false );
+			// Plain WP-CLI commands are a person at a shell. `wp mcp-adapter serve`
+			// is an agent talking MCP over STDIO, so the switches apply to it.
+			return (bool) apply_filters( 'tetherpress_gate_cli', self::is_stdio_mcp() );
 		}
 
 		$is_agent = false;
@@ -116,13 +99,21 @@ final class Gate {
 			$is_agent = true;
 		}
 
-		$uri   = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
-		$route = isset( $_GET['rest_route'] ) ? (string) wp_unslash( $_GET['rest_route'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$uri   = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$route = isset( $_GET['rest_route'] ) ? (string) wp_unslash( $_GET['rest_route'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		if ( str_contains( $uri, '/' . rest_get_url_prefix() . '/mcp/' ) || str_starts_with( $route, '/mcp/' ) ) {
 			$is_agent = true;
 		}
 
 		return (bool) apply_filters( 'tetherpress_is_agent_request', $is_agent );
+	}
+
+	private static function is_stdio_mcp(): bool {
+		if ( ! class_exists( '\WP_CLI' ) || ! method_exists( '\WP_CLI', 'get_runner' ) ) {
+			return false;
+		}
+		$args = \WP_CLI::get_runner()->arguments ?? array();
+		return 'mcp-adapter' === ( $args[0] ?? '' );
 	}
 
 	public static function tier( string $name ): string {
@@ -139,13 +130,8 @@ final class Gate {
 			$tier = 'read';
 		}
 
-		$overrides = get_option( 'tetherpress_tier_overrides', array() );
-		if ( is_array( $overrides ) && isset( $overrides[ $name ] ) && in_array( $overrides[ $name ], Settings::TIERS, true ) ) {
-			$tier = $overrides[ $name ];
-		}
-
 		$tier = (string) apply_filters( 'tetherpress_ability_tier', $tier, $name, $args );
-		return in_array( $tier, Settings::TIERS, true ) ? $tier : 'write';
+		return in_array( $tier, self::TIERS, true ) ? $tier : 'write';
 	}
 
 	private static function deny( string $message ): WP_Error {
@@ -164,12 +150,14 @@ final class Gate {
 		if ( '' === self::$last_denial ) {
 			return $result;
 		}
+		$reason            = self::$last_denial;
+		self::$last_denial = '';
 		if ( $result instanceof WP_Error && 'ability_invalid_permissions' === $result->get_error_code() ) {
-			return new WP_Error( 'tetherpress_denied', self::$last_denial );
+			return new WP_Error( 'tetherpress_denied', $reason );
 		}
 		if ( is_array( $result ) && false === ( $result['success'] ?? null ) && is_string( $result['error'] ?? null )
 			&& str_contains( $result['error'], 'does not have necessary permission' ) ) {
-			$result['error'] = self::$last_denial;
+			$result['error'] = $reason;
 		}
 		return $result;
 	}

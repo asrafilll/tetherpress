@@ -57,7 +57,7 @@ final class Site {
 			'post_types'  => $types,
 			'tetherpress' => array(
 				'version'       => TETHERPRESS_VERSION,
-				'allowed_tiers' => \TetherPress\Settings::allowed_tiers(),
+				'turned_off'    => \TetherPress\Settings::disabled_abilities(),
 				'note'          => 'Every write is recorded. Use tetherpress/list-changes to see changes and tetherpress/undo to revert one.',
 			),
 		);

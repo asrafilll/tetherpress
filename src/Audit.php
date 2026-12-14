@@ -27,7 +27,6 @@ final class Audit {
 		if ( ! Gate::is_agent_request() || str_starts_with( $name, 'mcp-adapter/' ) ) {
 			return;
 		}
-		RateLimit::hit( get_current_user_id() );
 		self::$stack[] = self::insert( $name, 'started', '', $input );
 	}
 

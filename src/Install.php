@@ -11,16 +11,26 @@ namespace TetherPress;
 
 final class Install {
 
-	public const DB_VERSION = '1';
+	public const DB_VERSION = '2';
 
 	public static function activate(): void {
 		self::create_tables();
-		Settings::lock_to_current_site();
+		Settings::activate();
 	}
 
 	public static function maybe_upgrade(): void {
 		if ( get_option( 'tetherpress_db_version' ) !== self::DB_VERSION ) {
 			self::create_tables();
+			self::drop_removed();
+		}
+	}
+
+	/** Removes what older versions created: the rate-limit table and the site lock options. */
+	private static function drop_removed(): void {
+		global $wpdb;
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . self::table( 'rate' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		foreach ( array( 'tetherpress_site_host', 'tetherpress_allowed_tiers', 'tetherpress_rate_limit', 'tetherpress_tier_overrides' ) as $old ) {
+			delete_option( $old );
 		}
 	}
 
@@ -36,7 +46,6 @@ final class Install {
 		$charset = $wpdb->get_charset_collate();
 		$changes = self::table( 'changes' );
 		$audit   = self::table( 'audit' );
-		$rate    = self::table( 'rate' );
 
 		// One row per object touched. Rows that share change_set were written by one ability call.
 		dbDelta(
@@ -74,14 +83,6 @@ final class Install {
 			) {$charset};"
 		);
 
-		dbDelta(
-			"CREATE TABLE {$rate} (
-				bucket varchar(64) NOT NULL,
-				hits int(10) unsigned NOT NULL DEFAULT 0,
-				expires_at int(10) unsigned NOT NULL,
-				PRIMARY KEY  (bucket)
-			) {$charset};"
-		);
 
 		update_option( 'tetherpress_db_version', self::DB_VERSION, false );
 	}

@@ -8,12 +8,11 @@ It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Cod
 
 ## What it does today
 
-- **One gate for every call.** TetherPress wraps the permission check of every ability on the site, including other plugins'. Policy applies the same way over MCP, the Abilities REST API and nested calls, so it cannot be bypassed by switching entry point or batching.
-- **Risk tiers.** Abilities are sorted into read, write and manage (destructive) from their annotations. Destructive abilities are off until an administrator allows them.
-- **Change journal and undo.** Every write records the previous state first. Writes return a `change_id`; `tetherpress/undo` reverts it.
+- **Everything is allowed by default.** AI apps can use every ability on the site, including other plugins'. No permission tiers, no approval prompts.
+- **Off switches.** One switch pauses all AI access. Any single ability can be turned off. The switches apply on every path: MCP over HTTP, MCP over STDIO (`wp mcp-adapter serve`), the Abilities REST API and nested calls.
+- **Change history and undo.** Every write records the previous state first. Writes return a `change_id`; `tetherpress/undo` reverts it. Posts an AI app created go to the trash, never deleted.
 - **Dry run.** Every write accepts `dry_run: true` and returns a before/after diff without saving.
-- **Audit log and rate limit.** Agent calls are logged with secrets redacted. The per-minute limit uses an atomic counter.
-- **Clone safety.** Agent access is tied to the site's host name, so a copied or migrated site does not keep accepting the old credentials.
+- **Activity log.** Agent calls are logged with secrets redacted.
 
 Core tools: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `list-changes`, `undo`. Every other public ability on the site is reachable through the standard discover / get-info / execute tools.
 
@@ -50,10 +49,11 @@ Clients that support remote MCP servers over HTTP can connect to the endpoint di
 ## Settings (until the admin screen ships)
 
 ```sh
-wp option update tetherpress_allowed_tiers '["read","write","manage"]' --format=json  # allow destructive abilities
-wp option update tetherpress_disabled_abilities '["some/ability"]' --format=json
-wp option update tetherpress_rate_limit 60
+wp option update tetherpress_enabled 0                                            # pause all AI access (1 = on)
+wp option update tetherpress_disabled_abilities '["some/ability"]' --format=json  # turn off single abilities
 ```
+
+The admin screens are designed in [design/](design/) and not built yet.
 
 ## Develop
 
@@ -61,9 +61,13 @@ Requires Docker and Node.
 
 ```sh
 docker run --rm -v "$PWD":/app -w /app composer:2 install
-npx @wordpress/env start
-node bin/smoke.mjs   # end-to-end check over MCP
+npx @wordpress/env@10 start
+bin/smoke.sh         # end-to-end check over MCP and REST, including the off switches
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
