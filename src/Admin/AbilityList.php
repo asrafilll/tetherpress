@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace TetherPress\Admin;
 
 use TetherPress\Gate;
+use TetherPress\Packs\Packs;
 use TetherPress\Settings;
 
 final class AbilityList {
@@ -222,7 +223,18 @@ final class AbilityList {
 		}
 		$name = '';
 		$desc = '';
-		if ( function_exists( 'wp_get_ability_category' ) ) {
+		$pack = '';
+		// A TetherPress pack: show the plugin's name ("Yoast SEO"), not the category label.
+		if ( str_starts_with( $slug, Packs::CATEGORY_PREFIX ) ) {
+			$packs = Packs::all();
+			$id    = substr( $slug, strlen( Packs::CATEGORY_PREFIX ) );
+			if ( isset( $packs[ $id ] ) ) {
+				$pack = $id;
+				$name = $packs[ $id ]['label'];
+				$desc = $packs[ $id ]['description'];
+			}
+		}
+		if ( '' === $name && function_exists( 'wp_get_ability_category' ) ) {
 			$cat = wp_get_ability_category( $slug );
 			if ( $cat ) {
 				$name = (string) $cat->get_label();
@@ -238,6 +250,7 @@ final class AbilityList {
 			'name'        => $name,
 			'description' => $desc,
 			'provider'    => '',
+			'pack'        => $pack,
 			'letter'      => strtoupper( function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 1 ) : substr( $name, 0, 1 ) ),
 			'color'       => $color,
 			'abilities'   => array(),
