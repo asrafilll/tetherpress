@@ -4,7 +4,7 @@
  * design/exports/v2. Run against a seeded local site (bin/demo/seed.sh).
  *
  * Usage: TP_URL=http://localhost:8894 [CHROME_PATH=...] node bin/screens.mjs [name-filter]
- * Output: design/screens-built/*.png
+ * Output: design/screens/*.png
  *
  * Some states change data (undo, turn all off, disconnect), so shots run in order.
  */
@@ -13,11 +13,18 @@ import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 
 const BASE = ( process.env.TP_URL || 'http://localhost:8894' ).replace( /\/$/, '' );
-const OUT = new URL( '../design/screens-built/', import.meta.url ).pathname;
+const OUT = new URL( '../design/screens/', import.meta.url ).pathname;
 const only = process.argv[ 2 ] || '';
 mkdirSync( OUT, { recursive: true } );
 
-const wp = ( cmd ) => execSync( `npx -y @wordpress/env@10 run cli -- wp ${ cmd }`, { stdio: [ 'ignore', 'pipe', 'ignore' ] } ).toString().trim();
+// WP-CLI in the wp-env container. Failures (like deleting a value that is not there) are ignored.
+const wp = ( cmd ) => {
+	try {
+		return execSync( `npx -y @wordpress/env@10 run cli -- wp ${ cmd }`, { stdio: [ 'ignore', 'pipe', 'ignore' ] } ).toString().trim();
+	} catch {
+		return '';
+	}
+};
 const sleep = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
 
 const browser = await chromium.launch( { executablePath: process.env.CHROME_PATH || undefined } );
@@ -37,6 +44,8 @@ async function session( user, viewport = { width: 1440, height: 900 } ) {
 }
 
 async function go( page, route, slug = 'tetherpress' ) {
+	// A fresh load every time, so data is fetched again and no toast carries over.
+	await page.goto( 'about:blank' );
 	await page.goto( `${ BASE }/wp-admin/admin.php?page=${ slug }#${ route }` );
 	await page.waitForLoadState( 'networkidle' );
 	await page.waitForSelector( '#tetherpress-root main' );
@@ -56,7 +65,6 @@ async function shot( page, name, { full = true } = {} ) {
 const api = ( page, path, method = 'GET', data ) => page.evaluate( ( [ p, m, d ] ) => window.wp.apiFetch( { path: '/tetherpress/v1/admin' + p, method: m, data: d } ), [ path, method, data ] );
 
 // --- Admin -------------------------------------------------------------------
-wp( 'option update tetherpress_demo_contracts 0' );
 wp( 'user meta delete 1 tetherpress_dismissed_todos' );
 let page = await session( 'admin' );
 
@@ -86,13 +94,14 @@ await shot( page, '04-activity-no-results' );
 // Loading skeleton and error state.
 await page.route( '**/tetherpress/v1/admin/changes**', async ( route ) => {
 	await sleep( 4000 );
-	await route.continue();
+	await route.continue().catch( () => {} );
 } );
 await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-activity#/activity` );
 await page.waitForSelector( '#tetherpress-root [aria-busy="true"]' );
 await shot( page, '04-activity-loading', { full: false } );
-await page.unroute( '**/tetherpress/v1/admin/changes**' );
+await page.unroute( '**/tetherpress/v1/admin/changes**', { behavior: 'ignoreErrors' } );
 await page.route( '**/tetherpress/v1/admin/changes**', ( route ) => route.fulfill( { status: 500, contentType: 'application/json', body: JSON.stringify( { code: 'internal_server_error', message: 'The database didn’t answer in time. Try again in a minute.' } ) } ) );
+await page.goto( 'about:blank' );
 await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-activity#/activity` );
 await page.waitForSelector( '[role="alert"]' );
 await shot( page, '04-activity-error', { full: false } );
@@ -180,25 +189,26 @@ await shot( page, '08-settings-plugin-support' );
 await go( page, '/settings/advanced' );
 await shot( page, '08-settings-advanced' );
 
-// Health: the built-in checks, then the OAuth branch's checks (demo stand-in).
+// Health check.
 await go( page, '/health' );
-await shot( page, '09-health-built-in' );
-wp( 'option update tetherpress_demo_contracts 1' );
-wp( 'option delete tetherpress_demo_header_fixed' );
-await go( page, '/health' );
+await page.click( 'button:has-text("Run again")' );
+await page.waitForSelector( 'text=Checked again' );
 await shot( page, '09-health' );
 
-// Connect: choose, one-click (demo Links), connected, manual key.
+// Connect: choose, one-click (Claude), connected, steps (ChatGPT), app key.
 await go( page, '/connect', 'tetherpress-connect' );
 await shot( page, '02-connect-choose-app' );
 await go( page, '/connect/claude', 'tetherpress-connect' );
 await shot( page, '02-connect-claude' );
 await sleep( 3500 );
-wp( 'user application-password create admin "Claude (sign-in)" --porcelain' );
-await page.waitForSelector( 'text=Claude is connected', { timeout: 15000 } );
+wp( 'user application-password create admin "TetherPress: Claude (sign-in)" --porcelain' );
+await page.waitForSelector( 'text=Claude is connected', { timeout: 20000 } );
 await sleep( 300 );
 await shot( page, '02-connect-connected', { full: false } );
+await go( page, '/connect/chatgpt', 'tetherpress-connect' );
+await shot( page, '02-connect-chatgpt-steps' );
 await go( page, '/connect/other', 'tetherpress-connect' );
+await page.click( 'button:has-text("Use an app key instead")' );
 await shot( page, '02-connect-another-app' );
 await page.fill( '#tp-key-name', 'Zed editor on my laptop' );
 await page.click( 'button:has-text("Create key")' );
@@ -207,8 +217,6 @@ await shot( page, '02-connect-another-app-key' );
 
 // Home with the to-do that has "Fix it for me", then nothing to do, then paused.
 wp( 'user meta delete 1 tetherpress_dismissed_todos' );
-await go( page, '/' );
-await shot( page, '01-home-v3' );
 const home = await api( page, '/home' );
 for ( const t of home.todos ) {
 	if ( t.dismissible ) {
@@ -216,13 +224,12 @@ for ( const t of home.todos ) {
 	}
 }
 await go( page, '/' );
-await shot( page, '01-home-v3-nothing-to-do' );
+await shot( page, '01-home-nothing-to-do' );
 await api( page, '/settings', 'POST', { enabled: false } );
 await go( page, '/' );
 await shot( page, '01-home-paused' );
 await api( page, '/settings', 'POST', { enabled: true } );
 wp( 'user meta delete 1 tetherpress_dismissed_todos' );
-wp( 'option update tetherpress_demo_contracts 0' );
 
 // Empty Connected apps: disconnect everything (last, it removes the keys).
 await go( page, '/apps' );

@@ -79,7 +79,7 @@ call admin "$DEWI" tetherpress-update-post "{\"id\":$ABOUT,\"title\":\"About us\
 
 # A person edits "Menu & Harga" after Claude did: undo would remove their edit.
 sleep 7
-q post update "$MENU" --post_content='<!-- wp:paragraph --><p>Espresso 25k. Cappuccino 32k. Kopi susu gula aren 30k. See our beans at /shop/.</p><!-- /wp:paragraph -->' >/dev/null
+q post update "$MENU" --user=bagas --post_content='<!-- wp:paragraph --><p>Espresso 25k. Cappuccino 32k. Kopi susu gula aren 30k. See our beans at /shop/.</p><!-- /wp:paragraph -->' >/dev/null
 BAGAS_ID=$(q user get bagas --field=ID)
 q post meta update "$MENU" _edit_last "$BAGAS_ID" >/dev/null
 

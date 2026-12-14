@@ -20,6 +20,7 @@
 
 # Source files for the admin app (the built files in build/ ship).
 # src/ is PHP only in the release; JS/TS sources next to it stay out.
+/src-ui
 /assets/src
 /src/**.js
 /src/**.jsx

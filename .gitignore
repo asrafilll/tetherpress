@@ -6,5 +6,5 @@
 *.log
 .env
 /build/
-/design/screens-built/*.tmp
+
 *.tmp.mjs
