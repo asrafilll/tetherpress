@@ -8,3 +8,4 @@
 /build/
 
 *.tmp.mjs
+.phpunit.result.cache
