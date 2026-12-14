@@ -612,8 +612,9 @@ final class Media {
 				}
 			}
 		}
-		if ( is_array( $meta ) && ! empty( $meta['original_image'] ) ) {
-			$files[] = path_join( dirname( $file ), (string) $meta['original_image'] );
+		$original = is_array( $meta ) ? (string) ( ( (array) $meta )['original_image'] ?? '' ) : '';
+		if ( '' !== $original ) {
+			$files[] = path_join( dirname( $file ), $original );
 		}
 		return $files;
 	}

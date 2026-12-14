@@ -155,100 +155,100 @@ final class Options {
 	 */
 	private static function defaults(): array {
 		return array(
-			'blogname'               => array(
+			'blogname'                     => array(
 				'label' => 'Site title',
 				'type'  => 'string',
 			),
-			'blogdescription'        => array(
+			'blogdescription'              => array(
 				'label' => 'Tagline',
 				'type'  => 'string',
 			),
-			'timezone_string'        => array(
+			'timezone_string'              => array(
 				'label' => 'Time zone (like Europe/Amsterdam or UTC)',
 				'type'  => 'timezone',
 			),
-			'date_format'            => array(
+			'date_format'                  => array(
 				'label' => 'Date format (PHP date letters, like F j, Y)',
 				'type'  => 'string',
 			),
-			'time_format'            => array(
+			'time_format'                  => array(
 				'label' => 'Time format (like g:i a)',
 				'type'  => 'string',
 			),
-			'start_of_week'          => array(
+			'start_of_week'                => array(
 				'label' => 'Week starts on (0 = Sunday, 1 = Monday …)',
 				'type'  => 'int',
 				'min'   => 0,
 				'max'   => 6,
 			),
-			'WPLANG'                 => array(
+			'WPLANG'                       => array(
 				'label' => 'Site language (installed locale like de_DE, empty = English)',
 				'type'  => 'locale',
 			),
-			'posts_per_page'         => array(
+			'posts_per_page'               => array(
 				'label' => 'Posts per blog page',
 				'type'  => 'int',
 				'min'   => 1,
 				'max'   => 100,
 			),
-			'posts_per_rss'          => array(
+			'posts_per_rss'                => array(
 				'label' => 'Posts in the feed',
 				'type'  => 'int',
 				'min'   => 1,
 				'max'   => 100,
 			),
-			'rss_use_excerpt'        => array(
+			'rss_use_excerpt'              => array(
 				'label' => 'Feed shows excerpts only',
 				'type'  => 'bool',
 			),
-			'show_on_front'          => array(
+			'show_on_front'                => array(
 				'label' => 'Homepage shows',
 				'type'  => 'enum',
 				'enum'  => array( 'posts', 'page' ),
 			),
-			'page_on_front'          => array(
+			'page_on_front'                => array(
 				'label' => 'Homepage page id (when show_on_front is page)',
 				'type'  => 'page',
 			),
-			'page_for_posts'         => array(
+			'page_for_posts'               => array(
 				'label' => 'Blog page id (when show_on_front is page)',
 				'type'  => 'page',
 			),
-			'permalink_structure'    => array(
+			'permalink_structure'          => array(
 				'label' => 'Permalink structure (like /%postname%/; empty = plain)',
 				'type'  => 'permalink',
 			),
-			'category_base'          => array(
+			'category_base'                => array(
 				'label' => 'Category URL base',
 				'type'  => 'permalink',
 			),
-			'tag_base'               => array(
+			'tag_base'                     => array(
 				'label' => 'Tag URL base',
 				'type'  => 'permalink',
 			),
-			'default_comment_status' => array(
+			'default_comment_status'       => array(
 				'label' => 'Comments on new posts',
 				'type'  => 'enum',
 				'enum'  => array( 'open', 'closed' ),
 			),
-			'default_ping_status'    => array(
+			'default_ping_status'          => array(
 				'label' => 'Pingbacks on new posts',
 				'type'  => 'enum',
 				'enum'  => array( 'open', 'closed' ),
 			),
-			'comment_moderation'     => array(
+			'comment_moderation'           => array(
 				'label' => 'Hold every comment for approval',
 				'type'  => 'bool',
 			),
-			'comment_previously_approved' => array(
+			'comment_previously_approved'  => array(
 				'label' => 'Auto-approve authors with an approved comment',
 				'type'  => 'bool',
 			),
-			'require_name_email'     => array(
+			'require_name_email'           => array(
 				'label' => 'Comment authors must give name and email',
 				'type'  => 'bool',
 			),
-			'comment_registration'   => array(
+			'comment_registration'         => array(
 				'label' => 'Only logged-in users may comment',
 				'type'  => 'bool',
 			),
@@ -256,73 +256,73 @@ final class Options {
 				'label' => 'Close comments on old posts',
 				'type'  => 'bool',
 			),
-			'close_comments_days_old' => array(
+			'close_comments_days_old'      => array(
 				'label' => 'Close comments after this many days',
 				'type'  => 'int',
 				'min'   => 1,
 				'max'   => 3650,
 			),
-			'thread_comments'        => array(
+			'thread_comments'              => array(
 				'label' => 'Threaded (nested) comments',
 				'type'  => 'bool',
 			),
-			'page_comments'          => array(
+			'page_comments'                => array(
 				'label' => 'Split comments into pages',
 				'type'  => 'bool',
 			),
-			'comments_per_page'      => array(
+			'comments_per_page'            => array(
 				'label' => 'Comments per page',
 				'type'  => 'int',
 				'min'   => 1,
 				'max'   => 500,
 			),
-			'show_avatars'           => array(
+			'show_avatars'                 => array(
 				'label' => 'Show avatars',
 				'type'  => 'bool',
 			),
-			'blog_public'            => array(
+			'blog_public'                  => array(
 				'label' => 'Search engines may index the site (1) or are asked not to (0)',
 				'type'  => 'bool',
 			),
-			'default_category'       => array(
+			'default_category'             => array(
 				'label' => 'Default post category id',
 				'type'  => 'category',
 			),
-			'site_icon'              => array(
+			'site_icon'                    => array(
 				'label' => 'Site icon media id (0 = none)',
 				'type'  => 'image',
 			),
-			'thumbnail_size_w'       => array(
+			'thumbnail_size_w'             => array(
 				'label' => 'Thumbnail width (px)',
 				'type'  => 'int',
 				'min'   => 0,
 				'max'   => 5000,
 			),
-			'thumbnail_size_h'       => array(
+			'thumbnail_size_h'             => array(
 				'label' => 'Thumbnail height (px)',
 				'type'  => 'int',
 				'min'   => 0,
 				'max'   => 5000,
 			),
-			'medium_size_w'          => array(
+			'medium_size_w'                => array(
 				'label' => 'Medium image width (px)',
 				'type'  => 'int',
 				'min'   => 0,
 				'max'   => 5000,
 			),
-			'medium_size_h'          => array(
+			'medium_size_h'                => array(
 				'label' => 'Medium image height (px)',
 				'type'  => 'int',
 				'min'   => 0,
 				'max'   => 5000,
 			),
-			'large_size_w'           => array(
+			'large_size_w'                 => array(
 				'label' => 'Large image width (px)',
 				'type'  => 'int',
 				'min'   => 0,
 				'max'   => 10000,
 			),
-			'large_size_h'           => array(
+			'large_size_h'                 => array(
 				'label' => 'Large image height (px)',
 				'type'  => 'int',
 				'min'   => 0,
@@ -609,6 +609,7 @@ final class Options {
 	/**
 	 * Current value of an allowed option, typed.
 	 *
+	 * @param string               $name Option.
 	 * @param array<string, mixed> $spec Spec.
 	 * @return string|int|null
 	 */

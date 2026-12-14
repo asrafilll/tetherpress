@@ -619,18 +619,18 @@ final class Terms {
 	}
 
 	/** @return true|WP_Error */
-	private static function check_parent( WP_Taxonomy $tax, int $parent, int $self ) {
+	private static function check_parent( WP_Taxonomy $tax, int $parent_id, int $term_id ) {
 		if ( ! $tax->hierarchical ) {
 			return Shape::bad( 'tetherpress_bad_parent', __( 'This taxonomy has no parent terms.', 'tetherpress' ) );
 		}
-		if ( $parent === $self ) {
+		if ( $parent_id === $term_id ) {
 			return Shape::bad( 'tetherpress_bad_parent', __( 'A term cannot be its own parent.', 'tetherpress' ) );
 		}
-		if ( ! get_term( $parent, $tax->name ) instanceof WP_Term ) {
+		if ( ! get_term( $parent_id, $tax->name ) instanceof WP_Term ) {
 			return Shape::bad( 'tetherpress_bad_parent', __( 'The parent term does not exist in this taxonomy.', 'tetherpress' ) );
 		}
-		$children = $self ? get_term_children( $self, $tax->name ) : array();
-		if ( is_array( $children ) && in_array( $parent, array_map( 'intval', $children ), true ) ) {
+		$children = $term_id ? get_term_children( $term_id, $tax->name ) : array();
+		if ( is_array( $children ) && in_array( $parent_id, array_map( 'intval', $children ), true ) ) {
 			return Shape::bad( 'tetherpress_bad_parent', __( 'A term cannot move under its own child.', 'tetherpress' ) );
 		}
 		return true;

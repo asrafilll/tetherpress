@@ -368,7 +368,7 @@ final class Menus {
 				'menu-item-type' => 'custom',
 				'menu-item-url'  => $url,
 			);
-		}
+		}//end if
 
 		$items = self::items( $menu->term_id );
 		$extra = self::field_args( $input, $items, 0 );
@@ -430,7 +430,7 @@ final class Menus {
 			return $extra;
 		}
 		if ( isset( $input['url'] ) ) {
-			if ( 'custom' !== $item->type ) {
+			if ( 'custom' !== self::prop( $item, 'type' ) ) {
 				return Shape::bad( 'tetherpress_bad_target', __( 'Only custom links have their own address. To link elsewhere, add a new item and delete this one.', 'tetherpress' ) );
 			}
 			$url = self::clean_url( (string) $input['url'] );
@@ -495,10 +495,10 @@ final class Menus {
 			return $item;
 		}
 		$id       = $item->ID;
-		$parent   = (int) $item->menu_item_parent;
+		$parent   = (int) self::prop( $item, 'menu_item_parent' );
 		$children = array();
 		foreach ( self::items( self::menu_of( $id ) ) as $other ) {
-			if ( (int) $other->menu_item_parent === $id ) {
+			if ( (int) self::prop( $other, 'menu_item_parent' ) === $id ) {
 				$children[] = (int) $other->ID;
 			}
 		}
@@ -506,7 +506,7 @@ final class Menus {
 			return array(
 				'dry_run'  => true,
 				'id'       => $id,
-				'title'    => (string) $item->title,
+				'title'    => (string) self::prop( $item, 'title' ),
 				'moved_up' => $children,
 			);
 		}
@@ -528,7 +528,7 @@ final class Menus {
 				return array(
 					'dry_run'     => false,
 					'id'          => $id,
-					'title'       => (string) $item->title,
+					'title'       => (string) self::prop( $item, 'title' ),
 					'moved_up'    => $children,
 					'menu_status' => (string) get_post_status( $id ),
 				);
@@ -562,7 +562,7 @@ final class Menus {
 				/* translators: %d: item id. */
 				return Shape::bad( 'tetherpress_bad_item', sprintf( __( 'Item %d is listed twice.', 'tetherpress' ), $id ) );
 			}
-			$parent = array_key_exists( 'parent', $entry ) ? (int) $entry['parent'] : (int) $items[ $id ]->menu_item_parent;
+			$parent = array_key_exists( 'parent', $entry ) ? (int) $entry['parent'] : (int) self::prop( $items[ $id ], 'menu_item_parent' );
 			if ( $parent && ! isset( $seen[ $parent ] ) ) {
 				/* translators: 1: item id, 2: parent id. */
 				return Shape::bad( 'tetherpress_bad_parent', sprintf( __( 'Item %1$d: its parent %2$d must be in the menu and listed before it.', 'tetherpress' ), $id, $parent ) );
@@ -579,7 +579,7 @@ final class Menus {
 
 		$moved = 0;
 		foreach ( $order as $i => $item ) {
-			if ( (int) $item->menu_order !== $i + 1 || (int) $item->menu_item_parent !== $parents[ (int) $item->ID ] ) {
+			if ( (int) $item->menu_order !== $i + 1 || (int) self::prop( $item, 'menu_item_parent' ) !== $parents[ (int) $item->ID ] ) {
 				++$moved;
 			}
 		}
@@ -607,7 +607,7 @@ final class Menus {
 			static function ( ChangeSet $cs ) use ( $order, $parents, $menu_id, $menu, $moved ) {
 				foreach ( $order as $item ) {
 					$id = (int) $item->ID;
-					if ( (int) $item->menu_item_parent !== $parents[ $id ] ) {
+					if ( (int) self::prop( $item, 'menu_item_parent' ) !== $parents[ $id ] ) {
 						$cs->meta_before( 'post', $id, '_menu_item_menu_item_parent' );
 						update_post_meta( $id, '_menu_item_menu_item_parent', (string) $parents[ $id ] );
 					}
@@ -629,8 +629,8 @@ final class Menus {
 	/**
 	 * Gives items positions 1..n in the given order (null = a slot kept free). Records each moved item.
 	 *
-	 * @param ChangeSet             $cs    Change set.
-	 * @param array<WP_Post|null>   $order Items in order.
+	 * @param ChangeSet           $cs    Change set.
+	 * @param array<WP_Post|null> $order Items in order.
 	 * @return true|WP_Error
 	 */
 	private static function renumber( ChangeSet $cs, array $order ) {
@@ -658,10 +658,10 @@ final class Menus {
 	 *
 	 * @param array<string, mixed> $input Input.
 	 * @param WP_Post[]            $items Items of the menu.
-	 * @param int                  $self  Item being changed (0 for a new one).
+	 * @param int                  $item_id Item being changed (0 for a new one).
 	 * @return array<string, mixed>|WP_Error
 	 */
-	private static function field_args( array $input, array $items, int $self ) {
+	private static function field_args( array $input, array $items, int $item_id ) {
 		$args = array();
 		if ( isset( $input['title'] ) ) {
 			$args['menu-item-title'] = (string) $input['title'];
@@ -679,10 +679,10 @@ final class Menus {
 			$parent = (int) $input['parent'];
 			if ( $parent ) {
 				$ids = array_map( static fn( WP_Post $p ): int => (int) $p->ID, $items );
-				if ( $parent === $self || ! in_array( $parent, $ids, true ) ) {
+				if ( $parent === $item_id || ! in_array( $parent, $ids, true ) ) {
 					return Shape::bad( 'tetherpress_bad_parent', __( 'The parent must be another item in the same menu.', 'tetherpress' ) );
 				}
-				if ( $self && in_array( $parent, self::descendants( $items, $self ), true ) ) {
+				if ( $item_id && in_array( $parent, self::descendants( $items, $item_id ), true ) ) {
 					return Shape::bad( 'tetherpress_bad_parent', __( 'An item cannot move under its own sub-item.', 'tetherpress' ) );
 				}
 			}
@@ -703,7 +703,7 @@ final class Menus {
 		while ( $queue ) {
 			$current = array_shift( $queue );
 			foreach ( $items as $item ) {
-				if ( (int) $item->menu_item_parent === $current && ! in_array( (int) $item->ID, $out, true ) ) {
+				if ( (int) self::prop( $item, 'menu_item_parent' ) === $current && ! in_array( (int) $item->ID, $out, true ) ) {
 					$out[]   = (int) $item->ID;
 					$queue[] = (int) $item->ID;
 				}
@@ -809,6 +809,15 @@ final class Menus {
 	}
 
 	/**
+	 * A property that wp_setup_nav_menu_item() adds to the post object.
+	 *
+	 * @return mixed
+	 */
+	private static function prop( WP_Post $item, string $name ) {
+		return $item->{$name} ?? null;
+	}
+
+	/**
 	 * Public shape of a set-up menu item.
 	 *
 	 * @param WP_Post|mixed $item Item from wp_setup_nav_menu_item().
@@ -826,16 +835,16 @@ final class Menus {
 		}
 		return array(
 			'id'           => (int) $item->ID,
-			'title'        => (string) $item->title,
-			'type'         => (string) $item->type,
-			'object'       => (string) $item->object,
-			'object_id'    => (int) $item->object_id,
-			'url'          => (string) $item->url,
-			'parent'       => (int) $item->menu_item_parent,
+			'title'        => (string) self::prop( $item, 'title' ),
+			'type'         => (string) self::prop( $item, 'type' ),
+			'object'       => (string) self::prop( $item, 'object' ),
+			'object_id'    => (int) self::prop( $item, 'object_id' ),
+			'url'          => (string) self::prop( $item, 'url' ),
+			'parent'       => (int) self::prop( $item, 'menu_item_parent' ),
 			'position'     => (int) $item->menu_order,
-			'open_new_tab' => '_blank' === $item->target,
+			'open_new_tab' => '_blank' === self::prop( $item, 'target' ),
 			'description'  => (string) get_post_field( 'post_content', (int) $item->ID, 'raw' ),
-			'classes'      => implode( ' ', array_filter( (array) $item->classes ) ),
+			'classes'      => implode( ' ', array_filter( (array) self::prop( $item, 'classes' ) ) ),
 		);
 	}
 }
