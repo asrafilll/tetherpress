@@ -533,6 +533,48 @@ final class JournalTest extends TestCase {
 		$this->assertWPError( $unknown );
 	}
 
+	/** A nested write that committed is removed when the outer write fails. */
+	public function test_nested_write_rolls_back_with_outer(): void {
+		$a     = self::factory()->post->create( array( 'post_title' => 'Outer' ) );
+		$b     = self::factory()->post->create( array( 'post_title' => 'Inner' ) );
+		$inner = null;
+
+		$outer = Journal::write(
+			'test/outer',
+			static function ( ChangeSet $cs ) use ( $a, $b, &$inner ) {
+				$cs->post_before( $a );
+				wp_update_post(
+					array(
+						'ID'         => $a,
+						'post_title' => 'Outer changed',
+					)
+				);
+				$inner = Journal::write(
+					'test/inner',
+					static function ( ChangeSet $cs2 ) use ( $b ) {
+						$cs2->post_before( $b );
+						wp_update_post(
+							array(
+								'ID'         => $b,
+								'post_title' => 'Inner changed',
+							)
+						);
+						return array();
+					}
+				);
+				return new \WP_Error( 'outer_failed', 'Outer failed after the inner write' );
+			}
+		);
+
+		$this->assertIsArray( $inner );
+		$this->assertWPError( $outer );
+		$this->assertSame( 0, $this->journal_rows( $inner['change_id'] ) );
+		clean_post_cache( $a );
+		clean_post_cache( $b );
+		$this->assertSame( 'Outer', get_post( $a )->post_title );
+		$this->assertSame( 'Inner', get_post( $b )->post_title );
+	}
+
 	/** Undoing a created post trashes it (never deletes); retrying counts as done. */
 	public function test_created_post_goes_to_trash(): void {
 		$result = $this->run_ability(
