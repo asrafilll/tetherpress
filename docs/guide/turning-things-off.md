@@ -12,13 +12,13 @@ While AI access is paused, an AI app that tries to do something gets a clear mes
 
 ## Turn off single abilities
 
-**TetherPress → Abilities** lists everything an AI app can do on your site, grouped by plugin. Each ability is labelled **Reads**, **Changes** or **Deletes**.
+**TetherPress → Abilities** lists everything an AI app can do on your site, grouped by area (posts, media, menus…) and by plugin. Each group starts closed and shows how many of its abilities are on. Click a group's name to open it. Each ability is labelled **Reads**, **Changes** or **Deletes**.
 
 - Turn off one ability with its switch, for example "Refund an order".
-- Turn off everything from one plugin with the switch next to the plugin's name.
+- Turn off a whole group with the switch next to its name.
 - **Turn all off** switches off every ability at once, so you can then turn on only the ones you want.
 
-Use the search box and the filters to find an ability quickly.
+The search box and the on/off filter look in every group and open the groups that match. **Open all groups** shows the whole list.
 
 ## Disconnect an app
 

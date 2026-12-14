@@ -460,7 +460,7 @@ export default function Settings( { tab = 'general' } ) {
 												{ weekly_email: v },
 												v
 													? __(
-															'Saved. You’ll get a summary every Monday.',
+															'Saved. Administrators get a summary every Monday when AI apps were busy.',
 															'tetherpress'
 													  )
 													: __(
@@ -729,7 +729,7 @@ export default function Settings( { tab = 'general' } ) {
 									'tetherpress'
 								) }
 								help={ __(
-									'History, settings and connections are deleted with the plugin. Off means they stay, so reinstalling picks up where you left off.',
+									'History and settings are deleted with the plugin. Off means they stay, so reinstalling picks up where you left off. Sign-in connections always end when the plugin is deleted.',
 									'tetherpress'
 								) }
 								control={

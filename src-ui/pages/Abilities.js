@@ -345,14 +345,14 @@ export default function Abilities() {
 			value
 				? sprintf(
 						/* translators: %s: plugin. */ __(
-							'All %s abilities are on.',
+							'Everything in %s is on.',
 							'tetherpress'
 						),
 						g.name
 				  )
 				: sprintf(
 						/* translators: %s: plugin. */ __(
-							'All %s abilities are off.',
+							'Everything in %s is off. AI apps can’t use it now.',
 							'tetherpress'
 						),
 						g.name
@@ -365,9 +365,9 @@ export default function Abilities() {
 		return save(
 			{ all: true, enabled: value },
 			value
-				? __( 'All abilities are on.', 'tetherpress' )
+				? __( 'Everything is on again.', 'tetherpress' )
 				: __(
-						'All abilities are off. AI apps can still connect, but can’t do anything.',
+						'Everything is off. AI apps can still connect, but can’t do anything.',
 						'tetherpress'
 				  )
 		).finally( () => {
@@ -493,8 +493,8 @@ export default function Abilities() {
 						<h2 className="text-14 font-semibold text-text">
 							{ sprintf(
 								/* translators: 1: plugin, 2: number. */ _n(
-									'%1$s added %2$s new ability',
-									'%1$s added %2$s new abilities',
+									'%1$s added %2$s new thing AI apps can do',
+									'%1$s added %2$s new things AI apps can do',
 									n.count,
 									'tetherpress'
 								),
@@ -552,7 +552,7 @@ export default function Abilities() {
 					title={ __( 'All abilities are off', 'tetherpress' ) }
 				>
 					{ __(
-						'AI apps can still connect, but they can’t read or change anything. Turn abilities back on one by one, or all at once.',
+						'AI apps can still connect, but they can’t read or change anything. Turn things back on one by one, or all at once.',
 						'tetherpress'
 					) }
 				</EmptyState>
@@ -738,13 +738,13 @@ export default function Abilities() {
 						q
 							? sprintf(
 									/* translators: %s: search text. */ __(
-										'No ability matches “%s”',
+										'Nothing matches “%s”',
 										'tetherpress'
 									),
 									search.trim()
 							  )
 							: __(
-									'No abilities match these filters',
+									'Nothing matches these filters',
 									'tetherpress'
 							  )
 					}
@@ -772,14 +772,14 @@ export default function Abilities() {
 			<ConfirmDialog
 				open={ confirmOff }
 				onOpenChange={ setConfirmOff }
-				title={ __( 'Turn off every ability?', 'tetherpress' ) }
+				title={ __( 'Turn everything off?', 'tetherpress' ) }
 				confirmLabel={ __( 'Turn all off', 'tetherpress' ) }
 				tone="danger"
 				busy={ busy }
 				onConfirm={ () => setAll( false ) }
 			>
 				{ __(
-					'AI apps stay connected, but they can’t read or change anything until you turn abilities back on. To stop everything for a while, you can also pause AI access in Settings.',
+					'AI apps stay connected, but they can’t read or change anything until you turn things back on here. To stop everything for a while, you can also pause AI access in Settings.',
 					'tetherpress'
 				) }
 			</ConfirmDialog>

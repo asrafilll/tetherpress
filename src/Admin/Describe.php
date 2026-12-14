@@ -112,7 +112,11 @@ final class Describe {
 	 */
 	public static function text( $value ): string {
 		if ( is_array( $value ) || is_object( $value ) ) {
-			return (string) wp_json_encode( $value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+			// Never JSON for people: one "Name: value" line per entry, nested entries indented.
+			return self::readable( $value );
+		}
+		if ( is_bool( $value ) ) {
+			return $value ? __( 'Yes', 'tetherpress' ) : __( 'No', 'tetherpress' );
 		}
 		$value = (string) $value;
 		$value = preg_replace( '/<!--.*?-->/s', '', $value ) ?? $value;
@@ -122,6 +126,109 @@ final class Describe {
 		$value = preg_replace( "/[ \t]+/", ' ', $value ) ?? $value;
 		$value = preg_replace( "/\n\s*\n+/", "\n\n", $value ) ?? $value;
 		return trim( $value );
+	}
+
+	/**
+	 * A list or a set of named values as plain lines, like "Width: 300".
+	 *
+	 * @param mixed $value Array or object.
+	 */
+	public static function readable( $value, int $depth = 0 ): string {
+		if ( is_object( $value ) ) {
+			$value = get_object_vars( $value );
+		}
+		if ( ! is_array( $value ) ) {
+			if ( null === $value || '' === $value ) {
+				return __( '(empty)', 'tetherpress' );
+			}
+			return is_bool( $value ) ? ( $value ? __( 'Yes', 'tetherpress' ) : __( 'No', 'tetherpress' ) ) : self::text( $value );
+		}
+		if ( ! $value ) {
+			return __( '(empty)', 'tetherpress' );
+		}
+		$pad   = str_repeat( '  ', $depth );
+		$lines = array();
+		$list  = array_is_list( $value );
+		foreach ( $value as $key => $item ) {
+			$label = $list ? '•' : ucfirst( str_replace( array( '_', '-' ), ' ', (string) $key ) ) . ':';
+			if ( is_array( $item ) || is_object( $item ) ) {
+				$lines[] = $pad . $label;
+				$lines[] = self::readable( $item, $depth + 1 );
+				continue;
+			}
+			$lines[] = $pad . $label . ' ' . self::readable( $item, $depth + 1 );
+		}
+		return implode( "\n", $lines );
+	}
+
+	/** The meta key part of a journal key "12:_thumbnail_id" (or the key itself). */
+	public static function meta_key( string $key ): string {
+		return preg_match( '/^\d+:(.+)$/s', $key, $m ) ? $m[1] : $key;
+	}
+
+	/** People's name for a custom field: "Featured image" for _thumbnail_id, "Seo title" style for the rest. */
+	public static function meta_label( string $key ): string {
+		$labels = array(
+			'_thumbnail_id'            => __( 'Featured image', 'tetherpress' ),
+			'_wp_page_template'        => __( 'Page template', 'tetherpress' ),
+			'_wp_attachment_image_alt' => __( 'Alt text', 'tetherpress' ),
+			'_wp_old_slug'             => __( 'Old link (slug)', 'tetherpress' ),
+			'_yoast_wpseo_title'       => __( 'SEO title (Yoast)', 'tetherpress' ),
+			'_yoast_wpseo_metadesc'    => __( 'Meta description (Yoast)', 'tetherpress' ),
+			'_yoast_wpseo_focuskw'     => __( 'Focus keyphrase (Yoast)', 'tetherpress' ),
+			'rank_math_title'          => __( 'SEO title (Rank Math)', 'tetherpress' ),
+			'rank_math_description'    => __( 'Meta description (Rank Math)', 'tetherpress' ),
+			'rank_math_focus_keyword'  => __( 'Focus keyword (Rank Math)', 'tetherpress' ),
+		);
+		if ( isset( $labels[ $key ] ) ) {
+			return $labels[ $key ];
+		}
+		$plain = trim( str_replace( array( '_', '-' ), ' ', $key ) );
+		return '' !== $plain ? ucfirst( $plain ) : $key;
+	}
+
+	/** People's name for a site setting TetherPress can change; the option name for anything else. */
+	public static function option_label( string $key ): string {
+		$labels = array(
+			'blogname'                     => __( 'Site title', 'tetherpress' ),
+			'blogdescription'              => __( 'Tagline', 'tetherpress' ),
+			'timezone_string'              => __( 'Time zone', 'tetherpress' ),
+			'date_format'                  => __( 'Date format', 'tetherpress' ),
+			'time_format'                  => __( 'Time format', 'tetherpress' ),
+			'start_of_week'                => __( 'Week starts on', 'tetherpress' ),
+			'WPLANG'                       => __( 'Site language', 'tetherpress' ),
+			'posts_per_page'               => __( 'Posts per page', 'tetherpress' ),
+			'posts_per_rss'                => __( 'Posts in the feed', 'tetherpress' ),
+			'rss_use_excerpt'              => __( 'Feed shows excerpts', 'tetherpress' ),
+			'show_on_front'                => __( 'Your homepage shows', 'tetherpress' ),
+			'page_on_front'                => __( 'Homepage', 'tetherpress' ),
+			'page_for_posts'               => __( 'Posts page', 'tetherpress' ),
+			'permalink_structure'          => __( 'Permalinks', 'tetherpress' ),
+			'category_base'                => __( 'Category base', 'tetherpress' ),
+			'tag_base'                     => __( 'Tag base', 'tetherpress' ),
+			'default_comment_status'       => __( 'Allow comments on new posts', 'tetherpress' ),
+			'default_ping_status'          => __( 'Allow pingbacks on new posts', 'tetherpress' ),
+			'comment_moderation'           => __( 'Hold every comment for approval', 'tetherpress' ),
+			'comment_previously_approved'  => __( 'Comment author must have an approved comment', 'tetherpress' ),
+			'require_name_email'           => __( 'Commenters must give name and email', 'tetherpress' ),
+			'comment_registration'         => __( 'Only registered users can comment', 'tetherpress' ),
+			'close_comments_for_old_posts' => __( 'Close comments on old posts', 'tetherpress' ),
+			'close_comments_days_old'      => __( 'Close comments after (days)', 'tetherpress' ),
+			'thread_comments'              => __( 'Threaded comments', 'tetherpress' ),
+			'page_comments'                => __( 'Split comments into pages', 'tetherpress' ),
+			'comments_per_page'            => __( 'Comments per page', 'tetherpress' ),
+			'show_avatars'                 => __( 'Show avatars', 'tetherpress' ),
+			'blog_public'                  => __( 'Search engines may index the site', 'tetherpress' ),
+			'default_category'             => __( 'Default category', 'tetherpress' ),
+			'site_icon'                    => __( 'Site icon', 'tetherpress' ),
+			'thumbnail_size_w'             => __( 'Thumbnail width', 'tetherpress' ),
+			'thumbnail_size_h'             => __( 'Thumbnail height', 'tetherpress' ),
+			'medium_size_w'                => __( 'Medium image width', 'tetherpress' ),
+			'medium_size_h'                => __( 'Medium image height', 'tetherpress' ),
+			'large_size_w'                 => __( 'Large image width', 'tetherpress' ),
+			'large_size_h'                 => __( 'Large image height', 'tetherpress' ),
+		);
+		return $labels[ $key ] ?? $key;
 	}
 
 	/**
@@ -239,7 +346,7 @@ final class Describe {
 				'show_on_front'   => __( 'Changed what the home page shows', 'tetherpress' ),
 			);
 			/* translators: %s: setting name. */
-			$title  = $named[ $key ] ?? sprintf( __( 'Changed the setting %s', 'tetherpress' ), self::quote( $key ) );
+			$title  = $named[ $key ] ?? sprintf( __( 'Changed the setting %s', 'tetherpress' ), self::quote( self::option_label( $key ) ) );
 			$before = self::value( $row['before'] ?? null );
 			$after  = self::value( $row['after'] ?? null );
 			$detail = empty( $row['existed'] ) ? __( 'New setting', 'tetherpress' ) : self::ability_label( $ability );
@@ -259,7 +366,7 @@ final class Describe {
 			$id  = (int) $row['object_id'];
 			return array(
 				/* translators: 1: field name, 2: quoted title. */
-				'title'  => sprintf( __( 'Changed %1$s on %2$s', 'tetherpress' ), self::quote( (string) $row['key'] ), self::quote( self::post_title( $id ) ) ),
+				'title'  => sprintf( __( 'Changed %1$s on %2$s', 'tetherpress' ), self::quote( self::meta_label( self::meta_key( (string) $row['key'] ) ) ), self::quote( self::post_title( $id ) ) ),
 				'detail' => count( $metas ) > 1
 					/* translators: %d: number of custom fields. */
 					? sprintf( _n( '%d custom field', '%d custom fields', count( $metas ), 'tetherpress' ), count( $metas ) )

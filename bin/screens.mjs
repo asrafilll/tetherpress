@@ -166,7 +166,7 @@ await page.waitForSelector( 'text=All abilities are off' );
 await sleep( 300 );
 await shot( page, '06-abilities-all-off' );
 await page.click( 'button:has-text("Turn all on")' );
-await page.waitForSelector( 'text=All abilities are on.' );
+await page.waitForSelector( 'text=Everything is on again.' );
 // One switch off, so a group shows "x of y on".
 wp( `option update tetherpress_disabled_abilities '["woocommerce/refund-order","woocommerce/delete-product"]' --format=json` );
 
