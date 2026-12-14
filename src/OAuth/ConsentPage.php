@@ -72,7 +72,7 @@ final class ConsentPage {
 			. '<ul class="cando">' . $list . '</ul>'
 			. '<form method="post" action="' . esc_url( $a['action'] ) . '" class="buttons">' . $fields
 			. '<button type="submit" name="decision" value="cancel" class="btn">' . esc_html__( 'Cancel', 'tetherpress' ) . '</button>'
-			. '<button type="submit" name="decision" value="allow" class="btn primary" autofocus>' . esc_html__( 'Allow', 'tetherpress' ) . '</button>'
+			. '<button type="submit" name="decision" value="allow" class="btn primary">' . esc_html__( 'Allow', 'tetherpress' ) . '</button>'
 			. '</form>'
 			/* translators: %s: app name. */
 			. '<p class="note">' . esc_html( sprintf( __( '%s acts as you, with your rights. Disconnect it any time in TetherPress.', 'tetherpress' ), $app ) ) . '</p>'

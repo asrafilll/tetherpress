@@ -147,6 +147,11 @@ final class Checks {
 		);
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
+	private static function not_checked( string $id, string $title ): array {
+		return self::result( $id, 'warn', $title, __( 'Your site could not call itself, so this was not tested. Some hosts block this; it does not always mean apps can’t connect.', 'tetherpress' ) );
+	}
+
 	/**
 	 * @param array<string, string> $headers
 	 * @return array{code:int, json:mixed, error:string}
@@ -192,7 +197,7 @@ final class Checks {
 	private static function check_authorization_header(): array {
 		$r = self::loopback( rest_url( Discovery::NS . '/health/auth-echo' ), array( 'Authorization' => self::PROBE ) );
 		if ( ! is_array( $r['json'] ) || ! array_key_exists( 'seen', $r['json'] ) ) {
-			return self::result( 'authorization_header', 'warn', __( 'Couldn’t check the sign-in header', 'tetherpress' ), __( 'Your site could not call itself, so this was not tested.', 'tetherpress' ) );
+			return self::not_checked( 'authorization_header', __( 'Couldn’t check the sign-in header', 'tetherpress' ) );
 		}
 		if ( true === $r['json']['seen'] ) {
 			return self::result( 'authorization_header', 'ok', __( 'Sign-in links work', 'tetherpress' ), __( 'The sign-in header reaches WordPress.', 'tetherpress' ) );
@@ -238,6 +243,9 @@ final class Checks {
 		if ( 200 === $r['code'] && is_array( $r['json'] ) && ! empty( $r['json']['authorization_servers'] ) ) {
 			return self::result( 'oauth_rest', 'ok', __( 'Sign-in details are published', 'tetherpress' ), __( 'Apps can find how to sign in.', 'tetherpress' ) );
 		}
+		if ( 0 === $r['code'] ) {
+			return self::not_checked( 'oauth_rest', __( 'Couldn’t check the sign-in details', 'tetherpress' ) );
+		}
 		return self::result( 'oauth_rest', 'fail', __( 'Apps can’t find how to sign in', 'tetherpress' ), __( 'The sign-in details did not load from the REST API.', 'tetherpress' ) );
 	}
 
@@ -245,6 +253,9 @@ final class Checks {
 		$r = self::loopback( home_url( '/.well-known/oauth-protected-resource' ) );
 		if ( 200 === $r['code'] && is_array( $r['json'] ) && ! empty( $r['json']['resource'] ) ) {
 			return self::result( 'oauth_well_known', 'ok', __( 'Standard sign-in address works', 'tetherpress' ), __( 'The /.well-known/ address answers.', 'tetherpress' ) );
+		}
+		if ( 0 === $r['code'] ) {
+			return self::not_checked( 'oauth_well_known', __( 'Couldn’t check the standard sign-in address', 'tetherpress' ) );
 		}
 		$path = (string) wp_parse_url( home_url(), PHP_URL_PATH );
 		$why  = '' !== trim( $path, '/' )
