@@ -6,6 +6,18 @@
 import { execSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 
+// Slow WP-CLI calls between requests outlive Apache's keep-alive timeout, and fetch may then
+// reuse a socket the server already closed. Retry once on that error; nothing reached PHP.
+const rawFetch = globalThis.fetch;
+globalThis.fetch = async (url, opts) => {
+	try {
+		return await rawFetch(url, opts);
+	} catch (e) {
+		if (e?.cause?.code === 'UND_ERR_SOCKET') return rawFetch(url, opts);
+		throw e;
+	}
+};
+
 const base = (process.env.TP_URL || 'http://localhost:8888').replace(/\/$/, '');
 const WP = process.env.TP_WP || 'npx -y @wordpress/env@10 run cli wp';
 const ADMIN = { user: process.env.TP_ADMIN_USER || 'admin', pass: process.env.TP_ADMIN_PASS || 'password' };
