@@ -38,7 +38,7 @@ final class Audit {
 	/**
 	 * Executions in progress, innermost last.
 	 *
-	 * @var array<int, array{token: string, id: int, name: string}>
+	 * @var array<int, array{token: string, id: int, name: string, input: string}>
 	 */
 	private static array $open = array();
 
@@ -84,10 +84,12 @@ final class Audit {
 		if ( ! self::tracked( $name ) ) {
 			return;
 		}
+		$redacted     = self::redact( $input );
 		self::$open[] = array(
 			'token' => wp_generate_uuid4(),
-			'id'    => self::insert( $name, 'started', '', $input ),
+			'id'    => self::insert( $name, 'started', '', $redacted ),
 			'name'  => $name,
+			'input' => $redacted,
 		);
 	}
 
@@ -248,14 +250,14 @@ final class Audit {
 				Install::table( 'audit' ),
 				array(
 					'status' => $status,
-					'detail' => self::cut( $detail, 255 ),
+					'detail' => self::cut( self::scrub( $detail ), 255 ),
 				),
 				array( 'id' => $entry['id'] ),
 				array( '%s', '%s' ),
 				array( '%d' )
 			);
-			if ( 'error' === $status && Settings::dev_log() ) {
-				error_log( sprintf( 'TetherPress: %s failed: %s', $entry['name'], $detail ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Opt-in developer log.
+			if ( 'error' === $status ) {
+				self::dev_log( 'failed', $entry['name'], $detail, $entry['input'] );
 			}
 			return;
 		}//end foreach
@@ -268,8 +270,49 @@ final class Audit {
 				continue;
 			}
 			self::$denials_logged[ $name ] = true;
-			self::insert( $name, 'denied', $message, null );
+			self::insert( $name, 'denied', $message, '' );
+			self::dev_log( 'refused', $name, $message, '' );
 		}
+	}
+
+	/**
+	 * Writes one line per failed or refused call to the PHP error log when the
+	 * "Developer log" setting is on. With WP_DEBUG_LOG the line lands in
+	 * wp-content/debug.log; otherwise wherever PHP's error_log setting points.
+	 *
+	 * Example: [TetherPress] failed tetherpress/update-post | user 3 (dewi) | app Claude | Post not found. | input {"id":999}
+	 *
+	 * @param string $what   "failed" or "refused".
+	 * @param string $name   Ability name.
+	 * @param string $detail Reason.
+	 * @param string $input  Redacted input JSON, or ''.
+	 */
+	private static function dev_log( string $what, string $name, string $detail, string $input ): void {
+		if ( ! Settings::dev_log() ) {
+			return;
+		}
+		$user  = wp_get_current_user();
+		$parts = array(
+			'[TetherPress] ' . $what . ' ' . $name,
+			$user->ID ? sprintf( 'user %d (%s)', $user->ID, $user->user_login ) : 'no user',
+			'app ' . ( '' !== self::client() ? self::client() : 'unknown' ),
+			'' !== $detail ? self::scrub( $detail ) : 'no reason given',
+		);
+		if ( '' !== $input && '[]' !== $input && 'null' !== $input ) {
+			$parts[] = 'input ' . self::cut( $input, 1000 );
+		}
+		$line = (string) preg_replace( '/[\r\n]+/', ' ', implode( ' | ', $parts ) );
+		error_log( $line ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Opt-in developer log (Settings › Advanced).
+	}
+
+	/**
+	 * Masks secrets that appear in free text: bearer tokens, TetherPress tokens and
+	 * application passwords. For error messages and summaries; inputs go through redact().
+	 */
+	public static function scrub( string $text ): string {
+		$text = (string) preg_replace( '/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/i', '$1 [redacted]', $text );
+		$text = (string) preg_replace( '/\btp[acr]_[a-f0-9]{16,}\b/', '[redacted]', $text );
+		return (string) preg_replace( '/\b[A-Za-z0-9]{4}(?: [A-Za-z0-9]{4}){5}\b/', '[redacted]', $text );
 	}
 
 	/**
@@ -278,9 +321,9 @@ final class Audit {
 	 * @param string $name   Ability name.
 	 * @param string $status Status.
 	 * @param string $detail Reason.
-	 * @param mixed  $input  Input.
+	 * @param string $input  Redacted input JSON, or ''.
 	 */
-	private static function insert( string $name, string $status, string $detail, $input ): int {
+	private static function insert( string $name, string $status, string $detail, string $input ): int {
 		global $wpdb;
 		$wpdb->insert(
 			Install::table( 'audit' ),
@@ -290,8 +333,8 @@ final class Audit {
 				'user_id'    => get_current_user_id(),
 				'client'     => self::cut( self::client(), 191 ),
 				'status'     => $status,
-				'detail'     => self::cut( $detail, 255 ),
-				'input'      => null === $input ? '' : self::redact( $input ),
+				'detail'     => self::cut( self::scrub( $detail ), 255 ),
+				'input'      => $input,
 				'created_at' => current_time( 'mysql', true ),
 			),
 			array( '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s' )

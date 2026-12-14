@@ -67,6 +67,23 @@ Web application firewalls, at your host (for example ModSecurity) or in a plugin
 
 An administrator switched it off. See [Turning things off](turning-things-off.md) to switch it back on.
 
+## See why a call failed: the developer log
+
+Activity shows every failed call with a short reason. When you or a developer need more detail, turn on **TetherPress → Settings → Advanced → Developer log**. From then on, every failed or refused call writes one line to the PHP error log, for example:
+
+```
+[TetherPress] failed tetherpress/update-post | user 3 (dewi) | app Claude | No post with id 999. … | input {"id":999,"title":"Spring menu"}
+```
+
+Passwords, tokens and keys are replaced with `[redacted]` before the line is written.
+
+Where the log is:
+
+- If `WP_DEBUG_LOG` is on in `wp-config.php` (add `define( 'WP_DEBUG_LOG', true );`), the lines go to `wp-content/debug.log`.
+- Otherwise they go to your server's PHP error log. Most hosts show it in their control panel, often under **Logs** or **Error log**.
+
+Turn the developer log off when you are done. It only writes failed calls, but the lines can include parts of what the AI app sent.
+
 ## Still stuck?
 
 Open an issue at [github.com/asrafilll/tetherpress/issues](https://github.com/asrafilll/tetherpress/issues) and paste the Health check results. Leave out passwords and anything private.

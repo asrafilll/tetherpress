@@ -16,7 +16,9 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function tetherpress_uninstall_site(): void {
 	global $wpdb;
 
-	wp_clear_scheduled_hook( 'tetherpress_prune_history' );
+	foreach ( array( 'tetherpress_prune_history', 'tetherpress_weekly_email', 'tetherpress_oauth_cleanup' ) as $hook ) {
+		wp_clear_scheduled_hook( $hook );
+	}
 
 	// Sign-in tokens are credentials: always remove them, even when history is kept.
 	foreach ( array( 'oauth_clients', 'oauth_tokens' ) as $table ) {
