@@ -5,3 +5,5 @@
 .DS_Store
 *.log
 .env
+/build/
+/design/screens-built/*.tmp
