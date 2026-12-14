@@ -143,6 +143,7 @@ bin/bump-version.sh 1.2.0   # version strings + CHANGELOG.md
 bin/make-pot.sh             # languages/tetherpress.pot
 bin/build-zip.sh            # dist/tetherpress-<version>.zip
 bin/test-zip.sh             # install the zip into a throwaway WordPress and call initialize
+TP_KEEP=1 bin/test-zip.sh && TP_URL=http://localhost:8896 node bin/fresh-site.mjs   # first-run walkthrough + MCP sessions, screenshots in design/screens/fresh-*
 ```
 
 Pushing a `v*` tag on `main` builds the zip and attaches it to a GitHub Release. Full steps: [docs/release-checklist.md](docs/release-checklist.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
