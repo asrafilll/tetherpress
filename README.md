@@ -4,7 +4,7 @@ TetherPress is an open-source MCP server for WordPress. It lets an AI agent work
 
 It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Code and others), on any WordPress 6.9+ site, on ordinary shared hosting. No account, no licence key, nothing sent home.
 
-> Status: early development (0.1.0). Not ready for production sites yet.
+> Status: 1.0.0 release candidate.
 
 ## What it does today
 

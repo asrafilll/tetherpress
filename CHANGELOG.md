@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Planned as 1.0.0, the first stable release.
+## [1.0.0] - 2026-12-14
 
 ### Added
 
@@ -52,5 +52,6 @@ First development release.
 - Core tools: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `list-changes`, `undo`. Every other public ability is reachable through discover, get-info and execute.
 - End-to-end smoke test (`bin/smoke.sh`).
 
-[Unreleased]: https://github.com/asrafilll/tetherpress/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/asrafilll/tetherpress/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/asrafilll/tetherpress/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/asrafilll/tetherpress/commit/bdb6a4a

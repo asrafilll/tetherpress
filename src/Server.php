@@ -52,7 +52,7 @@ final class Server {
 		);
 
 		if ( is_wp_error( $result ) ) {
-			_doing_it_wrong( __METHOD__, esc_html( $result->get_error_message() ), '0.1.0' );
+			_doing_it_wrong( __METHOD__, esc_html( $result->get_error_message() ), '1.0.0' );
 		}
 	}
 
