@@ -54,6 +54,148 @@ async function tool(name, args = {}) {
 	return { data };
 }
 
+// Runs a non-direct ability through mcp-adapter's execute tool. Returns { error, data } like tool().
+async function exec(ability, parameters = {}) {
+	const r = await tool('mcp-adapter-execute-ability', { ability_name: ability, parameters });
+	if (r.error) return r;
+	if (r.data && r.data.success === false) return { error: r.data.error || 'failed', data: r.data };
+	return { data: r.data?.data ?? r.data };
+}
+
+async function undo(changeId, extra = {}) {
+	return tool('tetherpress-undo', { change_id: changeId, ...extra });
+}
+
+// One end-to-end round per ability group: a read, a write, and its undo.
+async function groups(names) {
+	for (const direct of ['tetherpress-get-blocks', 'tetherpress-update-block', 'tetherpress-upload-media']) {
+		check(names.includes(direct), `tools/list has direct tool ${direct}`, names);
+	}
+	check(!names.includes('tetherpress-list-menus'), 'menus stay behind discovery (not a direct tool)', names);
+
+	// Blocks
+	const content = '<!-- wp:heading -->\n<h2 class="wp-block-heading">Smoke</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph   {"className":"keep"} -->\n<p class="keep">One</p>\n<!-- /wp:paragraph -->';
+	const page = await tool('tetherpress-create-post', { post_type: 'page', title: 'Smoke blocks', content });
+	const pid = page.data?.id;
+	const blocks = await tool('tetherpress-get-blocks', { id: pid });
+	check(blocks.data?.blocks?.length === 2 && blocks.data.blocks[1].path === '1', 'blocks: get-blocks returns the tree', blocks);
+	const edit = await tool('tetherpress-update-block', { id: pid, block_id: blocks.data?.blocks?.[0]?.block_id, attrs: { level: 3 } });
+	const afterEdit = await tool('tetherpress-get-post', { id: pid });
+	check(edit.data?.change_id && afterEdit.data?.content === content.replace('<!-- wp:heading -->', '<!-- wp:heading {"level":3} -->'), 'blocks: update-block changed only the opening comment', [edit, afterEdit.data?.content]);
+	const blockUndo = await undo(edit.data?.change_id);
+	const afterBlockUndo = await tool('tetherpress-get-post', { id: pid });
+	check(!blockUndo.error && afterBlockUndo.data?.content === content, 'blocks: undo restores the exact content', afterBlockUndo);
+	const types = await exec('tetherpress/list-block-types', { name: 'core/paragraph' });
+	check(types.data?.total === 1, 'blocks: list-block-types', types);
+
+	// Posts: delete-post
+	const del = await exec('tetherpress/delete-post', { id: pid });
+	const afterDel = await tool('tetherpress-get-post', { id: pid });
+	check(del.data?.change_id && afterDel.data?.status === 'trash', 'posts: delete-post moves to trash', [del, afterDel]);
+	const delUndo = await undo(del.data?.change_id);
+	const afterDelUndo = await tool('tetherpress-get-post', { id: pid });
+	check(!delUndo.error && afterDelUndo.data?.status === 'draft', 'posts: undo delete-post restores the status', afterDelUndo);
+
+	// Media
+	const mediaUrl = process.env.TP_MEDIA_URL || 'https://s.w.org/style/images/about/WordPress-logotype-wmark.png';
+	const upload = await tool('tetherpress-upload-media', { url: mediaUrl, title: 'Smoke logo', alt: 'WordPress logo' });
+	if (upload.error && /resolve|connect|timed out|Could not download/i.test(upload.error)) {
+		console.log(`SKIP  media: upload-media needs internet access from the site (${upload.error.slice(0, 120)})`);
+	} else {
+		check(upload.data?.id && upload.data?.alt === 'WordPress logo', 'media: upload-media sets alt text', upload);
+		const media = await exec('tetherpress/get-media', { id: upload.data?.id });
+		check(media.data?.mime_type === 'image/png', 'media: get-media', media);
+		const alt = await exec('tetherpress/update-media', { id: upload.data?.id, alt: 'Changed alt' });
+		const altUndo = await undo(alt.data?.change_id);
+		const altBack = await exec('tetherpress/get-media', { id: upload.data?.id });
+		check(!altUndo.error && altBack.data?.alt === 'WordPress logo', 'media: undo update-media restores alt text', [alt, altUndo, altBack]);
+		const uploadUndo = await undo(upload.data?.change_id);
+		const gone = await exec('tetherpress/get-media', { id: upload.data?.id });
+		check(!uploadUndo.error && gone.data?.status === 'trash', 'media: undo upload moves the file to the trash', [uploadUndo, gone]);
+	}
+	const privateUrl = await tool('tetherpress-upload-media', { url: 'http://127.0.0.1/x.png' });
+	check(!!privateUrl.error, 'media: private addresses are refused', privateUrl);
+
+	// Terms
+	const term = await exec('tetherpress/create-term', { taxonomy: 'post_tag', name: `smoke-${Date.now()}` });
+	check(term.data?.id && term.data?.change_id, 'terms: create-term', term);
+	const tagged = await tool('tetherpress-create-post', { title: 'Smoke terms' });
+	const assign = await exec('tetherpress/assign-terms', { post_id: tagged.data?.id, taxonomy: 'post_tag', terms: [term.data?.id, 'smoke-new-tag'] });
+	check(assign.data?.terms?.length === 2 && assign.data?.created?.length === 1, 'terms: assign-terms (creates a missing tag)', assign);
+	const assignUndo = await undo(assign.data?.change_id);
+	check(!assignUndo.error, 'terms: undo assign-terms', assignUndo);
+	await undo(tagged.data?.change_id, { force: true });
+	const termUndo = await undo(term.data?.change_id);
+	const terms = await exec('tetherpress/list-terms', { taxonomy: 'post_tag', search: 'smoke-' });
+	check(!termUndo.error && !(terms.data?.items || []).some((t) => t.id === term.data?.id), 'terms: undo create-term deletes it', [termUndo, terms]);
+
+	// Menus
+	const menus = await exec('tetherpress/list-menus');
+	check(Array.isArray(menus.data?.menus), 'menus: list-menus', menus);
+	const menuId = menus.data?.menus?.[0]?.id;
+	if (menuId) {
+		const add = await exec('tetherpress/add-menu-item', { menu: menuId, url: 'https://example.com/', title: 'Smoke link' });
+		const undoAdd = await undo(add.data?.change_id);
+		check(add.data?.id && !undoAdd.error, 'menus: add-menu-item and undo', [add, undoAdd]);
+	} else {
+		console.log('SKIP  menus: no classic menu on this site (smoke.sh creates one)');
+	}
+
+	// Options
+	const opts = await exec('tetherpress/get-options', { names: ['blogdescription'] });
+	const tagline = opts.data?.options?.[0]?.value;
+	const setOpt = await exec('tetherpress/update-options', { options: { blogdescription: 'Smoke tagline' } });
+	const optUndo = await undo(setOpt.data?.change_id);
+	const optBack = await exec('tetherpress/get-options', { names: ['blogdescription'] });
+	check(setOpt.data?.change_id && !optUndo.error && optBack.data?.options?.[0]?.value === tagline, 'options: update-options and undo', [setOpt, optUndo, optBack]);
+	const denied = await exec('tetherpress/update-options', { options: { siteurl: 'https://evil.example' } });
+	check(!!denied.error && /protected/.test(denied.error), 'options: protected settings are refused', denied);
+
+	// Comments
+	const comments = await exec('tetherpress/list-comments', { status: 'all' });
+	check(Array.isArray(comments.data?.items), 'comments: list-comments', comments);
+	const firstComment = comments.data?.items?.[0]?.id;
+	if (firstComment) {
+		const reply = await exec('tetherpress/reply-to-comment', { id: firstComment, content: 'Smoke reply' });
+		const replyUndo = await undo(reply.data?.change_id);
+		check(reply.data?.id && !replyUndo.error, 'comments: reply-to-comment and undo', [reply, replyUndo]);
+		const mod = await exec('tetherpress/moderate-comments', { ids: [firstComment], action: 'unapprove' });
+		const modUndo = await undo(mod.data?.change_id);
+		check(mod.data?.comments?.[0]?.status === 'pending' && !modUndo.error, 'comments: moderate-comments and undo', [mod, modUndo]);
+	} else {
+		console.log('SKIP  comments: no comments on this site');
+	}
+
+	// Users
+	const users = await exec('tetherpress/list-users');
+	check((users.data?.items || []).some((u) => u.username === process.env.TP_USER) && !JSON.stringify(users.data).includes('user_pass'), 'users: list-users without secrets', users);
+
+	// Plugins and themes
+	const plugins = await exec('tetherpress/list-plugins');
+	check(Array.isArray(plugins.data?.plugins), 'plugins: list-plugins', plugins);
+	const self = (plugins.data?.plugins || []).find((p) => /tetherpress\.php$/.test(p.plugin));
+	const selfOff = self ? await exec('tetherpress/deactivate-plugin', { plugin: self.plugin }) : { error: 'not found' };
+	check(!!selfOff.error, 'plugins: TetherPress cannot turn itself off', selfOff);
+	const hello = (plugins.data?.plugins || []).find((p) => p.plugin === 'hello.php' && !p.active);
+	if (hello) {
+		const on = await exec('tetherpress/activate-plugin', { plugin: 'hello.php' });
+		const offAgain = await undo(on.data?.change_id);
+		check(on.data?.active === true && !offAgain.error, 'plugins: activate-plugin and undo', [on, offAgain]);
+	}
+	const themes = await exec('tetherpress/list-themes');
+	const active = (themes.data?.themes || []).find((t) => t.active);
+	const other = (themes.data?.themes || []).find((t) => !t.active && t.allowed);
+	check(!!active, 'themes: list-themes', themes);
+	if (active && other) {
+		const sw = await exec('tetherpress/switch-theme', { theme: other.theme });
+		const swUndo = await undo(sw.data?.change_id);
+		const again = await exec('tetherpress/list-themes');
+		check(sw.data?.change_id && !swUndo.error && (again.data?.themes || []).find((t) => t.active)?.theme === active.theme, 'themes: switch-theme and undo', [sw, swUndo]);
+	}
+
+	await tool('tetherpress-undo', { change_id: page.data?.change_id, force: true });
+}
+
 async function main() {
 	const deniedIdx = process.argv.indexOf('--denied');
 
@@ -140,6 +282,8 @@ async function main() {
 
 	const discover = await tool('mcp-adapter-discover-abilities');
 	check(!discover.error, 'discover-abilities works', discover);
+
+	await groups(names);
 }
 
 main()

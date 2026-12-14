@@ -20,6 +20,9 @@ PASS=$($WPENV run cli wp user application-password create admin "smoke-$(date +%
 export TP_URL TP_USER=admin TP_PASS="$PASS"
 
 $WPENV run cli wp option update tetherpress_disabled_abilities '[]' --format=json >/dev/null
+# A classic menu and a comment, so the menu and comment groups have something to work on.
+$WPENV run cli wp menu create "Smoke menu" >/dev/null 2>&1 || true
+$WPENV run cli wp comment create --comment_post_ID=1 --comment_content="Smoke comment" --comment_approved=1 >/dev/null 2>&1 || true
 status=0
 node bin/smoke.mjs || status=$?
 
