@@ -18,9 +18,9 @@ namespace TetherPress\OAuth;
 
 final class Discovery {
 
-	public const NS     = 'tetherpress/v1';
-	public const SCOPE  = 'mcp';
-	private const BASE  = 'oauth';
+	public const NS    = 'tetherpress/v1';
+	public const SCOPE = 'mcp';
+	private const BASE = 'oauth';
 
 	/** The MCP endpoint, which is also the token audience (RFC 8707). */
 	public static function mcp_url(): string {
@@ -67,20 +67,20 @@ final class Discovery {
 	/** @return array<string, mixed> */
 	public static function authorization_server(): array {
 		return array(
-			'issuer'                                => self::issuer(),
-			'authorization_endpoint'                => self::rest( 'authorize' ),
-			'token_endpoint'                        => self::rest( 'token' ),
-			'registration_endpoint'                 => self::rest( 'register' ),
-			'revocation_endpoint'                   => self::rest( 'revoke' ),
-			'response_types_supported'              => array( 'code' ),
-			'response_modes_supported'              => array( 'query' ),
-			'grant_types_supported'                 => array( 'authorization_code', 'refresh_token' ),
-			'code_challenge_methods_supported'      => array( 'S256' ),
-			'token_endpoint_auth_methods_supported' => array( 'none' ),
+			'issuer'                                     => self::issuer(),
+			'authorization_endpoint'                     => self::rest( 'authorize' ),
+			'token_endpoint'                             => self::rest( 'token' ),
+			'registration_endpoint'                      => self::rest( 'register' ),
+			'revocation_endpoint'                        => self::rest( 'revoke' ),
+			'response_types_supported'                   => array( 'code' ),
+			'response_modes_supported'                   => array( 'query' ),
+			'grant_types_supported'                      => array( 'authorization_code', 'refresh_token' ),
+			'code_challenge_methods_supported'           => array( 'S256' ),
+			'token_endpoint_auth_methods_supported'      => array( 'none' ),
 			'revocation_endpoint_auth_methods_supported' => array( 'none' ),
-			'scopes_supported'                      => array( self::SCOPE ),
-			'client_id_metadata_document_supported' => true,
-			'service_documentation'                 => 'https://github.com/asrafilll/tetherpress',
+			'scopes_supported'                           => array( self::SCOPE ),
+			'client_id_metadata_document_supported'      => true,
+			'service_documentation'                      => 'https://github.com/asrafilll/tetherpress',
 		);
 	}
 
@@ -89,8 +89,8 @@ final class Discovery {
 	 * Clients send the URL the user pasted as `resource`; it may differ from
 	 * rest_url() in scheme, trailing slash or permalink form.
 	 */
-	public static function is_our_resource( string $resource ): bool {
-		$key = self::resource_key( $resource );
+	public static function is_our_resource( string $resource_url ): bool {
+		$key = self::resource_key( $resource_url );
 		if ( '' === $key ) {
 			return false;
 		}

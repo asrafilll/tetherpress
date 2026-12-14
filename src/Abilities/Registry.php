@@ -49,7 +49,12 @@ final class Registry {
 	 * Shared ability args. Every ability is public to MCP and the REST API, and
 	 * declares annotations so the gate can put it in the right risk tier.
 	 *
-	 * @param array<string, mixed> $input_schema
+	 * @param string               $name         Ability name.
+	 * @param string               $label        Label.
+	 * @param string               $description  Short description for the model.
+	 * @param array<string, mixed> $input_schema JSON schema of the input.
+	 * @param callable             $execute      Execute callback.
+	 * @param callable             $permission   Permission callback (no side effects).
 	 * @param array<string, bool>  $annotations  readonly / destructive / idempotent.
 	 */
 	public static function add(

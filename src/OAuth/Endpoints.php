@@ -70,7 +70,8 @@ final class Endpoints {
 			array(
 				'methods'             => array( 'GET', 'POST' ),
 				'callback'            => array( Authorize::class, 'handle' ),
-				'permission_callback' => $public, // Checks the signed-in user itself; see Authorize.
+				'permission_callback' => $public,
+			// Checks the signed-in user itself; see Authorize.
 			)
 		);
 	}

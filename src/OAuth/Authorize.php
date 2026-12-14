@@ -180,7 +180,10 @@ final class Authorize {
 		return self::with_query( Discovery::rest( 'authorize' ), array_filter( $p, static fn( $v ) => '' !== $v ) );
 	}
 
-	/** @param array<string, string> $params */
+	/**
+	 * @param string                $url
+	 * @param array<string, string> $params
+	 */
 	private static function with_query( string $url, array $params ): string {
 		if ( ! $params ) {
 			return $url;

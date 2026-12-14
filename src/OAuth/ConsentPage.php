@@ -57,7 +57,7 @@ final class ConsentPage {
 			array( 'sliders', 'amber', __( 'Change settings and run plugin tools', 'tetherpress' ) ),
 			array( 'undo', 'green', __( 'Every change is saved, and you can undo it', 'tetherpress' ) ),
 		);
-		$list = '';
+		$list  = '';
 		foreach ( $items as $item ) {
 			$list .= '<li><span class="ic ic-' . esc_attr( $item[1] ) . '">' . self::icon( $item[0], 15 ) . '</span>' . esc_html( $item[2] ) . '</li>';
 		}

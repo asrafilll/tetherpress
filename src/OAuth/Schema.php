@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace TetherPress\OAuth;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin tables named from $wpdb->prefix; values are always prepared.
+
 final class Schema {
 
 	public const VERSION = '1';

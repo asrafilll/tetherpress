@@ -73,6 +73,7 @@ final class Auth {
 	 * the protected routes (MCP spec, RFC 9728 section 5.1).
 	 *
 	 * @param WP_REST_Response $response
+	 * @param \WP_REST_Server  $server
 	 */
 	public static function challenge( $response, $server, WP_REST_Request $request ): WP_REST_Response {
 		if ( ! $response instanceof WP_REST_Response || 401 !== $response->get_status() || ! self::is_protected_route( $request->get_route() ) ) {
@@ -92,7 +93,7 @@ final class Auth {
 	}
 
 	/** Name of the OAuth app making the current request, for the activity log. */
-	public static function audit_client( $name ) {
+	public static function audit_client( ?string $name ): string {
 		if ( null !== self::$token ) {
 			return Clients::name( (string) self::$token['client_id'] );
 		}
@@ -104,7 +105,7 @@ final class Auth {
 				return str_starts_with( $label, Connections::KEY_PREFIX ) ? substr( $label, strlen( Connections::KEY_PREFIX ) ) : $label;
 			}
 		}
-		return $name;
+		return (string) $name;
 	}
 
 	/** @return array<string, mixed>|null */

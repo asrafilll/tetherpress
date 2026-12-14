@@ -39,7 +39,7 @@ final class Changes {
 		Registry::add(
 			'tetherpress/undo',
 			__( 'Undo change', 'tetherpress' ),
-			__( 'Revert one change set by change_id: restores the previous values, and moves created posts to the trash. Use dry_run to see what will be reverted.', 'tetherpress' ),
+			__( 'Revert one change by change_id: restores earlier values and moves created posts to the trash. Refuses if things changed since (pass force or only). Returns redo_id; undo that to redo.', 'tetherpress' ),
 			Registry::schema(
 				array(
 					'change_id' => array(
@@ -47,6 +47,16 @@ final class Changes {
 						'pattern' => '^[0-9a-f-]{36}$',
 					),
 					'dry_run'   => Registry::dry_run_property(),
+					'force'     => array(
+						'type'        => 'boolean',
+						'default'     => false,
+						'description' => 'Undo even if some objects changed after this change.',
+					),
+					'only'      => array(
+						'type'        => 'array',
+						'items'       => array( 'type' => 'string' ),
+						'description' => 'Undo only these post fields (e.g. title, content) or row ids from the change.',
+					),
 				),
 				array( 'change_id' )
 			),
@@ -61,8 +71,25 @@ final class Changes {
 	 * @return array<string, mixed>
 	 */
 	public static function list( array $input = array() ): array {
-		$user = current_user_can( 'manage_options' ) ? 0 : get_current_user_id();
-		return array( 'changes' => Journal::recent( (int) ( $input['limit'] ?? 20 ), $user ) );
+		$filters = array( 'per_page' => (int) ( $input['limit'] ?? 20 ) );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			$filters['user_id'] = get_current_user_id();
+		}
+		$changes = array();
+		foreach ( Journal::recent( $filters )['items'] as $item ) {
+			$changes[] = array(
+				'change_id'  => $item['change_id'],
+				'ability'    => $item['ability'],
+				'user_id'    => $item['user_id'],
+				'created_at' => $item['created_at'],
+				'undone'     => $item['undone'],
+				'redo_id'    => $item['redo_id'],
+				'undo_of'    => $item['undo_of'],
+				'objects'    => $item['objects'],
+				'summary'    => $item['summary'],
+			);
+		}
+		return array( 'changes' => $changes );
 	}
 
 	/**
@@ -70,6 +97,13 @@ final class Changes {
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function undo( array $input ) {
-		return Journal::undo( (string) $input['change_id'], ! empty( $input['dry_run'] ) );
+		return Journal::undo(
+			(string) $input['change_id'],
+			array(
+				'dry_run' => ! empty( $input['dry_run'] ),
+				'force'   => ! empty( $input['force'] ),
+				'only'    => (array) ( $input['only'] ?? array() ),
+			)
+		);
 	}
 }

@@ -10,7 +10,7 @@ It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Cod
 
 - **Everything is allowed by default.** AI apps can use every ability on the site, including other plugins'. No permission tiers, no approval prompts.
 - **Off switches.** One switch pauses all AI access. Any single ability can be turned off. The switches apply on every path: MCP over HTTP, MCP over STDIO (`wp mcp-adapter serve`), the Abilities REST API and nested calls.
-- **Change history and undo.** Every write records the previous state first. Writes return a `change_id`; `tetherpress/undo` reverts it. Posts an AI app created go to the trash, never deleted.
+- **Change history and undo.** Every write records the previous state first. Writes return a `change_id`; `tetherpress/undo` reverts it and returns a `redo_id`. If someone edited the same thing since, undo asks first instead of overwriting their work. Posts an AI app created go to the trash, never deleted.
 - **Dry run.** Every write accepts `dry_run: true` and returns a before/after diff without saving.
 - **Activity log.** Agent calls are logged with secrets redacted.
 
@@ -79,6 +79,7 @@ Requires Docker and Node.
 ```sh
 docker run --rm -v "$PWD":/app -w /app composer:2 install
 npx @wordpress/env@10 start
+bin/check            # php -l, coding standards, static analysis, unit tests
 bin/smoke.sh         # end-to-end checks: MCP, REST, the off switches and the OAuth sign-in flow
 ```
 

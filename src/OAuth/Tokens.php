@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace TetherPress\OAuth;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin tables named from $wpdb->prefix; values are always prepared.
+
 use WP_Error;
 
 final class Tokens {
@@ -57,7 +59,7 @@ final class Tokens {
 	 *
 	 * @return array<string, mixed>|WP_Error Token response, or an error whose code is the OAuth error.
 	 */
-	public static function exchange_code( string $code, string $client_id, string $redirect_uri, string $verifier, string $resource ) {
+	public static function exchange_code( string $code, string $client_id, string $redirect_uri, string $verifier, string $resource_url ) {
 		$key  = self::code_key( $code );
 		$data = '' !== $code ? get_transient( $key ) : false;
 		if ( ! is_array( $data ) || (int) $data['expires'] < time() ) {
@@ -80,7 +82,7 @@ final class Tokens {
 		if ( ! self::pkce_ok( $verifier, (string) $data['code_challenge'] ) ) {
 			return new WP_Error( 'invalid_grant', __( 'PKCE check failed: code_verifier does not match.', 'tetherpress' ) );
 		}
-		if ( '' !== $resource && ! Discovery::is_our_resource( $resource ) ) {
+		if ( '' !== $resource_url && ! Discovery::is_our_resource( $resource_url ) ) {
 			return new WP_Error( 'invalid_target', __( 'Tokens are only issued for this site\'s MCP endpoint.', 'tetherpress' ) );
 		}
 		$user = get_userdata( (int) $data['user_id'] );
@@ -105,7 +107,7 @@ final class Tokens {
 	}
 
 	/** @return array<string, mixed> */
-	private static function issue( string $grant_id, string $client_id, int $user_id, string $scope, string $resource ): array {
+	private static function issue( string $grant_id, string $client_id, int $user_id, string $scope, string $resource_url ): array {
 		global $wpdb;
 		$access  = self::random( 'tpa_' );
 		$refresh = self::random( 'tpr_' );
@@ -119,7 +121,7 @@ final class Tokens {
 				'client_id'       => $client_id,
 				'user_id'         => $user_id,
 				'scope'           => $scope,
-				'resource'        => $resource,
+				'resource'        => $resource_url,
 				'access_hash'     => self::hash( $access ),
 				'refresh_hash'    => self::hash( $refresh ),
 				'created'         => gmdate( 'Y-m-d H:i:s', $now ),
@@ -143,7 +145,7 @@ final class Tokens {
 	 *
 	 * @return array<string, mixed>|WP_Error
 	 */
-	public static function refresh( string $refresh, string $client_id, string $resource ) {
+	public static function refresh( string $refresh, string $client_id, string $resource_url ) {
 		global $wpdb;
 		if ( '' === $refresh ) {
 			return new WP_Error( 'invalid_request', __( 'refresh_token is missing.', 'tetherpress' ) );
@@ -163,7 +165,7 @@ final class Tokens {
 		if ( ! hash_equals( (string) $row['client_id'], $client_id ) ) {
 			return new WP_Error( 'invalid_grant', __( 'The refresh token was issued to another app.', 'tetherpress' ) );
 		}
-		if ( '' !== $resource && ! Discovery::is_our_resource( $resource ) ) {
+		if ( '' !== $resource_url && ! Discovery::is_our_resource( $resource_url ) ) {
 			return new WP_Error( 'invalid_target', __( 'Tokens are only issued for this site\'s MCP endpoint.', 'tetherpress' ) );
 		}
 		if ( ! get_userdata( (int) $row['user_id'] ) ) {
@@ -172,7 +174,14 @@ final class Tokens {
 		}
 
 		// Rotate: only one request can flip ACTIVE -> ROTATED, so a race cannot mint two token pairs.
-		$flipped = $wpdb->update( Schema::tokens(), array( 'revoked' => self::ROTATED ), array( 'id' => (int) $row['id'], 'revoked' => self::ACTIVE ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$flipped = $wpdb->update(
+			Schema::tokens(),
+			array( 'revoked' => self::ROTATED ),
+			array(
+				'id'      => (int) $row['id'],
+				'revoked' => self::ACTIVE,
+			)
+		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( 1 !== $flipped ) {
 			return new WP_Error( 'invalid_grant', __( 'The refresh token was just used. Try again.', 'tetherpress' ) );
 		}

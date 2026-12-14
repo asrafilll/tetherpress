@@ -17,7 +17,7 @@ $WPENV run cli wp rewrite structure '/%postname%/' --hard >/dev/null 2>&1
 
 # Fresh application password for the admin user.
 PASS=$($WPENV run cli wp user application-password create admin "smoke-$(date +%s)" --porcelain 2>/dev/null | tail -1 | tr -d '\r')
-export TP_USER=admin TP_PASS="$PASS"
+export TP_URL TP_USER=admin TP_PASS="$PASS"
 
 $WPENV run cli wp option update tetherpress_disabled_abilities '[]' --format=json >/dev/null
 status=0

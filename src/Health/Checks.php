@@ -21,12 +21,12 @@ use WP_REST_Server;
 
 final class Checks {
 
-	private const CACHE      = 'tetherpress_health';
-	private const CACHE_TTL  = 10 * MINUTE_IN_SECONDS;
-	private const PROBE      = 'Bearer tp-health-check';
-	private const MARKER     = 'TetherPress';
-	private const MIN_PHP    = '8.1';
-	private const MIN_WP     = '6.9';
+	private const CACHE     = 'tetherpress_health';
+	private const CACHE_TTL = 10 * MINUTE_IN_SECONDS;
+	private const PROBE     = 'Bearer tp-health-check';
+	private const MARKER    = 'TetherPress';
+	private const MIN_PHP   = '8.1';
+	private const MIN_WP    = '6.9';
 
 	public static function register(): void {
 		add_action( 'rest_api_init', array( self::class, 'routes' ) );
@@ -153,6 +153,7 @@ final class Checks {
 	}
 
 	/**
+	 * @param string                $url
 	 * @param array<string, string> $headers
 	 * @return array{code:int, json:mixed, error:string}
 	 */
@@ -181,6 +182,7 @@ final class Checks {
 		);
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_rest(): array {
 		$r = self::loopback( rest_url() );
 		if ( 200 === $r['code'] && is_array( $r['json'] ) ) {
@@ -194,6 +196,7 @@ final class Checks {
 		return self::result( 'rest_api', 'fail', __( 'AI apps can’t reach your site', 'tetherpress' ), $why );
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_authorization_header(): array {
 		$r = self::loopback( rest_url( Discovery::NS . '/health/auth-echo' ), array( 'Authorization' => self::PROBE ) );
 		if ( ! is_array( $r['json'] ) || ! array_key_exists( 'seen', $r['json'] ) ) {
@@ -217,6 +220,7 @@ final class Checks {
 		);
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_application_passwords(): array {
 		if ( wp_is_application_passwords_available() ) {
 			return self::result( 'application_passwords', 'ok', __( 'App keys are available', 'tetherpress' ), __( 'Apps that can’t use a sign-in link can use an app key.', 'tetherpress' ) );
@@ -238,6 +242,7 @@ final class Checks {
 		return self::result( 'application_passwords', 'warn', __( 'App keys are turned off', 'tetherpress' ), __( 'Something on this site turns off application passwords. Sign-in links still work.', 'tetherpress' ) );
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_oauth_rest(): array {
 		$r = self::loopback( Discovery::resource_metadata_url() );
 		if ( 200 === $r['code'] && is_array( $r['json'] ) && ! empty( $r['json']['authorization_servers'] ) ) {
@@ -249,6 +254,7 @@ final class Checks {
 		return self::result( 'oauth_rest', 'fail', __( 'Apps can’t find how to sign in', 'tetherpress' ), __( 'The sign-in details did not load from the REST API.', 'tetherpress' ) );
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_oauth_well_known(): array {
 		$r = self::loopback( home_url( '/.well-known/oauth-protected-resource' ) );
 		if ( 200 === $r['code'] && is_array( $r['json'] ) && ! empty( $r['json']['resource'] ) ) {
@@ -264,6 +270,7 @@ final class Checks {
 		return self::result( 'oauth_well_known', 'warn', __( 'Standard sign-in address is blocked', 'tetherpress' ), $why );
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_public(): array {
 		if ( Links::is_local_url( home_url() ) ) {
 			return self::result( 'public_site', 'warn', __( 'Your site is only on this computer', 'tetherpress' ), __( 'Claude and ChatGPT on the web can’t reach a local address. Apps on this computer (Cursor, VS Code, Claude Code) can.', 'tetherpress' ) );
@@ -271,6 +278,7 @@ final class Checks {
 		return self::result( 'public_site', 'ok', __( 'Your site is on the internet', 'tetherpress' ), __( 'Web apps like Claude and ChatGPT can reach it.', 'tetherpress' ) );
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_permalinks(): array {
 		if ( Discovery::pretty_permalinks() ) {
 			return self::result( 'permalinks', 'ok', __( 'Permalinks are set', 'tetherpress' ), __( 'Clean addresses are on.', 'tetherpress' ) );
@@ -278,10 +286,11 @@ final class Checks {
 		return self::result( 'permalinks', 'warn', __( 'Plain permalinks are on', 'tetherpress' ), __( 'Some apps expect clean addresses. Pick any option except Plain in Settings › Permalinks.', 'tetherpress' ) );
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_versions(): array {
 		global $wp_version;
-		$wp    = (string) $wp_version;
-		$php   = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+		$wp  = (string) $wp_version;
+		$php = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
 		/* translators: 1: PHP version, 2: WordPress version. */
 		$title = sprintf( __( 'PHP %1$s and WordPress %2$s', 'tetherpress' ), $php, $wp );
 		if ( version_compare( PHP_VERSION, self::MIN_PHP, '>=' ) && version_compare( $wp, self::MIN_WP, '>=' ) ) {
@@ -291,6 +300,7 @@ final class Checks {
 		return self::result( 'versions', 'fail', $title, sprintf( __( 'TetherPress needs PHP %1$s and WordPress %2$s or newer.', 'tetherpress' ), self::MIN_PHP, self::MIN_WP ) );
 	}
 
+	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_tables(): array {
 		global $wpdb;
 		$ok = Schema::exists();
@@ -306,8 +316,9 @@ final class Checks {
 		return self::result( 'tables', 'fail', __( 'History can’t be saved', 'tetherpress' ), __( 'Some TetherPress database tables are missing.', 'tetherpress' ), 'tables' );
 	}
 
-	/* ------------------------------------------------------------- .htaccess */
+	// ------------------------------------------------------------- .htaccess
 
+	/** Path to the site's .htaccess file. */
 	private static function htaccess_path(): string {
 		if ( ! function_exists( 'get_home_path' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';

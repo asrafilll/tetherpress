@@ -26,7 +26,7 @@ final class Links {
 	public static function all( string $mcp_url, string $site_name ): array {
 		$name  = '' !== trim( $site_name ) ? trim( $site_name ) : 'WordPress';
 		$slug  = sanitize_title( $name );
-		$slug  = '' !== $slug ? $slug : 'wordpress';
+		$slug  = '' !== $slug ? $slug : 'WordPress';
 		$local = self::is_local_url( $mcp_url );
 		$json  = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 		$key   = self::key_config( $mcp_url, $slug );

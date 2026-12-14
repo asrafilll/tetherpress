@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace TetherPress\OAuth;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin tables named from $wpdb->prefix; values are always prepared.
+
 use WP_Application_Passwords;
 
 final class Connections {
@@ -94,7 +96,7 @@ final class Connections {
 			),
 			ARRAY_A
 		);
-		$out = array();
+		$out  = array();
 		foreach ( (array) $rows as $row ) {
 			if ( (int) $row['live'] < 1 || (int) $row['ended'] > 0 ) {
 				continue;
@@ -124,7 +126,7 @@ final class Connections {
 				'number'       => 500,
 			)
 		);
-		$out = array();
+		$out      = array();
 		foreach ( $user_ids as $user_id ) {
 			foreach ( WP_Application_Passwords::get_user_application_passwords( (int) $user_id ) as $item ) {
 				$name = (string) $item['name'];

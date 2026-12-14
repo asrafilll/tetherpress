@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace TetherPress\OAuth;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin tables named from $wpdb->prefix; values are always prepared.
+
 use WP_Error;
 
 final class Clients {
@@ -77,7 +79,7 @@ final class Clients {
 			'source'        => 'dcr',
 			'created'       => current_time( 'mysql', true ),
 		);
-		$ok = $wpdb->insert( Schema::clients(), $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$ok        = $wpdb->insert( Schema::clients(), $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( ! $ok ) {
 			return new WP_Error( 'server_error', __( 'Could not save the app.', 'tetherpress' ), array( 'status' => 500 ) );
 		}
@@ -266,6 +268,7 @@ final class Clients {
 	}
 
 	/**
+	 * @param string               $url
 	 * @param array<string, mixed> $doc
 	 * @return array{client_id:string, client_name:string, redirect_uris:string[], source:string, client_uri:string}|null
 	 */
