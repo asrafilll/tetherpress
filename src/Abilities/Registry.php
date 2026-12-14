@@ -20,6 +20,9 @@ final class Registry {
 		'tetherpress/get-post',
 		'tetherpress/create-post',
 		'tetherpress/update-post',
+		'tetherpress/get-blocks',
+		'tetherpress/update-block',
+		'tetherpress/upload-media',
 		'tetherpress/list-changes',
 		'tetherpress/undo',
 	);
@@ -43,6 +46,15 @@ final class Registry {
 		Site::register();
 		Posts::register();
 		Changes::register();
+		Media::register();
+		Terms::register();
+		Menus::register();
+		Options::register();
+		Comments::register();
+		Users::register();
+		Blocks::register();
+		Plugins::register();
+		Themes::register();
 	}
 
 	/**
@@ -56,6 +68,7 @@ final class Registry {
 	 * @param callable             $execute      Execute callback.
 	 * @param callable             $permission   Permission callback (no side effects).
 	 * @param array<string, bool>  $annotations  readonly / destructive / idempotent.
+	 * @param array<string, mixed> $output_schema JSON schema of the output (optional; WordPress validates results against it).
 	 */
 	public static function add(
 		string $name,
@@ -64,11 +77,13 @@ final class Registry {
 		array $input_schema,
 		callable $execute,
 		callable $permission,
-		array $annotations
+		array $annotations,
+		array $output_schema = array()
 	): void {
+		$extra = $output_schema ? array( 'output_schema' => $output_schema ) : array();
 		wp_register_ability(
 			$name,
-			array(
+			$extra + array(
 				'label'               => $label,
 				'description'         => $description,
 				'category'            => self::CATEGORY,
