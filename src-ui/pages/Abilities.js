@@ -178,7 +178,10 @@ function Group( {
 						</button>
 					) }
 				</h2>
-				<Count on={ group.on } total={ group.total } />
+				{ /* Fixed width, so the open/close arrows line up from group to group. */ }
+				<span className="flex w-[104px] shrink-0 justify-end max-sm:w-auto">
+					<Count on={ group.on } total={ group.total } />
+				</span>
 				<Switch
 					checked={ group.on > 0 }
 					onCheckedChange={ ( v ) => onToggleGroup( group, v ) }

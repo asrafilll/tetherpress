@@ -171,6 +171,11 @@
 	outline-offset: -2px;
 }
 
+/* The search box draws its own focus ring around the icon and the field. */
+#tetherpress-root .tp-search input:focus-visible {
+	outline: none;
+}
+
 /* Soft, subtle motion only where it helps; none for people who ask for less. */
 @media (prefers-reduced-motion: reduce) {
 	#tetherpress-root *,
