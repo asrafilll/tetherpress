@@ -25,6 +25,7 @@ Do not copy code, prompts or playbook text from other MCP plugins (including com
 - New ability: register in `src/Abilities/`, set honest annotations (`readonly`, `destructive`, `idempotent`), object-level capability checks, `dry_run` for writes. The dry run must run the same validation as the real write and return the same diff. Return the saved values (read back after the write) and list anything WordPress changed under `adjusted`.
 - Read settings through `Settings` getters (they hold the defaults).
 - UI: draw screens in `design/tetherpress.lembar` first; code must match the latest version of each screen.
+- Admin app: React in `src-ui/` (shadcn/ui on Radix, Tailwind scoped to `#tetherpress-root`, no preflight), built by `npm run build` into `build/` (gitignored, shipped in the zip). PHP side in `src/Admin/` (REST `tetherpress/v1/admin/*`, people only: agent requests are refused). After a UI change, run `bin/demo/seed.sh` and `node bin/screens.mjs` and compare `design/screens/` with `design/exports/v2/`.
 
 ## Branches
 

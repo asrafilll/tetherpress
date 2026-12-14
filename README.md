@@ -105,14 +105,23 @@ For apps that can't sign in with a link, or hosts that block it, use an applicat
 
 If something doesn't connect, the health check (also in Tools › Site Health) finds host settings that block AI apps and can fix the most common one: hosts that strip the `Authorization` header.
 
-## Settings (until the admin screen ships)
+## Admin screens
+
+TetherPress adds a menu to wp-admin:
+
+- **Home**: what needs you (failed calls, health problems, edits that undo would overwrite) and the latest 10 changes.
+- **Connect an AI**: one-click links where the app supports them, setup steps for the rest, and an app-key fallback.
+- **Activity**: every change by AI apps, with filters, a field-by-field diff per change, undo and redo.
+- **Abilities**: everything AI apps can do, grouped by area and plugin, each with an off switch.
+- **Connected apps**: who connected which app, how many changes it made, and Disconnect.
+- **Settings**: AI access (the master switch), who can connect, history length, plugin support and moving settings between sites.
+
+The same settings work from WP-CLI:
 
 ```sh
 wp option update tetherpress_enabled 0                                            # pause all AI access (1 = on)
 wp option update tetherpress_disabled_abilities '["some/ability"]' --format=json  # turn off single abilities
 ```
-
-The admin screens are designed in [design/](design/) and not built yet.
 
 ## Develop
 
@@ -121,8 +130,10 @@ Requires Docker and Node.
 ```sh
 docker run --rm -v "$PWD":/app -w /app composer:2 install
 npx @wordpress/env@10 start
+npm install && npm run build   # the admin app (src-ui/ → build/)
 bin/check            # php -l, coding standards, static analysis, unit tests
 bin/smoke.sh         # end-to-end checks: MCP, REST, the off switches and the OAuth sign-in flow
+bin/demo/seed.sh && node bin/screens.mjs   # seed demo data, then screenshot every admin screen into design/screens/
 ```
 
 ## Release
