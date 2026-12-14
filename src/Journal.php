@@ -126,7 +126,15 @@ final class Journal {
 		$depth     = count( self::$stack );
 		$savepoint = 'tetherpress_sp_' . $depth;
 
-		$begun = 0 === $depth ? $wpdb->query( 'START TRANSACTION' ) : $wpdb->query( "SAVEPOINT {$savepoint}" );
+		/**
+		 * Filters whether writes already run inside someone else's transaction (a test suite,
+		 * a migration script). Then TetherPress uses savepoints and never commits that transaction.
+		 *
+		 * @param bool $in_transaction Default false.
+		 */
+		$own = 0 === $depth && ! apply_filters( 'tetherpress_journal_in_transaction', false );
+
+		$begun = $own ? $wpdb->query( 'START TRANSACTION' ) : $wpdb->query( "SAVEPOINT {$savepoint}" );
 		if ( false === $begun ) {
 			return new WP_Error( 'tetherpress_journal_failed', __( 'Could not start a database transaction, so nothing was changed.', 'tetherpress' ) );
 		}
@@ -151,7 +159,7 @@ final class Journal {
 			}
 		}
 		if ( ! is_wp_error( $result ) ) {
-			$done = 0 === $depth ? $wpdb->query( 'COMMIT' ) : $wpdb->query( "RELEASE SAVEPOINT {$savepoint}" );
+			$done = $own ? $wpdb->query( 'COMMIT' ) : $wpdb->query( "RELEASE SAVEPOINT {$savepoint}" );
 			if ( false === $done ) {
 				$result = new WP_Error( 'tetherpress_journal_failed', __( 'The database did not confirm the change, so it was rolled back.', 'tetherpress' ) );
 			}
@@ -162,7 +170,7 @@ final class Journal {
 		unset( self::$children[ $cs->id() ] );
 
 		if ( is_wp_error( $result ) ) {
-			$wpdb->query( 0 === $depth ? 'ROLLBACK' : "ROLLBACK TO SAVEPOINT {$savepoint}" );
+			$wpdb->query( $own ? 'ROLLBACK' : "ROLLBACK TO SAVEPOINT {$savepoint}" );
 			// Tables without transactions keep their rows; remove them so no change_id points to a half write.
 			foreach ( array_merge( array( $cs ), $children ) as $set ) {
 				$wpdb->delete( Install::table( 'changes' ), array( 'change_set' => $set->id() ) );
@@ -206,7 +214,7 @@ final class Journal {
 		}
 
 		// Objects recorded "just in case" that did not change are left out; one row always stays.
-		$changed = array_values( array_filter( $rows, static fn( array $r ): bool => ! $r['existed'] || serialize( $r['before'] ) !== serialize( $r['after'] ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Byte-exact comparison.
+		$changed = array_values( array_filter( $rows, static fn( array $r ): bool => serialize( $r['before'] ) !== serialize( $r['after'] ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Byte-exact comparison.
 		$rows    = $changed ? $changed : array( $rows[0] );
 
 		$user   = get_current_user_id();
@@ -649,6 +657,7 @@ final class Journal {
 
 		$post_id = 'post' === $row['object_type'] || 'meta:post' === $row['object_type'] ? (int) $row['object_id'] : 0;
 		if ( $post_id ) {
+			list( , $after ) = self::row_after( $row );
 			$revisions = wp_get_post_revisions(
 				$post_id,
 				array(
@@ -658,7 +667,13 @@ final class Journal {
 				)
 			);
 			$revision  = $revisions ? reset( $revisions ) : null;
-			if ( $revision && $revision->post_modified_gmt > $row['created_at'] ) {
+			// The newest revision mirrors the post after its last save. If it matches what this
+			// change wrote, the revision is ours; otherwise someone saved after us.
+			$ours = is_array( $after ) && $revision
+				&& $revision->post_title === ( $after['post_title'] ?? null )
+				&& $revision->post_content === ( $after['post_content'] ?? null )
+				&& $revision->post_excerpt === ( $after['post_excerpt'] ?? null );
+			if ( $revision && ! $ours && $revision->post_modified_gmt >= $row['created_at'] ) {
 				return array(
 					'changed_by' => array(
 						'source'  => 'revision',
@@ -669,7 +684,7 @@ final class Journal {
 				);
 			}
 			$modified = $current['post_modified_gmt'] ?? get_post_field( 'post_modified_gmt', $post_id );
-			if ( is_string( $modified ) && $modified > $row['created_at'] ) {
+			if ( is_string( $modified ) && $modified >= $row['created_at'] ) {
 				$editor = (int) get_post_meta( $post_id, '_edit_last', true );
 				return array(
 					'changed_by' => $editor ? array(
