@@ -60,26 +60,33 @@ final class Plugin {
 	 * just before it tells us which call it is. Every other deprecation notice still shows.
 	 */
 	private static function silence_bundled_notice(): void {
-		add_action(
-			'deprecated_function_run',
-			static function ( $function_name, $replacement ): void {
-				self::$silence_next_deprecation = self::BUNDLED_NOTICE_FUNCTION === $function_name
-					&& is_string( $replacement ) && str_contains( $replacement, 'bundled dependency' );
-			},
-			10,
-			2
-		);
-		add_filter(
-			'deprecated_function_trigger_error',
-			static function ( $trigger ) {
-				if ( self::$silence_next_deprecation ) {
-					self::$silence_next_deprecation = false;
-					return false;
-				}
-				return $trigger;
-			},
-			PHP_INT_MAX
-		);
+		add_action( 'deprecated_function_run', array( self::class, 'note_deprecation' ), 10, 2 );
+		add_filter( 'deprecated_function_trigger_error', array( self::class, 'filter_deprecation' ), PHP_INT_MAX );
+	}
+
+	/**
+	 * Remembers whether the deprecation about to be reported is mcp-adapter's bundled notice.
+	 *
+	 * @param mixed $function_name Deprecated function.
+	 * @param mixed $replacement   Replacement text.
+	 */
+	public static function note_deprecation( $function_name, $replacement ): void {
+		self::$silence_next_deprecation = self::BUNDLED_NOTICE_FUNCTION === $function_name
+			&& is_string( $replacement ) && str_contains( $replacement, 'bundled dependency' );
+	}
+
+	/**
+	 * Turns off the error for that one notice; leaves every other deprecation alone.
+	 *
+	 * @param mixed $trigger Whether to trigger the error.
+	 * @return mixed
+	 */
+	public static function filter_deprecation( $trigger ) {
+		if ( self::$silence_next_deprecation ) {
+			self::$silence_next_deprecation = false;
+			return false;
+		}
+		return $trigger;
 	}
 
 	/** Shown on WordPress older than 6.9. */

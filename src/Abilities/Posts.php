@@ -219,10 +219,12 @@ final class Posts {
 			return new WP_Error( 'tetherpress_forbidden', __( 'You cannot edit this content type.', 'tetherpress' ), array( 'status' => 403 ) );
 		}
 
-		$query = new \WP_Query(
+		// 'any' would skip the readable check for private posts, so list the statuses.
+		$status = (string) ( $input['status'] ?? 'any' );
+		$query  = new \WP_Query(
 			array(
 				'post_type'      => $type->name,
-				'post_status'    => (string) ( $input['status'] ?? 'any' ),
+				'post_status'    => 'any' === $status ? self::STATUSES : $status,
 				'perm'           => 'readable',
 				's'              => (string) ( $input['search'] ?? '' ),
 				'posts_per_page' => (int) ( $input['per_page'] ?? 20 ),
