@@ -37,4 +37,5 @@ if ( ! is_readable( $tetherpress_autoload ) ) {
 require_once $tetherpress_autoload;
 
 register_activation_hook( __FILE__, array( \TetherPress\Install::class, 'activate' ) );
+register_deactivation_hook( __FILE__, array( \TetherPress\Install::class, 'deactivate' ) );
 add_action( 'plugins_loaded', array( \TetherPress\Plugin::class, 'boot' ) );

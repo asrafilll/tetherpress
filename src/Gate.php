@@ -39,6 +39,14 @@ final class Gate {
 	/** Most recent denial message, so the agent sees why instead of a generic error. */
 	private static string $last_denial = '';
 
+	/**
+	 * Denials in this request, by ability name. Kept in memory only: permission
+	 * callbacks must not write anything. Audit stores them once per request.
+	 *
+	 * @var array<string, string>
+	 */
+	private static array $denials = array();
+
 	public static function register(): void {
 		add_filter( 'wp_register_ability_args', array( self::class, 'wrap' ), PHP_INT_MAX, 2 );
 		add_filter( 'mcp_adapter_tool_call_result', array( self::class, 'explain_denial' ), 10, 1 );
@@ -56,6 +64,7 @@ final class Gate {
 		$args['permission_callback'] = static function ( ...$params ) use ( $original, $name ) {
 			$result = is_callable( $original ) ? $original( ...$params ) : false;
 			if ( true !== $result ) {
+				self::note_denial( $name, is_wp_error( $result ) ? $result->get_error_message() : __( 'You do not have permission to do this.', 'tetherpress' ) );
 				return $result;
 			}
 			return self::authorize( $name );
@@ -71,10 +80,12 @@ final class Gate {
 		}
 
 		if ( ! Settings::is_enabled() ) {
+			self::note_denial( $name, __( 'AI access is paused.', 'tetherpress' ) );
 			return self::deny( __( 'An administrator paused AI access on this site. Ask them to turn it back on in TetherPress.', 'tetherpress' ) );
 		}
 
 		if ( in_array( $name, Settings::disabled_abilities(), true ) ) {
+			self::note_denial( $name, __( 'This ability is turned off.', 'tetherpress' ) );
 			/* translators: %s: ability name. */
 			return self::deny( sprintf( __( 'An administrator turned off %s on this site.', 'tetherpress' ), $name ) );
 		}
@@ -137,6 +148,33 @@ final class Gate {
 	private static function deny( string $message ): WP_Error {
 		self::$last_denial = $message;
 		return new WP_Error( 'tetherpress_denied', $message, array( 'status' => 403 ) );
+	}
+
+	/** Remembers a refused agent call for the activity log (memory only). */
+	private static function note_denial( string $name, string $message ): void {
+		if ( in_array( $name, self::DISPATCHERS, true ) || ! self::is_agent_request() ) {
+			return;
+		}
+		self::$denials[ $name ] = $message;
+	}
+
+	/**
+	 * Agent calls refused in this request: ability name => reason.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function denials(): array {
+		return self::$denials;
+	}
+
+	/**
+	 * Clears per-request state. For tests and long-running processes.
+	 *
+	 * @internal
+	 */
+	public static function reset(): void {
+		self::$denials     = array();
+		self::$last_denial = '';
 	}
 
 	/**
