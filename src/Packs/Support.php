@@ -72,7 +72,7 @@ final class Support {
 	}
 
 	public static function forbidden( string $message = '' ): WP_Error {
-		return self::error( 'tetherpress_forbidden', '' !== $message ? $message : __( 'You cannot change this.', 'tetherpress' ), 403 );
+		return self::error( 'tetherpress_forbidden', '' !== $message ? $message : __( 'You cannot change this. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), 403 );
 	}
 
 	/** Permission callback for abilities that take a post id. No side effects. */
@@ -89,13 +89,13 @@ final class Support {
 	public static function post( int $id ) {
 		$post = get_post( $id );
 		if ( ! $post ) {
-			return self::error( 'tetherpress_not_found', __( 'Post not found.', 'tetherpress' ), 404 );
+			return self::error( 'tetherpress_not_found', __( 'No post with that id. Call tetherpress/list-posts (it takes a type, like page or product) to find the right one.', 'tetherpress' ), 404 );
 		}
 		if ( ! isset( Posts::post_types( false )[ $post->post_type ] ) ) {
 			return self::error( 'tetherpress_bad_type', __( 'Unknown or internal content type. tetherpress/site-info lists the types you can use.', 'tetherpress' ) );
 		}
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-			return self::forbidden( __( 'You cannot edit this post.', 'tetherpress' ) );
+			return self::forbidden( __( 'You cannot edit this post. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ) );
 		}
 		return $post;
 	}

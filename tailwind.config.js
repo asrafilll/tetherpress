@@ -17,7 +17,12 @@ module.exports = {
 				ink2: '#5B6170',
 				// Design value #8A909C, darkened to pass WCAG AA (4.5:1) on every background used.
 				ink3: '#666E7D',
-				accent: { DEFAULT: '#3858E9', ink: '#2145E6', soft: '#EEF1FD', hover: '#2F4FD8' },
+				accent: {
+					DEFAULT: '#3858E9',
+					ink: '#2145E6',
+					soft: '#EEF1FD',
+					hover: '#2F4FD8',
+				},
 				violet: '#7B61FF',
 				chip: '#F1F2F4',
 				border: '#DCDCDE',
@@ -30,17 +35,51 @@ module.exports = {
 				't-amber': '#FFF4E0',
 				't-violet': '#F2EEFF',
 				green: { ink: '#1A7F37', dot: '#1A9F4B' },
-				amber: { ink: '#9A6100', bar: '#E0A030', line: '#F2D49B', strong: '#F0C33C' },
-				red: { ink: '#C62828', bad: '#CC1818', soft: '#FCF0F1', line: '#F0B8B8' },
+				amber: {
+					ink: '#9A6100',
+					bar: '#E0A030',
+					line: '#F2D49B',
+					strong: '#F0C33C',
+				},
+				red: {
+					ink: '#C62828',
+					bad: '#CC1818',
+					soft: '#FCF0F1',
+					line: '#F0B8B8',
+				},
 				purple: { ink: '#6E4BD8' },
 				warn: { DEFAULT: '#996800', soft: '#FCF9E8' },
-				diff: { del: '#9B1C1C', add: '#14532D', delbg: '#FFF7F7', addbg: '#F5FBF6', head: '#F6F7F7' },
+				diff: {
+					del: '#9B1C1C',
+					add: '#14532D',
+					delbg: '#FFF7F7',
+					addbg: '#F5FBF6',
+					head: '#F6F7F7',
+				},
 				toast: '#14161A',
 			},
 			fontFamily: {
-				sans: [ 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif' ],
-				display: [ '"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif' ],
-				mono: [ '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace' ],
+				sans: [
+					'Inter',
+					'system-ui',
+					'-apple-system',
+					'Segoe UI',
+					'Roboto',
+					'sans-serif',
+				],
+				display: [
+					'"Plus Jakarta Sans"',
+					'Inter',
+					'system-ui',
+					'sans-serif',
+				],
+				mono: [
+					'"JetBrains Mono"',
+					'ui-monospace',
+					'SFMono-Regular',
+					'Menlo',
+					'monospace',
+				],
 			},
 			fontSize: {
 				// Line heights follow the design: "normal" (≈1.21) unless a text sets its own.
@@ -66,9 +105,24 @@ module.exports = {
 			},
 			keyframes: {
 				'tp-fade-in': { from: { opacity: 0 }, to: { opacity: 1 } },
-				'tp-pop-in': { from: { opacity: 0, transform: 'translate(-50%, -48%) scale(0.97)' }, to: { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' } },
-				'tp-drop': { from: { opacity: 0, transform: 'translateY(-4px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
-				'tp-pulse': { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0.55 } },
+				'tp-pop-in': {
+					from: {
+						opacity: 0,
+						transform: 'translate(-50%, -48%) scale(0.97)',
+					},
+					to: {
+						opacity: 1,
+						transform: 'translate(-50%, -50%) scale(1)',
+					},
+				},
+				'tp-drop': {
+					from: { opacity: 0, transform: 'translateY(-4px)' },
+					to: { opacity: 1, transform: 'translateY(0)' },
+				},
+				'tp-pulse': {
+					'0%, 100%': { opacity: 1 },
+					'50%': { opacity: 0.55 },
+				},
 			},
 			animation: {
 				'fade-in': 'tp-fade-in 150ms ease-out',

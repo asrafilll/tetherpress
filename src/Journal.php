@@ -733,10 +733,10 @@ final class Journal {
 
 		$rows = self::rows( $change_id );
 		if ( ! $rows ) {
-			return new WP_Error( 'tetherpress_unknown_change', __( 'No change with that id.', 'tetherpress' ), array( 'status' => 404 ) );
+			return new WP_Error( 'tetherpress_unknown_change', __( 'No change with that id. Call tetherpress/list-changes to see recent changes and their ids.', 'tetherpress' ), array( 'status' => 404 ) );
 		}
 		if ( null !== $rows[0]['undone_at'] ) {
-			return new WP_Error( 'tetherpress_already_undone', __( 'That change was already undone.', 'tetherpress' ), array( 'status' => 409 ) );
+			return new WP_Error( 'tetherpress_already_undone', __( 'That change was already undone. tetherpress/list-changes shows it with its redo id, if you want it back.', 'tetherpress' ), array( 'status' => 409 ) );
 		}
 		if ( get_current_user_id() !== (int) $rows[0]['user_id'] && ! current_user_can( 'manage_options' ) ) {
 			return new WP_Error( 'tetherpress_forbidden', __( 'Only an administrator can undo another user\'s changes.', 'tetherpress' ), array( 'status' => 403 ) );
@@ -757,10 +757,10 @@ final class Journal {
 			if ( isset( $adapter['can'] ) ) {
 				$can = ( $adapter['can'] )( $step['key'], $step['remove'] ? 'remove' : 'restore', $step['before'] );
 				if ( true !== $can ) {
-					return is_wp_error( $can ) ? $can : new WP_Error( 'tetherpress_forbidden', __( 'You cannot undo this change.', 'tetherpress' ), array( 'status' => 403 ) );
+					return is_wp_error( $can ) ? $can : new WP_Error( 'tetherpress_forbidden', __( 'You cannot undo this change. Ask an administrator to do it.', 'tetherpress' ), array( 'status' => 403 ) );
 				}
 			} elseif ( ! current_user_can( 'manage_options' ) ) {
-				return new WP_Error( 'tetherpress_forbidden', __( 'Only an administrator can undo this kind of change.', 'tetherpress' ), array( 'status' => 403 ) );
+				return new WP_Error( 'tetherpress_forbidden', __( 'Only an administrator can undo this kind of change. Ask one to undo it.', 'tetherpress' ), array( 'status' => 403 ) );
 			}
 			$conflict = self::row_conflict( $step['row'], $step['fields'] );
 			if ( null !== $conflict ) {
@@ -804,7 +804,7 @@ final class Journal {
 		$user       = get_current_user_id();
 		$claimed    = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET undone_at = %s, undone_by = %d WHERE change_set = %s AND undone_at IS NULL", $claimed_at, $user, $change_id ) );
 		if ( ! $claimed ) {
-			return new WP_Error( 'tetherpress_already_undone', __( 'That change was already undone, or is being undone right now.', 'tetherpress' ), array( 'status' => 409 ) );
+			return new WP_Error( 'tetherpress_already_undone', __( 'That change was already undone, or is being undone right now. Call tetherpress/list-changes to check.', 'tetherpress' ), array( 'status' => 409 ) );
 		}
 
 		$result = self::write(

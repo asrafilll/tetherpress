@@ -401,7 +401,9 @@ final class ChangeLog {
 			}
 			$item = self::item_from_audit( $row );
 			unset( $item['sort'] );
-			$out[] = $item;
+			$item['status']     = (string) $row['status'];
+			$item['raw_detail'] = (string) $row['detail'];
+			$out[]              = $item;
 		}
 		return $out;
 	}

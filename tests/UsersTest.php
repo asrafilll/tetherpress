@@ -69,6 +69,8 @@ final class UsersTest extends TestCase {
 	}
 
 	public function test_permission_and_bad_input(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$this->login( 'subscriber' );
 		$this->assertWPError( $this->run_ability( 'tetherpress/list-users' ) );
 

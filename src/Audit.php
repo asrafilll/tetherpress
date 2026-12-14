@@ -280,7 +280,7 @@ final class Audit {
 	 * "Developer log" setting is on. With WP_DEBUG_LOG the line lands in
 	 * wp-content/debug.log; otherwise wherever PHP's error_log setting points.
 	 *
-	 * Example: [TetherPress] failed tetherpress/update-post | user 3 (dewi) | app Claude | Post not found. | input {"id":999}
+	 * Example: [TetherPress] failed tetherpress/update-post | user 3 (dewi) | app Claude | No post with that id. … | input {"id":999}
 	 *
 	 * @param string $what   "failed" or "refused".
 	 * @param string $name   Ability name.

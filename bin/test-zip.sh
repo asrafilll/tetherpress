@@ -5,6 +5,8 @@
 #
 # Usage: bin/test-zip.sh [dist/tetherpress-x.y.z.zip]
 # Env:   TP_TEST_PORT (default 8896), TP_TEST_TESTS_PORT (default 8897)
+#        TP_KEEP=1 keeps the site running afterwards (for bin/fresh-site.mjs); the
+#        script prints the folder and the command that destroys it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -31,6 +33,11 @@ cat > "$ENVDIR/.wp-env.json" <<JSON
 JSON
 
 cleanup() {
+	if [ -n "${TP_KEEP:-}" ]; then
+		echo "--- kept the test site at http://localhost:$PORT (admin / password)"
+		echo "    destroy it with: (cd $ENVDIR && yes | $WPENV destroy) && rm -rf $ENVDIR"
+		return
+	fi
 	echo "--- destroying test environment"
 	(cd "$ENVDIR" && yes | $WPENV destroy >/dev/null 2>&1) || true
 	rm -rf "$ENVDIR"

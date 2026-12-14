@@ -88,7 +88,7 @@ export function LatestRow( { item, onUndo } ) {
 				{ item.title }
 			</a>
 			<AppChip app={ item.app } className="relative max-sm:hidden" />
-			<span className="w-16 shrink-0 text-right text-12 font-medium text-ink3">
+			<span className="w-16 shrink-0 whitespace-nowrap text-right text-12 font-medium text-ink3">
 				{ item.when }
 			</span>
 			<span className="relative flex w-[84px] shrink-0 justify-end">

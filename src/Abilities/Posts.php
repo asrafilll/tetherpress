@@ -94,7 +94,7 @@ final class Posts {
 				array( 'id' )
 			),
 			array( self::class, 'get' ),
-			static fn( $input = array() ): bool => current_user_can( 'edit_post', (int) ( $input['id'] ?? 0 ) ),
+			static fn( $input = array() ): bool => Shape::can_post( 'edit_post', $input ),
 			array(
 				'readonly'   => true,
 				'idempotent' => true,
@@ -186,7 +186,7 @@ final class Posts {
 				array( 'id' )
 			),
 			array( self::class, 'update' ),
-			static fn( $input = array() ): bool => current_user_can( 'edit_post', (int) ( $input['id'] ?? 0 ) ),
+			static fn( $input = array() ): bool => Shape::can_post( 'edit_post', $input ),
 			array( 'idempotent' => true )
 		);
 
@@ -202,7 +202,7 @@ final class Posts {
 				array( 'id' )
 			),
 			array( self::class, 'delete' ),
-			static fn( $input = array() ): bool => current_user_can( 'delete_post', (int) ( $input['id'] ?? 0 ) ),
+			static fn( $input = array() ): bool => Shape::can_post( 'delete_post', $input ),
 			array( 'destructive' => true ),
 			Shape::write_out(
 				array(
@@ -260,7 +260,7 @@ final class Posts {
 			return self::bad_type();
 		}
 		if ( ! current_user_can( $type->cap->edit_posts ) ) {
-			return new WP_Error( 'tetherpress_forbidden', __( 'You cannot edit this content type.', 'tetherpress' ), array( 'status' => 403 ) );
+			return new WP_Error( 'tetherpress_forbidden', __( 'You cannot edit this content type. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), array( 'status' => 403 ) );
 		}
 
 		// 'any' would skip the readable check for private posts, so list the statuses.
@@ -299,7 +299,7 @@ final class Posts {
 	public static function get( array $input ) {
 		$post = get_post( (int) $input['id'] );
 		if ( ! $post ) {
-			return new WP_Error( 'tetherpress_not_found', __( 'Post not found.', 'tetherpress' ), array( 'status' => 404 ) );
+			return Shape::no_post();
 		}
 		if ( ! self::allowed_type( $post->post_type ) ) {
 			return self::bad_type();
@@ -352,7 +352,7 @@ final class Posts {
 					return $id;
 				}
 				if ( ! $id ) {
-					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not create the post.', 'tetherpress' ) );
+					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not create the post. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
 				}
 				$cs->post_created( (int) $id );
 				$done = self::write_extras( $cs, (int) $id, $extras );
@@ -371,7 +371,7 @@ final class Posts {
 	public static function update( array $input ) {
 		$post = get_post( (int) $input['id'] );
 		if ( ! $post ) {
-			return new WP_Error( 'tetherpress_not_found', __( 'Post not found.', 'tetherpress' ), array( 'status' => 404 ) );
+			return Shape::no_post();
 		}
 		$prepared = self::prepare_update( $post, $input );
 		if ( is_wp_error( $prepared ) ) {
@@ -419,7 +419,7 @@ final class Posts {
 						return $result;
 					}
 					if ( ! $result ) {
-						return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not save the post.', 'tetherpress' ) );
+						return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not save the post. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
 					}
 				}
 				return array(
@@ -438,7 +438,7 @@ final class Posts {
 		global $wpdb;
 		$post = get_post( (int) $input['id'] );
 		if ( ! $post ) {
-			return new WP_Error( 'tetherpress_not_found', __( 'Post not found.', 'tetherpress' ), array( 'status' => 404 ) );
+			return Shape::no_post();
 		}
 		if ( ! self::allowed_type( $post->post_type ) ) {
 			return self::bad_type();
@@ -529,7 +529,7 @@ final class Posts {
 				}
 				if ( $post_id && ! current_user_can( 'edit_post_meta', $post_id, $key ) ) {
 					/* translators: %s: field name. */
-					return new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change the field %s.', 'tetherpress' ), $key ), array( 'status' => 403 ) );
+					return new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change the field %s. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), $key ), array( 'status' => 403 ) );
 				}
 				$args   = $registered[ $key ];
 				$single = ! empty( $args['single'] );
@@ -581,7 +581,7 @@ final class Posts {
 		foreach ( $extras['meta'] as $key => $value ) {
 			if ( ! current_user_can( 'edit_post_meta', $id, $key ) ) {
 				/* translators: %s: field name. */
-				return new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change the field %s.', 'tetherpress' ), $key ), array( 'status' => 403 ) );
+				return new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change the field %s. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), $key ), array( 'status' => 403 ) );
 			}
 			$cs->meta_before( 'post', $id, $key );
 			delete_post_meta( $id, $key );
@@ -648,7 +648,7 @@ final class Posts {
 			return self::bad_type();
 		}
 		if ( ! current_user_can( $type->cap->create_posts ) ) {
-			return new WP_Error( 'tetherpress_forbidden', __( 'You cannot create this content type.', 'tetherpress' ), array( 'status' => 403 ) );
+			return new WP_Error( 'tetherpress_forbidden', __( 'You cannot create this content type. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), array( 'status' => 403 ) );
 		}
 		$status = (string) ( $input['status'] ?? 'draft' );
 		$check  = self::check_status_cap( $type, $status );

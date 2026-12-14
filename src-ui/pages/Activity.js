@@ -97,9 +97,9 @@ function Row( { item, onUndo } ) {
 					{ item.detail }
 				</p>
 			</div>
-			<div className="flex w-[190px] shrink-0 items-center justify-end gap-2.5">
+			<div className="flex w-[206px] shrink-0 items-center justify-end gap-2.5">
 				<AppChip app={ item.app } className="relative" />
-				<span className="w-10 shrink-0 text-right text-12 font-medium text-ink3">
+				<span className="w-14 shrink-0 whitespace-nowrap text-right text-12 font-medium text-ink3">
 					{ item.when }
 				</span>
 			</div>

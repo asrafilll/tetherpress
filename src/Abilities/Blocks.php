@@ -58,7 +58,7 @@ final class Blocks {
 				array( 'id' )
 			),
 			array( self::class, 'get' ),
-			static fn( $input = array() ): bool => current_user_can( 'edit_post', (int) ( $input['id'] ?? 0 ) ),
+			static fn( $input = array() ): bool => Shape::can_post( 'edit_post', $input ),
 			array(
 				'readonly'   => true,
 				'idempotent' => true,
@@ -106,7 +106,7 @@ final class Blocks {
 				array( 'id' )
 			),
 			array( self::class, 'update' ),
-			static fn( $input = array() ): bool => current_user_can( 'edit_post', (int) ( $input['id'] ?? 0 ) ),
+			static fn( $input = array() ): bool => Shape::can_post( 'edit_post', $input ),
 			array( 'idempotent' => true ),
 			Shape::write_out(
 				array(
@@ -385,7 +385,7 @@ final class Blocks {
 	private static function post( int $id ) {
 		$post = get_post( $id );
 		if ( ! $post ) {
-			return Shape::not_found( __( 'Post not found.', 'tetherpress' ) );
+			return Shape::no_post();
 		}
 		$types = array_merge( array_keys( Posts::post_types( false ) ), self::EXTRA_TYPES );
 		if ( ! in_array( $post->post_type, $types, true ) ) {

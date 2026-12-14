@@ -164,7 +164,7 @@ final class Plugins {
 			return $file;
 		}
 		if ( ! current_user_can( $active ? 'activate_plugin' : 'deactivate_plugin', $file ) ) {
-			return Shape::forbidden( __( 'You cannot turn this plugin on or off.', 'tetherpress' ) );
+			return Shape::forbidden( __( 'You cannot turn this plugin on or off. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ) );
 		}
 		if ( ! $active && CoreTypes::is_self( $file ) ) {
 			return Shape::forbidden( __( 'TetherPress cannot turn itself off. An administrator can pause AI access or deactivate it in wp-admin.', 'tetherpress' ) );

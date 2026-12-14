@@ -124,6 +124,26 @@ final class Describe {
 		return trim( $value );
 	}
 
+	/**
+	 * An error written for the AI app, as a person reads it in Activity: the sentences that
+	 * tell the app which tool to call next, or what to tell its user, are left out.
+	 */
+	public static function for_people( string $detail ): string {
+		$detail = trim( $detail );
+		$parts  = preg_split( '/(?<=[.!?])\s+/u', $detail );
+		if ( ! is_array( $parts ) || count( $parts ) < 2 ) {
+			return $detail;
+		}
+		$keep = array( array_shift( $parts ) );
+		foreach ( $parts as $sentence ) {
+			if ( preg_match( '#tetherpress/|^(Call|Tell the user|Do not retry|Try once more|Other tools still work|If the request names)#i', $sentence ) ) {
+				continue;
+			}
+			$keep[] = $sentence;
+		}
+		return implode( ' ', $keep );
+	}
+
 	public static function status_label( string $status ): string {
 		$obj = get_post_status_object( $status );
 		return $obj ? (string) $obj->label : $status;
@@ -393,14 +413,14 @@ final class Describe {
 			$target = self::quote( self::clip( $input['title'], 60 ) );
 		}
 		$status = (string) ( $row['status'] ?? '' );
-		$detail = trim( (string) ( $row['detail'] ?? '' ) );
+		$detail = self::for_people( (string) ( $row['detail'] ?? '' ) );
 
 		if ( in_array( $status, array( 'error', 'denied' ), true ) ) {
 			if ( 'denied' === $status && '' === $detail ) {
 				$detail = __( 'This was turned off on your site. Nothing changed.', 'tetherpress' );
 			} elseif ( '' === $detail ) {
 				$detail = __( 'Something went wrong. Nothing changed.', 'tetherpress' );
-			} elseif ( ! str_contains( strtolower( $detail ), 'nothing changed' ) ) {
+			} elseif ( ! preg_match( '/nothing (was )?changed/i', $detail ) ) {
 				$detail = rtrim( $detail, '. ' ) . '. ' . __( 'Nothing changed.', 'tetherpress' );
 			}
 			return array(

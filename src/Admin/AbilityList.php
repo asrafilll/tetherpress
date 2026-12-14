@@ -182,6 +182,10 @@ final class AbilityList {
 			'tetherpress/switch-theme'       => __( 'Switch the theme', 'tetherpress' ),
 			'tetherpress/list-changes'       => __( 'Read the change history', 'tetherpress' ),
 			'tetherpress/undo'               => __( 'Undo changes', 'tetherpress' ),
+			// Built into WordPress 6.9 (category "site" and "user").
+			'core/get-site-info'             => __( 'Read the site’s name, address and language', 'tetherpress' ),
+			'core/get-environment-info'      => __( 'Read the server setup (PHP and database versions)', 'tetherpress' ),
+			'core/get-user-info'             => __( 'Read who the app is signed in as', 'tetherpress' ),
 		);
 		return $labels[ $name ] ?? $fallback;
 	}
@@ -233,6 +237,14 @@ final class AbilityList {
 				$name = $packs[ $id ]['label'];
 				$desc = $packs[ $id ]['description'];
 			}
+		}
+		// WordPress's own categories describe themselves for developers; say it plainly.
+		$core = array(
+			'site' => array( __( 'WordPress site info', 'tetherpress' ), __( 'Built into WordPress: the site’s name, address and setup', 'tetherpress' ) ),
+			'user' => array( __( 'Your WordPress account', 'tetherpress' ), __( 'Built into WordPress: who the app is signed in as', 'tetherpress' ) ),
+		);
+		if ( '' === $name && isset( $core[ $slug ] ) && str_starts_with( $sample, 'core/' ) ) {
+			list( $name, $desc ) = $core[ $slug ];
 		}
 		if ( '' === $name && function_exists( 'wp_get_ability_category' ) ) {
 			$cat = wp_get_ability_category( $slug );

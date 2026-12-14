@@ -163,6 +163,8 @@ final class WooCommercePackTest extends PackTestCase {
 	}
 
 	public function test_orders_hide_payment_data_and_mask_contact(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$this->need_plugin();
 		$order = $this->order();
 
