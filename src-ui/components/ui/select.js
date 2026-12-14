@@ -13,7 +13,7 @@ export const SelectTrigger = forwardRef( function SelectTrigger( { className, ch
 		<SelectPrimitive.Trigger
 			ref={ ref }
 			className={ cn(
-				'flex h-[38px] w-full items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 text-left text-14 font-medium text-ink transition-colors hover:border-[#CDD1D8]',
+				'flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 text-left text-14 font-medium text-ink transition-colors hover:border-[#CDD1D8]',
 				'data-[placeholder]:text-ink3 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate',
 				className
 			) }

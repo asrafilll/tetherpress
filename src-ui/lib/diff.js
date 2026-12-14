@@ -5,13 +5,21 @@
  */
 const LIMIT = 1600;
 
+// Words, spaces and punctuation are separate tokens, so "Indonesia." → "Indonesia, from…" only marks the new part.
 function tokens( text ) {
-	return String( text ?? '' ).match( /\s+|[^\s]+/g ) || [];
+	return String( text ?? '' ).match( /\s+|[\p{L}\p{N}_'’-]+|[^\s\p{L}\p{N}]/gu ) || [];
 }
+
+const words = ( list ) => list.filter( ( t ) => ! /^\s+$/.test( t ) ).length;
 
 export function wordDiff( before, after ) {
 	const a = tokens( before );
 	const b = tokens( after );
+
+	// Short values (titles, settings) read better as "old → new" than word by word.
+	if ( a.length && b.length && words( a ) <= 6 && words( b ) <= 6 && before !== after ) {
+		return [ { type: 'del', text: String( before ), gap: true }, { type: 'add', text: String( after ) } ];
+	}
 	let start = 0;
 	while ( start < a.length && start < b.length && a[ start ] === b[ start ] ) {
 		start++;

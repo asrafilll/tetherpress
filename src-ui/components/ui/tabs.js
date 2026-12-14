@@ -14,7 +14,7 @@ export const TabsTrigger = forwardRef( function TabsTrigger( { className, ...pro
 		<TabsPrimitive.Trigger
 			ref={ ref }
 			className={ cn(
-				'group flex items-center gap-2.5 rounded-lg border border-transparent px-3 py-[9px] text-14 font-medium text-ink2 transition-colors hover:bg-white/70 hover:text-ink',
+				'group flex items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-14 font-medium text-ink2 transition-colors hover:bg-white/70 hover:text-ink',
 				'data-[state=active]:border-line data-[state=active]:bg-white data-[state=active]:font-semibold data-[state=active]:text-ink',
 				className
 			) }

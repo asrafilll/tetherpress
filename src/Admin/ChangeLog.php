@@ -75,7 +75,8 @@ final class ChangeLog {
 		$page     = max( 1, (int) ( $f['page'] ?? 1 ) );
 		$per_page = max( 1, min( 100, (int) ( $f['per_page'] ?? self::PER_PAGE ) ) );
 		$need     = min( 2000, $page * $per_page );
-		$type     = in_array( $f['type'] ?? 'all', self::TYPES, true ) ? (string) $f['type'] : 'all';
+		$type     = (string) ( $f['type'] ?? 'all' );
+		$type     = in_array( $type, self::TYPES, true ) ? $type : 'all';
 
 		$user_ids = array();
 		if ( ! empty( $f['user_id'] ) ) {
@@ -185,7 +186,7 @@ final class ChangeLog {
 		[ $sql, $args ] = self::journal_query( $f, $user_ids );
 		global $wpdb;
 		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM ({$sql}) t", $args ) ); // phpcs:ignore WordPress.DB
-		$sets  = $wpdb->get_results( $wpdb->prepare( "{$sql} ORDER BY maxid DESC LIMIT %d", array_merge( $args, array( $need ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		$sets  = $wpdb->get_results( $wpdb->prepare( "{$sql} ORDER BY created_at DESC, maxid DESC LIMIT %d", array_merge( $args, array( $need ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 		$sets  = $sets ? $sets : array();
 
 		$rows_by_set = self::rows_for_sets( array_column( $sets, 'change_set' ) );
@@ -387,9 +388,13 @@ final class ChangeLog {
 		$where = array( '1 = %d' );
 		$args  = array( 1 );
 
-		$kinds = array( "status IN ('error','denied')" );
+		$changes = Install::table( 'changes' );
+		$kinds   = array( "status IN ('error','denied')" );
 		if ( ! $failed_only ) {
-			$kinds[] = "(status = 'done' AND tier <> 'read' AND ability NOT LIKE 'tetherpress/%%')";
+			// Writes from other plugins' tools, unless that tool journaled its own change.
+			$kinds[] = "(status = 'done' AND tier <> 'read' AND ability NOT LIKE 'tetherpress/%%'
+				AND NOT EXISTS (SELECT 1 FROM {$changes} j WHERE j.ability = a.ability AND j.user_id = a.user_id
+					AND j.created_at BETWEEN a.created_at - INTERVAL 2 SECOND AND a.created_at + INTERVAL 10 SECOND))";
 		}
 		if ( $show_reads ) {
 			$kinds[] = "(status = 'done' AND tier = 'read')";
@@ -407,7 +412,7 @@ final class ChangeLog {
 			$where[] = '(ability LIKE %s OR detail LIKE %s OR input LIKE %s)';
 			array_push( $args, $like, $like, $like );
 		}
-		$sql = "FROM {$table} WHERE " . implode( ' AND ', $where );
+		$sql = "FROM {$table} a WHERE " . implode( ' AND ', $where );
 
 		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) {$sql}", $args ) ); // phpcs:ignore WordPress.DB
 		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * {$sql} ORDER BY id DESC LIMIT %d", array_merge( $args, array( $need ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB

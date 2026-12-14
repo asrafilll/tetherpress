@@ -51,7 +51,7 @@ export function Header() {
 							href={ href( t.to ) }
 							aria-current={ active ? 'page' : undefined }
 							className={ cn(
-								'tp-focus-inset whitespace-nowrap border-b-2 pb-3 text-14 transition-colors',
+								'tp-focus-inset whitespace-nowrap border-b-2 pb-2.5 text-14 transition-colors',
 								active ? 'border-accent font-semibold text-ink' : 'border-transparent font-medium text-ink2 hover:text-ink'
 							) }
 						>

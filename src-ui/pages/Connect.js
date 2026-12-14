@@ -181,8 +181,9 @@ function ClientHead( { client } ) {
 	);
 }
 
-function Tips() {
+function Tips( { client } ) {
 	const isAdmin = boot().user?.isAdmin;
+	const host = clientInfo()[ client.key ]?.host;
 	return (
 		<div className="flex gap-4 max-md:flex-col">
 			<Card className="flex flex-1 flex-col gap-2 p-[18px] shadow-none">
@@ -190,7 +191,11 @@ function Tips() {
 					<Smartphone className="h-4 w-4 text-accent" aria-hidden="true" />
 					{ __( 'On your phone?', 'tetherpress' ) }
 				</h2>
-				<p className="text-13 leading-[1.5] text-ink2">{ __( 'Add it once in a browser on your computer. The phone app picks it up by itself.', 'tetherpress' ) }</p>
+				<p className="text-13 leading-[1.5] text-ink2">
+					{ host
+						? sprintf( /* translators: 1: website, 2: app name. */ __( 'Add it once on %1$s in a browser. The %2$s app picks it up by itself.', 'tetherpress' ), host, client.name )
+						: __( 'Add it once in a browser on your computer. The phone app picks it up by itself.', 'tetherpress' ) }
+				</p>
 			</Card>
 			<Card className="flex flex-1 flex-col gap-2 p-[18px] shadow-none">
 				<h2 className="flex items-center gap-2 text-14 font-semibold text-ink">
@@ -279,7 +284,7 @@ function OneClick( { client, mcpUrl } ) {
 					</div>
 				</li>
 			</Card>
-			<Tips />
+			<Tips client={ client } />
 		</>
 	);
 }
@@ -381,7 +386,7 @@ function Manual( { client, username } ) {
 					</span>
 				) }
 			</Card>
-			<Tips />
+			<Tips client={ client } />
 		</>
 	);
 }

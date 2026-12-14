@@ -17,7 +17,7 @@ export const Input = forwardRef( function Input( { className, ...props }, ref ) 
 /** Search box from the Lembar filters row. */
 export const SearchInput = forwardRef( function SearchInput( { className, label, ...props }, ref ) {
 	return (
-		<label className={ cn( 'flex h-[38px] items-center gap-2 rounded-lg border border-line bg-white px-3 transition-colors hover:border-[#CDD1D8] focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20', className ) }>
+		<label className={ cn( 'flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 transition-colors hover:border-[#CDD1D8] focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20', className ) }>
 			<Search className="h-4 w-4 text-ink3" aria-hidden="true" />
 			<span className="sr-only">{ label }</span>
 			<input ref={ ref } type="search" className="min-w-0 flex-1 text-14 text-ink" { ...props } />

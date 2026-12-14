@@ -54,12 +54,17 @@ final class Apps {
 			'zed'         => 'zed',
 			'windsurf'    => 'windsurf',
 		);
+		// The app named first wins: "Bagas laptop — Cursor + Claude Code" is Cursor.
+		$best     = 'other';
+		$best_pos = PHP_INT_MAX;
 		foreach ( $map as $needle => $key ) {
-			if ( str_contains( $n, $needle ) ) {
-				return $key;
+			$pos = strpos( $n, $needle );
+			if ( false !== $pos && $pos < $best_pos ) {
+				$best     = $key;
+				$best_pos = $pos;
 			}
 		}
-		return 'other';
+		return $best;
 	}
 
 	/**

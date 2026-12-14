@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch( { executablePath: process.env.CHROME_PATH } );
+const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
+await page.goto( 'http://localhost:8894/wp-login.php' );
+await page.fill( '#user_login', 'admin' ); await page.fill( '#user_pass', 'password' ); await page.click( '#wp-submit' );
+await page.waitForLoadState( 'networkidle' );
+await page.goto( 'http://localhost:8894/wp-admin/admin.php?page=tetherpress-abilities#/abilities' );
+await page.waitForLoadState( 'networkidle' ); await page.waitForTimeout( 800 );
+console.log( await page.evaluate( process.argv[2] ) );
+await browser.close();
