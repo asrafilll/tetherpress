@@ -56,6 +56,18 @@ Then try a small change you can see:
 
 Open **TetherPress → Activity**. The new draft is listed there with an **Undo** button. See [Undo and history](undo-and-history.md).
 
+### More things to ask
+
+- "Change the heading at the top of the About page to Our story. Leave the rest of the page as it is."
+- "Add this photo to the media library with good alt text: https://example.com/team.jpg"
+- "Put the posts about recipes in a new category called Recipes."
+- "Add the Contact page to the main menu, after About."
+- "Set the time zone to Europe/Amsterdam and show 12 posts per page."
+- "Approve the pending comments that are not spam."
+- "Which plugins have updates waiting?"
+
+Settings that control security, such as the site address, the admin email and who may register, cannot be changed by an AI app.
+
 ## Connect with a key
 
 Some apps cannot sign in with your WordPress account yet, or you may prefer not to use sign-in. These apps can connect with an **application password**, which WordPress calls a key in some places.

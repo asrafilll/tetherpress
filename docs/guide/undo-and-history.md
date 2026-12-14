@@ -31,6 +31,12 @@ If a person or another app changed the same item after the AI app did, TetherPre
 
 Undoing a created post or page moves it to the trash. Nothing is deleted for good, so you can still restore it from **Posts → Trash**.
 
+The same goes for images an AI app uploaded, menu links it added and comment replies it wrote: undo moves them to the trash. When an AI app deletes a post, an image or a menu link, it goes to the trash too, and undo brings it back. A deleted category or tag comes back with the same posts.
+
+### Plugins and themes
+
+Undo turns a plugin back off (or on) and switches back to the earlier theme. Anything the plugin did by itself while it was on, such as creating its own tables or settings, stays.
+
 ## Ask the AI app to undo
 
 You can also undo in the chat:
