@@ -130,7 +130,7 @@ final class Users {
 		$me   = get_current_user_id() === $id;
 		$full = $me || current_user_can( 'list_users' );
 		if ( ! $user instanceof WP_User || ( ! $full && ! count_user_posts( $id, array_keys( get_post_types( array( 'public' => true ) ) ), true ) ) ) {
-			return Shape::not_found( __( 'User not found.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No user with that id, or the user has no published posts you can see. Call tetherpress/list-users to find the right one.', 'tetherpress' ) );
 		}
 		return self::item( $user, $full );
 	}

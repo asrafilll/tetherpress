@@ -82,6 +82,8 @@ final class PostsExtrasTest extends TestCase {
 	}
 
 	public function test_delete_conflict_permission_and_bad_input(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$id     = self::factory()->post->create( array( 'post_status' => 'draft' ) );
 		$result = $this->run_ability( 'tetherpress/delete-post', array( 'id' => $id ) );
 		wp_untrash_post( $id );

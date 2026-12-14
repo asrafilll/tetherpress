@@ -90,7 +90,7 @@ final class CoreTypes {
 				list( $post_id, $taxonomy ) = self::split( $key );
 				$tax                        = get_taxonomy( $taxonomy );
 				$ok                         = $tax && current_user_can( 'edit_post', $post_id ) && current_user_can( $tax->cap->assign_terms );
-				return $ok ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change the terms of this post.', 'tetherpress' ) );
+				return $ok ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change the terms of this post. Ask an administrator to do it.', 'tetherpress' ) );
 			},
 			'flush'   => static function ( string $key ): void {
 				list( $post_id, $taxonomy ) = self::split( $key );
@@ -162,7 +162,7 @@ final class CoreTypes {
 					/* translators: %d: comment id. */
 					return new WP_Error( 'tetherpress_missing_comment', sprintf( __( 'Comment %d no longer exists, so this change cannot be undone.', 'tetherpress' ), (int) $key ) );
 				}
-				return current_user_can( 'edit_comment', (int) $key ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change this comment.', 'tetherpress' ) );
+				return current_user_can( 'edit_comment', (int) $key ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change this comment. Ask an administrator to do it.', 'tetherpress' ) );
 			},
 			'flush'   => static function ( string $key ): void {
 				clean_comment_cache( (int) $key );
@@ -275,7 +275,7 @@ final class CoreTypes {
 				return sprintf( __( 'Plugin “%s”', 'tetherpress' ), $name );
 			},
 			'can'     => static function ( string $file ) {
-				return current_user_can( 'activate_plugin', $file ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot turn plugins on or off.', 'tetherpress' ) );
+				return current_user_can( 'activate_plugin', $file ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot turn plugins on or off. Ask an administrator to do it.', 'tetherpress' ) );
 			},
 			'flush'   => static function (): void {
 				JournalTypes::option_flush( 'active_plugins' );
@@ -317,7 +317,7 @@ final class CoreTypes {
 		}
 		JournalTypes::option_flush( 'active_plugins' );
 		$now = self::plugin_current( $file );
-		return ( $active ? 'active' : 'inactive' ) === $now ? true : new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not change the plugin state.', 'tetherpress' ) );
+		return ( $active ? 'active' : 'inactive' ) === $now ? true : new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not change the plugin state. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
 	}
 
 	/** Whether a plugin file is TetherPress itself. */
@@ -352,7 +352,7 @@ final class CoreTypes {
 			},
 			'remove'  => static fn() => new WP_Error( 'tetherpress_restore_failed', __( 'The active theme cannot be removed.', 'tetherpress' ) ),
 			'label'   => static fn(): string => __( 'Active theme', 'tetherpress' ),
-			'can'     => static fn() => current_user_can( 'switch_themes' ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot switch themes.', 'tetherpress' ) ),
+			'can'     => static fn() => current_user_can( 'switch_themes' ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot switch themes. Ask an administrator to do it.', 'tetherpress' ) ),
 			'flush'   => static function (): void {
 				foreach ( array( 'stylesheet', 'template', 'current_theme' ) as $name ) {
 					JournalTypes::option_flush( $name );
@@ -376,6 +376,6 @@ final class CoreTypes {
 		foreach ( array( 'stylesheet', 'template', 'current_theme' ) as $name ) {
 			JournalTypes::option_flush( $name );
 		}
-		return get_option( 'stylesheet' ) === $theme->get_stylesheet() ? true : new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not switch the theme.', 'tetherpress' ) );
+		return get_option( 'stylesheet' ) === $theme->get_stylesheet() ? true : new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not switch the theme. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
 	}
 }

@@ -491,7 +491,7 @@ final class Polylang extends BasePack {
 		}
 		$type = get_post_type_object( $source->post_type );
 		if ( ! $type || ! current_user_can( $type->cap->create_posts ) ) {
-			return Support::forbidden( __( 'You cannot create this content type.', 'tetherpress' ) );
+			return Support::forbidden( __( 'You cannot create this content type. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ) );
 		}
 		$from = self::post_language( $source->ID );
 		if ( '' === $from ) {
@@ -543,7 +543,7 @@ final class Polylang extends BasePack {
 				}
 				$id = (int) $id;
 				if ( ! $id ) {
-					return Support::error( 'tetherpress_write_failed', __( 'WordPress did not create the post.', 'tetherpress' ), 500 );
+					return Support::error( 'tetherpress_write_failed', __( 'WordPress did not create the post. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ), 500 );
 				}
 				$cs->post_created( $id );
 				if ( self::post_language( $id ) !== $lang ) {

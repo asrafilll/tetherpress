@@ -24,11 +24,13 @@ final class Install {
 		self::create_tables();
 		Settings::activate();
 		Retention::schedule();
+		WeeklyEmail::sync();
 	}
 
 	/** Runs on plugin deactivation. Data stays; only scheduled jobs stop. */
 	public static function deactivate(): void {
 		Retention::unschedule();
+		WeeklyEmail::unschedule();
 	}
 
 	/** Creates or upgrades tables when the stored schema version is older. */

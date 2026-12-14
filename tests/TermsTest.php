@@ -55,6 +55,8 @@ final class TermsTest extends TestCase {
 	}
 
 	public function test_permissions(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$cat = self::factory()->category->create();
 		$this->login( 'author' );
 		$this->assertWPError( $this->run_ability( 'tetherpress/create-term', array( 'name' => 'Nope' ) ), 'authors cannot create categories' );
@@ -130,6 +132,8 @@ final class TermsTest extends TestCase {
 	}
 
 	public function test_delete_and_undo_restores_links_children_and_default_category(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$default = (int) get_option( 'default_category' );
 		$id      = self::factory()->category->create( array( 'name' => 'Gone' ) );
 		$child   = self::factory()->category->create(

@@ -448,7 +448,7 @@ export default function Settings( { tab = 'general' } ) {
 									'tetherpress'
 								) }
 								help={ __(
-									'A short email every Monday: what changed, which apps were used, anything that failed.',
+									'A short email to every administrator on Monday morning: what each app changed, anything that failed, and what needs you. No email in a quiet week.',
 									'tetherpress'
 								) }
 								control={
@@ -460,7 +460,7 @@ export default function Settings( { tab = 'general' } ) {
 												{ weekly_email: v },
 												v
 													? __(
-															'Saved. You’ll get a summary every Monday.',
+															'Saved. Administrators get a summary every Monday when AI apps were busy.',
 															'tetherpress'
 													  )
 													: __(
@@ -698,7 +698,7 @@ export default function Settings( { tab = 'general' } ) {
 								id="tp-devlog"
 								title={ __( 'Developer log', 'tetherpress' ) }
 								help={ __(
-									'Writes every request and error to a log file. Turn on only when someone is fixing a problem.',
+									'Writes one line to the PHP error log for every failed call (wp-content/debug.log when WP_DEBUG_LOG is on). Turn on only when someone is fixing a problem.',
 									'tetherpress'
 								) }
 								control={
@@ -729,7 +729,7 @@ export default function Settings( { tab = 'general' } ) {
 									'tetherpress'
 								) }
 								help={ __(
-									'History, settings and connections are deleted with the plugin. Off means they stay, so reinstalling picks up where you left off.',
+									'History and settings are deleted with the plugin. Off means they stay, so reinstalling picks up where you left off. Sign-in connections always end when the plugin is deleted.',
 									'tetherpress'
 								) }
 								control={

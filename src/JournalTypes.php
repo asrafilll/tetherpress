@@ -99,7 +99,7 @@ final class JournalTypes {
 				}
 				$cap = 'remove' === $action ? 'delete_post' : 'edit_post';
 				/* translators: %d: post id. */
-				return current_user_can( $cap, $id ) ? true : new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change post %d.', 'tetherpress' ), $id ) );
+				return current_user_can( $cap, $id ) ? true : new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change post %d. Ask an administrator to do it.', 'tetherpress' ), $id ) );
 			},
 			'flush'     => static function ( string $key ): void {
 				clean_post_cache( (int) $key );
@@ -255,7 +255,7 @@ final class JournalTypes {
 					return new WP_Error( 'tetherpress_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'tetherpress' ), $id ) );
 				}
 				$ok = isset( $caps[ $meta_type ] ) ? current_user_can( $caps[ $meta_type ], $id ) : current_user_can( 'manage_options' );
-				return $ok ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change this field.', 'tetherpress' ) );
+				return $ok ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change this field. Ask an administrator to do it.', 'tetherpress' ) );
 			},
 			'flush'   => static function ( string $key ) use ( $meta_type ): void {
 				list( $id ) = self::split_meta_key( $key );
@@ -378,7 +378,7 @@ final class JournalTypes {
 			},
 			/* translators: %s: option name. */
 			'label'   => static fn( string $name ): string => sprintf( __( 'Setting “%s”', 'tetherpress' ), $name ),
-			'can'     => static fn() => current_user_can( 'manage_options' ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'Only an administrator can undo setting changes.', 'tetherpress' ) ),
+			'can'     => static fn() => current_user_can( 'manage_options' ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'Only an administrator can undo setting changes. Ask one to undo it.', 'tetherpress' ) ),
 			'flush'   => array( self::class, 'option_flush' ),
 		);
 	}
@@ -500,7 +500,7 @@ final class JournalTypes {
 				} else {
 					$ok = current_user_can( 'remove' === $action ? 'delete_term' : 'edit_term', (int) $key );
 				}
-				return $ok ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change this term.', 'tetherpress' ) );
+				return $ok ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change this term. Ask an administrator to do it.', 'tetherpress' ) );
 			},
 			'flush'     => static function ( string $key ): void {
 				clean_term_cache( (int) $key );

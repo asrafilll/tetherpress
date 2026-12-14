@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Planned as 1.0.0, the first stable release.
+## [1.0.0] - 2026-12-14
 
 ### Added
 
@@ -28,10 +28,31 @@ Planned as 1.0.0, the first stable release.
 - Site settings go through an allowlist (`tetherpress_allowed_options` filter). Security-sensitive settings (site address, admin email, registration, roles, plugins, themes, keys, salts, tokens, cron, TetherPress's own settings) are refused even when a filter adds them.
 - New direct MCP tools: `get-blocks`, `update-block`, `upload-media`. Abilities can declare an output schema.
 - Journal types for post terms, comments, plugin state and the active theme, so their changes undo with conflict detection.
+- Weekly summary email (Settings › History): every Monday morning each administrator gets a short HTML email with a plain-text version: changes per AI app, failed calls, what needs them, and a link to Home. Nothing is sent in a week without AI activity. The cron event `tetherpress_weekly_email` follows the setting, and is removed on deactivation and uninstall.
+- Developer log (Settings › Advanced) writes one line per failed or refused call to the PHP error log (`wp-content/debug.log` with `WP_DEBUG_LOG`): ability, user, app, reason and the redacted input.
+- `Audit::scrub()` masks bearer tokens, TetherPress tokens and application passwords in free text; error details are scrubbed before they are stored.
+- `bin/fresh-site.mjs`: first-run walkthrough with screenshots and real MCP sessions (app key and OAuth) against a site that has only the release zip (`TP_KEEP=1 bin/test-zip.sh`).
 
 ### Changed
 
 - Risk tiers (read, write, manage) are labels for the activity log and admin screens only. They never block a call.
+- Abilities screen: groups start closed and show their on-count and group switch, so the page stays short with many plugins. Search and the on/off filter open every group with a match; "Open all groups" opens the rest.
+- Errors returned to AI apps say what to do next: which tool lists the right ids, that a person with more rights has to do it, or where an administrator turns a paused or turned-off feature back on. A post id that does not exist gets "no post with that id" instead of a permission error.
+- Activity and Home speak plainly: no JSON in the change details (lists and settings show as "Name: value" lines), people's names for site settings and custom fields, and error details without the instructions meant for the AI app.
+- Home groups repeated failures into one card with a count, and leaves out calls refused because an administrator paused AI access or turned something off.
+
+### Fixed
+
+- Health check reported "AI apps can't reach your site" with a raw cURL error when the site could not call itself (common in containers). It now says the check could not run.
+- Connect › Another app read "Add your site to Another app"; it now says "your app".
+- The time in Activity and Home wrapped onto two lines ("2:55" / "pm").
+- readme.txt and the undo guide said deleting the plugin removes the history; it is kept unless "Remove all TetherPress data" is on.
+
+### Known limits
+
+- Undo cannot take back side effects outside the database: emails WooCommerce or other plugins already sent, files left on disk, or data another plugin created while it was active.
+- ACF repeater and flexible content fields are read-only.
+- Tested on WordPress 6.9. There has been no test run on WordPress 7.x yet.
 
 ### Removed
 
@@ -52,5 +73,6 @@ First development release.
 - Core tools: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `list-changes`, `undo`. Every other public ability is reachable through discover, get-info and execute.
 - End-to-end smoke test (`bin/smoke.sh`).
 
-[Unreleased]: https://github.com/asrafilll/tetherpress/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/asrafilll/tetherpress/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/asrafilll/tetherpress/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/asrafilll/tetherpress/commit/bdb6a4a

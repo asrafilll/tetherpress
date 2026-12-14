@@ -38,6 +38,7 @@ final class Plugin {
 		Install::maybe_upgrade();
 		Settings::register();
 		Retention::register();
+		WeeklyEmail::register();
 		Registry::register();
 		CoreTypes::register();
 		Packs\Packs::register();

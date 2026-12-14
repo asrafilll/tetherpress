@@ -57,6 +57,8 @@ final class MenusTest extends TestCase {
 	}
 
 	public function test_permission_denied_for_editors(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$this->login( 'editor' );
 		$this->assertWPError( $this->run_ability( 'tetherpress/list-menus' ) );
 		$this->assertWPError(

@@ -404,7 +404,7 @@ final class Menus {
 					return $id;
 				}
 				if ( ! $id ) {
-					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not add the menu item.', 'tetherpress' ) );
+					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not add the menu item. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
 				}
 				$cs->post_created( (int) $id );
 				clean_post_cache( (int) $id );
@@ -778,7 +778,7 @@ final class Menus {
 			return Shape::not_found( __( 'Menu item not found. tetherpress/list-menu-items lists the ids.', 'tetherpress' ) );
 		}
 		$item = wp_setup_nav_menu_item( $post );
-		return $item instanceof WP_Post ? $item : Shape::not_found( __( 'Menu item not found.', 'tetherpress' ) );
+		return $item instanceof WP_Post ? $item : Shape::not_found( __( 'Menu item not found. tetherpress/list-menu-items lists the ids.', 'tetherpress' ) );
 	}
 
 	/**

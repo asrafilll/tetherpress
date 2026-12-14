@@ -142,6 +142,15 @@ await shot( page, '05-change-detail-undone-toast', { full: false } );
 wp( 'option delete tetherpress_known_abilities' );
 await go( page, '/abilities' );
 await shot( page, '06-abilities' );
+// Groups start closed; one opens on click, and search opens every group with a match.
+await page.locator( 'main section h2 button' ).first().click();
+await shot( page, '06-abilities-group-open' );
+await page.fill( 'input[type="search"]', 'order' );
+await sleep( 300 );
+await shot( page, '06-abilities-search' );
+await page.fill( 'input[type="search"]', '' );
+await page.click( 'button:has-text("Open all groups")' );
+await shot( page, '06-abilities-all-open' );
 wp( `eval 'update_option( "tetherpress_known_abilities", array_values( array_filter( array_map( fn( $a ) => $a->get_name(), wp_get_abilities() ), fn( $n ) => ! str_starts_with( $n, "yoast/" ) ) ) );'` );
 await go( page, '/abilities' );
 await shot( page, '06-abilities-new-plugin-found' );
@@ -157,7 +166,7 @@ await page.waitForSelector( 'text=All abilities are off' );
 await sleep( 300 );
 await shot( page, '06-abilities-all-off' );
 await page.click( 'button:has-text("Turn all on")' );
-await page.waitForSelector( 'text=All abilities are on.' );
+await page.waitForSelector( 'text=Everything is on again.' );
 // One switch off, so a group shows "x of y on".
 wp( `option update tetherpress_disabled_abilities '["woocommerce/refund-order","woocommerce/delete-product"]' --format=json` );
 

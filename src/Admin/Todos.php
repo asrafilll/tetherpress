@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace TetherPress\Admin;
 
+use TetherPress\Gate;
 use TetherPress\Settings;
 
 /**
@@ -38,13 +39,26 @@ final class Todos {
 			);
 		}
 
-		foreach ( ChangeLog::failures( time() - 3 * DAY_IN_SECONDS, Access::activity_scope() ) as $fail ) {
+		foreach ( self::failure_groups( $dismissed ) as $group ) {
+			$fail  = $group['latest'];
+			$title = trim(
+				sprintf(
+					/* translators: 1: app name, 2: what it tried, e.g. "update post", 3: quoted title (may be empty). */
+					__( '%1$s couldn’t %2$s %3$s', 'tetherpress' ),
+					$fail['app']['name'],
+					$fail['action'],
+					$fail['target']
+				)
+			);
+			if ( $group['count'] > 1 ) {
+				/* translators: 1: sentence like "Claude couldn’t read a post", 2: number of times. */
+				$title = sprintf( __( '%1$s (%2$s times)', 'tetherpress' ), $title, number_format_i18n( $group['count'] ) );
+			}
 			$todos[] = array(
-				'id'          => 'fail-' . $fail['id'],
+				'id'          => $group['id'],
 				'tone'        => 'red',
 				'icon'        => 'failed',
-				/* translators: 1: app name, 2: what it tried, e.g. "update post", 3: quoted title (may be empty). */
-				'title'       => trim( sprintf( __( '%1$s couldn’t %2$s %3$s', 'tetherpress' ), $fail['app']['name'], $fail['action'], $fail['target'] ) ),
+				'title'       => $title,
 				'body'        => $fail['detail'],
 				'action'      => array(
 					'type'  => 'link',
@@ -53,7 +67,7 @@ final class Todos {
 				),
 				'dismissible' => true,
 			);
-		}
+		}//end foreach
 
 		if ( Access::is_admin() ) {
 			// Problems with a fix get their own card. Other problems share one card that opens the health check.
@@ -139,6 +153,48 @@ final class Todos {
 		}//end foreach
 
 		return array_values( array_filter( $todos, static fn( $t ) => ! isset( $dismissed[ $t['id'] ] ) ) );
+	}
+
+	/**
+	 * Failed calls of the last 3 days, one card per app, action, target and reason, newest first.
+	 * Refusals that only follow the admin's own choice (AI access paused, something turned off)
+	 * are left out: Activity lists them, and the paused card already says so.
+	 *
+	 * Card id: "fail-<hash of the group>-<newest audit id>". Dismissing a card hides every failure
+	 * of that group up to then; a newer failure of the same kind brings the card back.
+	 *
+	 * @param array<string, int> $dismissed Dismissed ids.
+	 * @return array<int, array{id: string, count: int, latest: array<string, mixed>}>
+	 */
+	private static function failure_groups( array $dismissed ): array {
+		$hidden_upto = array();
+		foreach ( array_keys( $dismissed ) as $id ) {
+			if ( preg_match( '/^fail-([a-f0-9]{12})-(\d+)$/', (string) $id, $m ) ) {
+				$hidden_upto[ $m[1] ] = max( $hidden_upto[ $m[1] ] ?? 0, (int) $m[2] );
+			}
+		}
+		$expected = array( Gate::reason_paused(), Gate::reason_turned_off() );
+		$groups   = array();
+		foreach ( ChangeLog::failures( time() - 3 * DAY_IN_SECONDS, Access::activity_scope() ) as $fail ) {
+			if ( 'denied' === ( $fail['status'] ?? '' ) && in_array( $fail['raw_detail'] ?? '', $expected, true ) ) {
+				continue;
+			}
+			$hash = substr( md5( implode( '|', array( $fail['app']['name'], $fail['ability'], $fail['target'], $fail['detail'] ) ) ), 0, 12 );
+			$num  = (int) substr( (string) $fail['id'], 2 );
+			if ( $num <= ( $hidden_upto[ $hash ] ?? 0 ) ) {
+				continue;
+			}
+			if ( ! isset( $groups[ $hash ] ) ) {
+				// Failures come newest first, so the first one seen is the latest.
+				$groups[ $hash ] = array(
+					'id'     => 'fail-' . $hash . '-' . $num,
+					'count'  => 0,
+					'latest' => $fail,
+				);
+			}
+			++$groups[ $hash ]['count'];
+		}
+		return array_values( $groups );
 	}
 
 	/** @return array<string, int> */

@@ -401,7 +401,9 @@ final class ChangeLog {
 			}
 			$item = self::item_from_audit( $row );
 			unset( $item['sort'] );
-			$out[] = $item;
+			$item['status']     = (string) $row['status'];
+			$item['raw_detail'] = (string) $row['detail'];
+			$out[]              = $item;
 		}
 		return $out;
 	}
@@ -480,7 +482,13 @@ final class ChangeLog {
 				}//end foreach
 				continue;
 			}//end if
-			$label = 'option' === $type ? self::option_label( $row['key'] ) : ( '' !== $row['label'] ? $row['label'] : $row['key'] );
+			if ( 'option' === $type ) {
+				$label = self::option_label( $row['key'] );
+			} elseif ( str_starts_with( $type, 'meta:' ) ) {
+				$label = Describe::meta_label( Describe::meta_key( $row['key'] ) );
+			} else {
+				$label = '' !== $row['label'] ? $row['label'] : $row['key'];
+			}
 			$out[] = array(
 				'key'    => $row['row'],
 				'row'    => $row['row'],
@@ -494,11 +502,7 @@ final class ChangeLog {
 	}
 
 	private static function option_label( string $key ): string {
-		$named = array(
-			'blogdescription' => __( 'Tagline', 'tetherpress' ),
-			'blogname'        => __( 'Site title', 'tetherpress' ),
-		);
-		return $named[ $key ] ?? $key;
+		return Describe::option_label( $key );
 	}
 
 	/**

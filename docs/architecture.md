@@ -55,12 +55,16 @@ $result = Journal::write( 'tetherpress/update-post', function ( ChangeSet $cs ) 
 - Status `started` → `done`, `error` or `denied`. Executions are tracked by token: WordPress skips `wp_after_execute_ability` when an ability returns a `WP_Error`, so a wrapper around every execute callback marks those (and exceptions) as `error`; `mcp_adapter_tool_call_result`, `rest_post_dispatch` and a shutdown handler close anything left open (with `error_get_last()` after a fatal). Nested calls keep their own rows.
 - Denials: `Gate` notes them in memory (permission callbacks stay side-effect free); `Audit` writes one `denied` row per ability per request.
 - Client name: mcp-adapter's session `clientInfo.name`, filterable with `tetherpress_audit_client` (the OAuth sign-in hooks in here). The same name is stored on journal rows.
+- `Audit::scrub()` masks secrets in free text (bearer and basic credentials, TetherPress tokens, application passwords); error details are scrubbed before they are stored.
 - Redaction masks keys whose parts are secret words (auth, authorization, token, password, pass, secret, api key, cookie, salt, private key, nonce, credentials…), so `author` is kept. Input is cut to 4,000 bytes on a UTF-8 boundary.
 - Read API: `Audit::recent( $filters )` → `{items, total}` (user_id, ability, status, client, tier, hide_reads, date_from, date_to, search, page, per_page); `Audit::failures( $since_ts )` → errors and denials since then.
 
 ## Settings (`src/Settings.php`)
 
 Plain options with defaults in `Settings::DEFAULTS`, read through getters: `tetherpress_enabled` ('1'), `tetherpress_disabled_abilities` ([]), `tetherpress_history_days` (90), `tetherpress_show_reads` ('0'), `tetherpress_connect_role` ('editor' or 'administrator'), `tetherpress_remove_data` ('0'), `tetherpress_dev_log` ('0'), `tetherpress_weekly_email` ('0'), `tetherpress_packs_disabled` ([]). Deleting the plugin keeps tables and options unless `tetherpress_remove_data` is '1'.
+
+- **Weekly email** (`src/WeeklyEmail.php`): while `tetherpress_weekly_email` is '1', a `weekly` cron event `tetherpress_weekly_email` runs on Monday at 9:00 site time. It is scheduled and removed when the option is added, updated or deleted, on `init` when out of step, on activation, and removed on deactivation and uninstall. Each user with `manage_options` (filter `tetherpress_weekly_email_recipients`) gets an HTML email with a plain-text `AltBody`: change sets per app in the past 7 days (undo sets left out, app names merged through `Apps::identity()`), failed calls (`Audit::failures()`, at most 5 by name), Home's "Needs you" for that person without the failed-call cards, and a link to Home. Weeks without changes or failures send nothing. Free text goes through `Audit::scrub()`.
+- **Developer log** (`tetherpress_dev_log`): `Audit` writes one `error_log()` line per failed or refused agent call: `[TetherPress] failed|refused <ability> | user <id> (<login>) | app <name> | <reason> | input <redacted JSON>`. With `WP_DEBUG_LOG` it lands in `wp-content/debug.log`.
 
 ## Abilities (`src/Abilities/`)
 

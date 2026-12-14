@@ -116,6 +116,8 @@ final class MediaTest extends TestCase {
 	}
 
 	public function test_permission_denied_without_upload_files(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$id = $this->attachment();
 		$this->login( 'contributor' );
 		$this->assertWPError( $this->run_ability( 'tetherpress/upload-media', array( 'url' => self::HOST . '/a.jpg' ) ) );

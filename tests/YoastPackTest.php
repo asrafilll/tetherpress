@@ -124,6 +124,8 @@ final class YoastPackTest extends PackTestCase {
 	}
 
 	public function test_permissions(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$this->need_plugin();
 		$post = self::factory()->post->create();
 		$this->login( 'subscriber' );

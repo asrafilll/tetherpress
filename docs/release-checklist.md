@@ -31,6 +31,15 @@ How to cut a TetherPress release. `development` is staging, `main` is production
    bin/test-zip.sh
    ```
 
+   Then walk the first run on a brand-new site as an administrator would, with real MCP sessions (app key and OAuth):
+
+   ```sh
+   TP_KEEP=1 bin/test-zip.sh                                   # keeps the site on port 8896
+   TP_URL=http://localhost:8896 CHROME_PATH=/usr/bin/google-chrome node bin/fresh-site.mjs
+   ```
+
+   It saves `design/screens/fresh-*.png` and prints PASS/FAIL. Destroy the site with the command `test-zip.sh` printed. If OAuth registration is refused after many runs, delete the `tp_oauth_reg_*` transients with WP-CLI.
+
 8. Commit, push the branch, open a pull request to `development`, wait for CI, and merge it.
 
 ## 2. Release to main

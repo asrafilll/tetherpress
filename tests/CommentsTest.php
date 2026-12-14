@@ -48,6 +48,8 @@ final class CommentsTest extends TestCase {
 	}
 
 	public function test_permission_denied_without_moderate_comments(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$id = $this->comment();
 		$this->login( 'author' );
 		$this->assertWPError( $this->run_ability( 'tetherpress/list-comments' ) );

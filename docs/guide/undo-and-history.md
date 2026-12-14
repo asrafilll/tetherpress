@@ -61,4 +61,10 @@ Some actions have nothing to put back, for example clearing a cache or sending a
 
 ## How long history is kept
 
-The options for the change history are under **TetherPress → Settings → History**. If you delete TetherPress from the Plugins screen, its history and activity log are deleted with it. Your posts and pages stay as they are.
+The options for the change history are under **TetherPress → Settings → History**. Changes older than the length you pick there are removed once a day, and can no longer be undone.
+
+If you delete TetherPress from the Plugins screen, the history, activity log and settings stay in the database, so reinstalling picks up where you left off. Connections always end. To remove everything with the plugin, turn on **Settings → Advanced → Remove all TetherPress data when I delete the plugin** first. Your posts and pages stay as they are either way.
+
+## Weekly summary email
+
+Turn on **Settings → History → Email me a weekly summary** to get a short email every Monday morning. Every administrator of the site gets it. It lists the changes each AI app made in the past 7 days, calls that failed, and anything that needs you, with a link to the TetherPress Home screen. In a week without AI activity, no email is sent.

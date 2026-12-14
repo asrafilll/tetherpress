@@ -341,7 +341,7 @@ final class Terms {
 	public static function update( array $input ) {
 		$term = get_term( (int) $input['id'] );
 		if ( ! $term instanceof WP_Term ) {
-			return Shape::not_found( __( 'Term not found.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No term with that id. Call tetherpress/list-terms (with the taxonomy, like category) to find the right one.', 'tetherpress' ) );
 		}
 		$tax = self::taxonomy( $term->taxonomy );
 		if ( ! $tax ) {
@@ -425,7 +425,7 @@ final class Terms {
 	public static function delete( array $input ) {
 		$term = get_term( (int) $input['id'] );
 		if ( ! $term instanceof WP_Term ) {
-			return Shape::not_found( __( 'Term not found.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No term with that id. Call tetherpress/list-terms (with the taxonomy, like category) to find the right one.', 'tetherpress' ) );
 		}
 		$tax = self::taxonomy( $term->taxonomy );
 		if ( ! $tax ) {
@@ -471,7 +471,7 @@ final class Terms {
 					return $result;
 				}
 				if ( true !== $result ) {
-					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not delete the term.', 'tetherpress' ) );
+					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not delete the term. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
 				}
 				return array(
 					'dry_run'  => false,
@@ -491,7 +491,7 @@ final class Terms {
 	public static function assign( array $input ) {
 		$post = get_post( (int) $input['post_id'] );
 		if ( ! $post ) {
-			return Shape::not_found( __( 'Post not found.', 'tetherpress' ) );
+			return Shape::no_post();
 		}
 		$tax = self::taxonomy( (string) ( $input['taxonomy'] ?? 'category' ) );
 		if ( ! $tax ) {

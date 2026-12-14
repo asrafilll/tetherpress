@@ -217,6 +217,8 @@ final class PolylangPackTest extends PackTestCase {
 	}
 
 	public function test_permission_denied(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$this->need_plugin();
 		$a = $this->post_in( 'en' );
 		$b = $this->post_in( 'fr' );

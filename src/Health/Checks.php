@@ -188,11 +188,12 @@ final class Checks {
 		if ( 200 === $r['code'] && is_array( $r['json'] ) ) {
 			return self::result( 'rest_api', 'ok', __( 'AI apps can reach your site', 'tetherpress' ), __( 'The WordPress REST API answers.', 'tetherpress' ) );
 		}
-		$why = '' !== $r['error']
-			/* translators: %s: error message. */
-			? sprintf( __( 'Your site could not call itself: %s', 'tetherpress' ), $r['error'] )
-			/* translators: %d: HTTP status code. */
-			: sprintf( __( 'The REST API answered with status %d. A security plugin or the host may block it.', 'tetherpress' ), $r['code'] );
+		if ( 0 === $r['code'] ) {
+			// The site could not call itself (common in containers and behind some firewalls). That says nothing about outside apps.
+			return self::not_checked( 'rest_api', __( 'Couldn’t check whether AI apps can reach your site', 'tetherpress' ) );
+		}
+		/* translators: %d: HTTP status code. */
+		$why = sprintf( __( 'Your site’s address for apps (/wp-json/) answered with error %d. A security plugin or your host may be blocking it. Allow /wp-json/ in that plugin, or ask your host.', 'tetherpress' ), $r['code'] );
 		return self::result( 'rest_api', 'fail', __( 'AI apps can’t reach your site', 'tetherpress' ), $why );
 	}
 

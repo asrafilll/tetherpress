@@ -241,7 +241,7 @@ final class Comments {
 			$comment = get_comment( $id );
 			if ( ! $comment instanceof WP_Comment ) {
 				/* translators: %d: comment id. */
-				return Shape::not_found( sprintf( __( 'Comment %d not found.', 'tetherpress' ), $id ) );
+				return Shape::not_found( sprintf( __( 'No comment with id %d. Call tetherpress/list-comments to find the right one.', 'tetherpress' ), $id ) );
 			}
 			$plan[] = array(
 				'id'     => $id,
@@ -299,14 +299,14 @@ final class Comments {
 	public static function reply( array $input ) {
 		$parent = get_comment( (int) $input['id'] );
 		if ( ! $parent instanceof WP_Comment ) {
-			return Shape::not_found( __( 'Comment not found.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No comment with that id. Call tetherpress/list-comments to find the right one.', 'tetherpress' ) );
 		}
 		$content = trim( (string) $input['content'] );
 		if ( '' === $content ) {
 			return Shape::bad( 'tetherpress_empty', __( 'Write something to reply.', 'tetherpress' ) );
 		}
 		if ( in_array( $parent->comment_approved, array( 'spam', 'trash' ), true ) ) {
-			return Shape::bad( 'tetherpress_bad_parent', __( 'You cannot reply to a comment in spam or trash.', 'tetherpress' ) );
+			return Shape::bad( 'tetherpress_bad_parent', __( 'You cannot reply to a comment in spam or trash. Approve it first with tetherpress/moderate-comments, or reply to another comment.', 'tetherpress' ) );
 		}
 		$user = wp_get_current_user();
 		$data = array(
@@ -340,7 +340,7 @@ final class Comments {
 					return $id;
 				}
 				if ( ! $id ) {
-					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not save the reply.', 'tetherpress' ) );
+					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not save the reply. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
 				}
 				$cs->object_created( 'comment', (string) $id );
 				$comment = get_comment( (int) $id );
@@ -360,7 +360,7 @@ final class Comments {
 	public static function update( array $input ) {
 		$comment = get_comment( (int) $input['id'] );
 		if ( ! $comment instanceof WP_Comment ) {
-			return Shape::not_found( __( 'Comment not found.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No comment with that id. Call tetherpress/list-comments to find the right one.', 'tetherpress' ) );
 		}
 		$fields = array(
 			'content'    => 'comment_content',

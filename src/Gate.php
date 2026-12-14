@@ -64,6 +64,11 @@ final class Gate {
 		$args['permission_callback'] = static function ( ...$params ) use ( $original, $name ) {
 			$result = is_callable( $original ) ? $original( ...$params ) : false;
 			if ( true !== $result ) {
+				if ( ! is_wp_error( $result ) && self::is_agent_request() && ! in_array( $name, self::DISPATCHERS, true ) ) {
+					// A bare "false" reaches the AI app as "Permission denied". Say why and what to do instead.
+					self::note_denial( $name, __( 'The account this app uses doesn’t have the rights for this, or the item doesn’t exist.', 'tetherpress' ) );
+					return self::not_allowed( $name );
+				}
 				self::note_denial( $name, is_wp_error( $result ) ? $result->get_error_message() : __( 'You do not have permission to do this.', 'tetherpress' ) );
 				return $result;
 			}
@@ -80,14 +85,14 @@ final class Gate {
 		}
 
 		if ( ! Settings::is_enabled() ) {
-			self::note_denial( $name, __( 'AI access is paused.', 'tetherpress' ) );
-			return self::deny( __( 'An administrator paused AI access on this site. Ask them to turn it back on in TetherPress.', 'tetherpress' ) );
+			self::note_denial( $name, self::reason_paused() );
+			return self::deny( __( 'AI access is paused on this site, so nothing can be read or changed right now. Tell the user: an administrator can turn it back on in WordPress under TetherPress › Settings › AI access. Do not retry until then.', 'tetherpress' ) );
 		}
 
 		if ( in_array( $name, Settings::disabled_abilities(), true ) ) {
-			self::note_denial( $name, __( 'This ability is turned off.', 'tetherpress' ) );
+			self::note_denial( $name, self::reason_turned_off() );
 			/* translators: %s: ability name. */
-			return self::deny( sprintf( __( 'An administrator turned off %s on this site.', 'tetherpress' ), $name ) );
+			return self::deny( sprintf( __( 'An administrator turned off %s on this site. Tell the user: it can be turned back on in WordPress under TetherPress › Abilities. Other tools still work.', 'tetherpress' ), $name ) );
 		}
 
 		return true;
@@ -147,6 +152,33 @@ final class Gate {
 
 		$tier = (string) apply_filters( 'tetherpress_ability_tier', $tier, $name, $args );
 		return in_array( $tier, self::TIERS, true ) ? $tier : 'write';
+	}
+
+	/** Activity-log reason for a call refused because AI access is paused. */
+	public static function reason_paused(): string {
+		return __( 'AI access is paused.', 'tetherpress' );
+	}
+
+	/** Activity-log reason for a call refused because an administrator turned it off. */
+	public static function reason_turned_off(): string {
+		return __( 'This is turned off in TetherPress.', 'tetherpress' );
+	}
+
+	/** The original permission check said no: explain it in words the AI app can pass on. */
+	private static function not_allowed( string $name ): WP_Error {
+		$user = wp_get_current_user();
+		if ( ! $user->exists() ) {
+			$message = __( 'The app is not signed in to this site. Connect it again from TetherPress › Connect an AI.', 'tetherpress' );
+		} else {
+			$message = sprintf(
+				/* translators: 1: ability name, 2: person's display name. */
+				__( 'Not allowed: %2$s, the WordPress user this app acts as, cannot run %1$s with this input. If the request names an id, check that it exists with a list tool first. Otherwise tell the user that someone with more rights in WordPress (for example an administrator) has to do it, or connect the app with their account.', 'tetherpress' ),
+				$name,
+				$user->display_name
+			);
+		}
+		self::$last_denial = $message;
+		return new WP_Error( 'tetherpress_not_allowed', $message, array( 'status' => 403 ) );
 	}
 
 	private static function deny( string $message ): WP_Error {

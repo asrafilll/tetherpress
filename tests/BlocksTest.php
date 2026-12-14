@@ -191,6 +191,8 @@ final class BlocksTest extends TestCase {
 	}
 
 	public function test_conflict_and_permission(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$result = $this->run_ability(
 			'tetherpress/update-block',
 			array(
@@ -240,6 +242,8 @@ final class BlocksTest extends TestCase {
 	}
 
 	public function test_list_block_types(): void {
+		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$all = $this->run_ability( 'tetherpress/list-block-types', array( 'search' => 'paragraph' ) );
 		$this->assertIsArray( $all, is_wp_error( $all ) ? $all->get_error_message() : '' );
 		$this->assertContains( 'core/paragraph', array_column( $all['block_types'], 'name' ) );

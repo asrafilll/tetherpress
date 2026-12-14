@@ -78,6 +78,10 @@ final class RoleMatrixTest extends TestCase {
 
 		$user   = $this->login( $role );
 		$actual = array();
+		if ( ! $expected['create'] || ! $expected['get_other'] || ! $expected['update_other'] ) {
+			// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
+			$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
+		}
 
 		$created          = $this->run_ability(
 			'tetherpress/create-post',

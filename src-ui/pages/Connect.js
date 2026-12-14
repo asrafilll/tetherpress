@@ -30,6 +30,12 @@ import { Skeleton } from '../components/ui/skeleton';
 import { RadioGroup, RadioCard } from '../components/ui/radio-group';
 import { notify } from '../components/ui/toast';
 
+/**
+ * Upper-cases the first letter, for sentences that start with an app name ("your app" → "Your app").
+ * @param {string} text Sentence.
+ */
+const ucfirst = ( text ) => text.charAt( 0 ).toUpperCase() + text.slice( 1 );
+
 function copy( text, message ) {
 	const done = () =>
 		notify.success( message || __( 'Copied.', 'tetherpress' ) );
@@ -269,12 +275,13 @@ function Connected( { client } ) {
 				<Check className="h-7 w-7" strokeWidth={ 2.25 } />
 			</span>
 			<h2 className="font-display text-22 font-bold text-ink">
-				{
-					/* translators: %s: app name. */ sprintf(
+				{ ucfirst(
+					sprintf(
+						/* translators: %s: app name. */
 						__( '%s is connected', 'tetherpress' ),
 						client.name
 					)
-				}
+				) }
 			</h2>
 			<p className="max-w-[560px] text-14 leading-[1.5] text-ink2">
 				{ sprintf(
@@ -415,12 +422,14 @@ function SignIn( { client, onUseKey } ) {
 	useEffect( () => {
 		if ( connected ) {
 			notify.success(
-				sprintf(
-					/* translators: %s: app name. */ __(
-						'%s is connected.',
-						'tetherpress'
-					),
-					client.name
+				ucfirst(
+					sprintf(
+						/* translators: %s: app name. */ __(
+							'%s is connected.',
+							'tetherpress'
+						),
+						client.name
+					)
 				)
 			);
 		}
@@ -587,15 +596,16 @@ function SignIn( { client, onUseKey } ) {
 							{ __( 'Press Allow', 'tetherpress' ) }
 						</h2>
 						<p className="text-14 leading-[1.5] text-ink2">
-							{
-								/* translators: %s: app name. */ sprintf(
+							{ ucfirst(
+								sprintf(
+									/* translators: %s: app name. */
 									__(
 										'%s opens a page on your site. Check it shows your name, then press Allow. You’ll see it here right away.',
 										'tetherpress'
 									),
 									client.name
 								)
-							}
+							) }
 						</p>
 						<span
 							className="inline-flex w-fit items-center gap-2.5 rounded-full bg-t-blue px-3.5 py-2.5 text-13 font-semibold text-accent"
@@ -666,12 +676,14 @@ function Manual( { client, username, onBack } ) {
 	useEffect( () => {
 		if ( connected ) {
 			notify.success(
-				sprintf(
-					/* translators: %s: app name. */ __(
-						'%s is connected.',
-						'tetherpress'
-					),
-					client.name
+				ucfirst(
+					sprintf(
+						/* translators: %s: app name. */ __(
+							'%s is connected.',
+							'tetherpress'
+						),
+						client.name
+					)
 				)
 			);
 		}
@@ -895,7 +907,12 @@ export default function Connect( { client: clientKey } ) {
 	if ( ! clientKey ) {
 		return <ChooseApp clients={ data.clients } />;
 	}
-	const client = data.clients.find( ( c ) => c.key === clientKey );
+	const found = data.clients.find( ( c ) => c.key === clientKey );
+	// "Another app" is a card label. Inside sentences it reads "your app".
+	const client =
+		found && found.key === 'other'
+			? { ...found, name: __( 'your app', 'tetherpress' ) }
+			: found;
 	if ( ! client ) {
 		return (
 			<Page>

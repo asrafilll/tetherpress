@@ -55,6 +55,12 @@ TetherPress does not ask you to set up permissions. The AI app can use every abi
 * A Health check finds common hosting problems (for example a server that removes the sign-in header) and fixes most of them for you.
 * Plugin packs for Yoast SEO, Rank Math, Slim SEO, Polylang, WooCommerce, Advanced Custom Fields and Kadence Blocks. A pack turns on only when its plugin is active, and every change it makes can be undone.
 
+**Known limits**
+
+* Undo cannot take back what already left your database: emails WooCommerce or another plugin sent, files left on disk, or data another plugin created while it was active.
+* Advanced Custom Fields repeater and flexible content fields can be read, but not changed.
+* TetherPress is tested on WordPress 6.9. It has not been tested on WordPress 7.x yet.
+
 **No lock-in.**
 
 TetherPress is free and open source (GPLv2 or later). There is no account, no licence key, no upsell and no phone-home.
@@ -117,7 +123,11 @@ No. TetherPress is free and open source. You may need a paid plan with your AI a
 
 = What happens when I delete the plugin? =
 
-Deleting TetherPress from the Plugins screen removes its database tables (change history and activity log) and its settings. Your posts and pages stay as they are.
+Connected apps are signed out. The change history, activity log and settings stay in the database, so reinstalling picks up where you left off. To remove them too, turn on "Remove all TetherPress data when I delete the plugin" under TetherPress → Settings → Advanced before you delete it. Your posts and pages stay as they are either way.
+
+= Can I get a weekly summary by email? =
+
+Yes. Turn on "Email me a weekly summary" under TetherPress → Settings → History. Every administrator then gets a short email on Monday morning with what each AI app changed, anything that failed, and what needs a look. No email is sent in a week without AI activity.
 
 == Screenshots ==
 
@@ -126,7 +136,7 @@ Deleting TetherPress from the Plugins screen removes its database tables (change
 3. Sign-in page: the AI app asks to connect, and you allow it with your WordPress account.
 4. Activity: every change an AI app made, newest first.
 5. Change detail: before and after, with the Undo button.
-6. Abilities: everything an AI app can do on your site, each with its own off switch.
+6. Abilities: everything an AI app can do on your site, grouped, each with its own off switch.
 7. Connected apps: the AI apps that can reach your site, and a way to disconnect each one.
 8. Settings: pause all AI access and choose who can connect AI apps.
 9. Health check: tests for common hosting problems, with a fix for each.
@@ -144,6 +154,12 @@ Deleting TetherPress from the Plugins screen removes its database tables (change
 * New: activity log of every AI call, with secrets removed.
 * New: work with media, categories and tags, menus, site settings, comments, users, plugins and themes. Every change can be undone.
 * New: edit one block of a page without rewriting the rest.
+* New: weekly summary email for administrators, sent only when AI apps were busy.
+* New: developer log of failed calls, for when someone is fixing a problem.
+* Improved: the Abilities screen opens with each group closed, so it is easy to scan.
+* Improved: when an AI app hits a problem, the message tells it what to do next.
+* Fixed: the Health check no longer reports a failure when it simply could not test your site.
+* Known limits: undo cannot take back emails other plugins sent, files left on disk, or data a plugin created while it was active. ACF repeater and flexible content fields are read-only. Not yet tested on WordPress 7.x.
 
 = 0.1.0 =
 * First development release: MCP server, off switches, change journal, undo and core post tools.
@@ -151,4 +167,4 @@ Deleting TetherPress from the Plugins screen removes its database tables (change
 == Upgrade Notice ==
 
 = 1.0.0 =
-First stable release. Adds sign-in with your WordPress account, the admin screens, undo and redo from the Activity screen, and the Health check.
+First stable release: sign in with your WordPress account, undo and redo from Activity, a Health check, plugin packs and an optional weekly summary email.

@@ -140,6 +140,27 @@ final class Shape {
 	}
 
 	/** Not found (404). */
+	/**
+	 * Permission check for an ability that works on one post: the post-level capability, or,
+	 * when no post has that id, the general one. A missing post has nothing to protect, and
+	 * the ability then answers "no post with that id" instead of "permission denied".
+	 *
+	 * @param string $cap   Meta capability, like edit_post or delete_post.
+	 * @param mixed  $input Ability input with `id`.
+	 */
+	public static function can_post( string $cap, $input ): bool {
+		$id = is_array( $input ) ? (int) ( $input['id'] ?? 0 ) : 0;
+		if ( $id > 0 && ! get_post( $id ) ) {
+			return current_user_can( 'edit_posts' );
+		}
+		return current_user_can( $cap, $id );
+	}
+
+	/** Error for a post id that does not exist, with the tool that lists the right ones. */
+	public static function no_post(): WP_Error {
+		return self::not_found( __( 'No post with that id. Call tetherpress/list-posts (it takes a type, like page) to find the right one.', 'tetherpress' ) );
+	}
+
 	public static function not_found( string $message ): WP_Error {
 		return new WP_Error( 'tetherpress_not_found', $message, array( 'status' => 404 ) );
 	}
