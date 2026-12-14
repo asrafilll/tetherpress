@@ -18,6 +18,13 @@ function tetherpress_uninstall_site(): void {
 
 	wp_clear_scheduled_hook( 'tetherpress_prune_history' );
 
+	// Sign-in tokens are credentials: always remove them, even when history is kept.
+	foreach ( array( 'oauth_clients', 'oauth_tokens' ) as $table ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Our own tables.
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}tetherpress_{$table}" );
+	}
+	delete_option( 'tetherpress_oauth_db_version' );
+
 	if ( '1' !== (string) get_option( 'tetherpress_remove_data', '0' ) ) {
 		return;
 	}

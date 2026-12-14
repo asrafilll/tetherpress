@@ -45,6 +45,8 @@ final class Plugin {
 		Gate::register();
 		Audit::register();
 		Server::register();
+		OAuth\OAuth::register();
+		Health\Checks::register();
 
 		self::silence_bundled_notice();
 
