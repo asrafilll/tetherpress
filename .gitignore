@@ -5,3 +5,7 @@
 .DS_Store
 *.log
 .env
+/build/
+
+*.tmp.mjs
+.phpunit.result.cache

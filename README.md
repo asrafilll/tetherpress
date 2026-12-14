@@ -4,18 +4,59 @@ TetherPress is an open-source MCP server for WordPress. It lets an AI agent work
 
 It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Code and others), on any WordPress 6.9+ site, on ordinary shared hosting. No account, no licence key, nothing sent home.
 
-> Status: early development (0.1.0). Not ready for production sites yet.
+> Status: 1.0.0 release candidate.
 
 ## What it does today
 
-- **One gate for every call.** TetherPress wraps the permission check of every ability on the site, including other plugins'. Policy applies the same way over MCP, the Abilities REST API and nested calls, so it cannot be bypassed by switching entry point or batching.
-- **Risk tiers.** Abilities are sorted into read, write and manage (destructive) from their annotations. Destructive abilities are off until an administrator allows them.
-- **Change journal and undo.** Every write records the previous state first. Writes return a `change_id`; `tetherpress/undo` reverts it.
+- **Everything is allowed by default.** AI apps can use every ability on the site, including other plugins'. No permission tiers, no approval prompts.
+- **Off switches.** One switch pauses all AI access. Any single ability can be turned off. The switches apply on every path: MCP over HTTP, MCP over STDIO (`wp mcp-adapter serve`), the Abilities REST API and nested calls.
+- **Change history and undo.** Every write records the previous state first. Writes return a `change_id`; `tetherpress/undo` reverts it and returns a `redo_id`. If someone edited the same thing since, undo asks first instead of overwriting their work. Posts an AI app created go to the trash, never deleted.
 - **Dry run.** Every write accepts `dry_run: true` and returns a before/after diff without saving.
-- **Audit log and rate limit.** Agent calls are logged with secrets redacted. The per-minute limit uses an atomic counter.
-- **Clone safety.** Agent access is tied to the site's host name, so a copied or migrated site does not keep accepting the old credentials.
+- **Activity log.** Agent calls are logged with secrets redacted.
 
-Core tools: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `list-changes`, `undo`. Every other public ability on the site is reachable through the standard discover / get-info / execute tools.
+### Abilities
+
+Every write returns a `change_id` for `tetherpress/undo` and accepts `dry_run`. **Bold** ones are direct MCP tools; the rest are reachable through the standard discover / get-info / execute tools, like every other public ability on the site.
+
+| Group | Abilities |
+|---|---|
+| Site and history | **`site-info`**, **`list-changes`**, **`undo`** |
+| Posts, pages and custom types | **`list-posts`**, **`get-post`**, **`create-post`**, **`update-post`** (also featured image and registered custom fields), `delete-post` (trash) |
+| Blocks | **`get-blocks`**, **`update-block`** (one block by path or id; the rest of the page stays byte for byte the same), `list-block-types` |
+| Media | **`upload-media`** (from a URL, with alt text), `list-media`, `get-media`, `update-media`, `delete-media` (trash) |
+| Categories, tags and other taxonomies | `list-terms`, `create-term`, `update-term`, `delete-term`, `assign-terms` |
+| Menus (classic themes) | `list-menus`, `list-menu-items`, `add-menu-item`, `update-menu-item`, `delete-menu-item`, `reorder-menu-items` |
+| Site settings | `get-options`, `update-options` (allowlist of safe settings; site address, admin email, roles, keys and similar are always refused) |
+| Comments | `list-comments`, `moderate-comments` (approve, unapprove, spam, trash), `reply-to-comment`, `update-comment` |
+| Users | `list-users`, `get-user` (read only; emails only for people who can list users) |
+| Plugins and themes | `list-plugins`, `activate-plugin`, `deactivate-plugin` (never TetherPress itself), `list-themes`, `switch-theme` |
+
+All names start with `tetherpress/` (MCP tool names use `-`: `tetherpress-update-block`). Installing, updating or deleting plugins and themes is not part of 1.0. Block themes keep their menus in navigation posts; edit those with `get-blocks` and `update-block`.
+
+### Plugin packs
+
+A pack adds abilities for one popular plugin. It turns on by itself when that plugin is active, and an administrator can switch any pack off. Pack abilities are reached through discover / execute, and `site-info` lists the active packs. Every write records its before-state and can be undone.
+
+| Pack | Plugin | Abilities (`tetherpress/…`) |
+|---|---|---|
+| `yoast` | Yoast SEO | `yoast-get-seo` (fields plus SEO and readability scores), `yoast-update-seo` (title, description, focus keyphrase, canonical, noindex, nofollow, Open Graph and Twitter/X title, description and image, primary category), `yoast-get-site-settings`, `yoast-update-site-settings` (title separator) |
+| `rankmath` | Rank Math SEO | `rankmath-get-seo` (with SEO score), `rankmath-update-seo` (title, description, focus keyword, robots, canonical, Open Graph, Twitter/X, primary category) |
+| `slimseo` | Slim SEO | `slimseo-get-seo`, `slimseo-update-seo` (title, description, noindex, canonical) |
+| `polylang` | Polylang | `polylang-list-languages`, `polylang-get-translations`, `polylang-set-language`, `polylang-link-translations`, `polylang-create-translation` (a draft copy to translate) |
+| `woocommerce` | WooCommerce | `woocommerce-list-products`, `woocommerce-get-product`, `woocommerce-create-product`, `woocommerce-update-product` (simple products: name, prices, SKU, stock, status, descriptions, categories, images), `woocommerce-list-orders`, `woocommerce-get-order` (no payment data; email and phone masked unless you can manage WooCommerce), `woocommerce-update-order-status`, `woocommerce-add-order-note` |
+| `acf` | Advanced Custom Fields | `acf-list-fields`, `acf-get-fields` (repeater, group and flexible content come back with names), `acf-update-fields` (type checks for text, textarea, wysiwyg, number, range, select, radio, button group, checkbox, true/false, image, url, email, date) |
+| `kadence` | Kadence Blocks | `kadence-list-blocks`, `kadence-get-block`, `kadence-update-block` (attributes by path; the rest of the page stays byte for byte the same) |
+
+Other plugins can add their own pack with the `tetherpress_packs` filter; see [docs/architecture.md](docs/architecture.md#packs-srcpacks).
+
+## Guides
+
+- [Getting started](docs/guide/getting-started.md): install the plugin and connect your first AI app
+- Connect your app: [Claude](docs/guide/claude.md) (web, desktop, phone, Claude Code) · [ChatGPT](docs/guide/chatgpt.md) · [Cursor](docs/guide/cursor.md) · [VS Code / Copilot](docs/guide/vscode.md) · [Codex](docs/guide/codex.md) · [Gemini CLI](docs/guide/gemini.md) · [Other MCP apps](docs/guide/other-mcp-clients.md)
+- [Undo and history](docs/guide/undo-and-history.md)
+- [Plugin packs](docs/guide/packs.md): Yoast SEO, Rank Math, Slim SEO, Polylang, WooCommerce, ACF and Kadence Blocks
+- [Turning things off](docs/guide/turning-things-off.md)
+- [Troubleshooting](docs/guide/troubleshooting.md)
 
 ## How it is built
 
@@ -27,7 +68,24 @@ See [docs/architecture.md](docs/architecture.md).
 
 ## Connect a client
 
-Create an application password for your user (Users → Profile → Application Passwords), then:
+Your site's MCP link is `https://your-site.com/wp-json/mcp/tetherpress`.
+
+- **Claude:** press **Add to Claude** in TetherPress › Connect an AI (or add a custom connector at claude.ai and paste the link). Your site opens; check it shows your name and press **Allow**.
+- **ChatGPT, Cursor, VS Code, Codex, Gemini CLI, Claude Code and other apps that add MCP servers by link:** paste the link, then press **Allow** when your site opens. Cursor and VS Code also get a one-click install link.
+
+There are no passwords or config files to copy. Behind the scenes this is standard OAuth 2.1 sign-in (discovery, dynamic client registration, PKCE), so any MCP client that follows the MCP authorization spec works.
+
+Who can connect: editors and administrators by default. To allow administrators only:
+
+```sh
+wp option update tetherpress_connect_role administrator
+```
+
+Every connection shows up in TetherPress › Connected apps, where you can end it.
+
+### Fallback: app keys
+
+For apps that can't sign in with a link, or hosts that block it, use an application password (TetherPress can create one, or Users › Profile › Application Passwords) with the mcp-wordpress-remote proxy:
 
 ```json
 {
@@ -45,14 +103,24 @@ Create an application password for your user (Users → Profile → Application 
 }
 ```
 
-Clients that support remote MCP servers over HTTP can connect to the endpoint directly with Basic auth. OAuth sign-in is planned.
+If something doesn't connect, the health check (also in Tools › Site Health) finds host settings that block AI apps and can fix the most common one: hosts that strip the `Authorization` header.
 
-## Settings (until the admin screen ships)
+## Admin screens
+
+TetherPress adds a menu to wp-admin:
+
+- **Home**: what needs you (failed calls, health problems, edits that undo would overwrite) and the latest 10 changes.
+- **Connect an AI**: one-click links where the app supports them, setup steps for the rest, and an app-key fallback.
+- **Activity**: every change by AI apps, with filters, a field-by-field diff per change, undo and redo.
+- **Abilities**: everything AI apps can do, grouped by area and plugin, each with an off switch.
+- **Connected apps**: who connected which app, how many changes it made, and Disconnect.
+- **Settings**: AI access (the master switch), who can connect, history length, plugin support and moving settings between sites.
+
+The same settings work from WP-CLI:
 
 ```sh
-wp option update tetherpress_allowed_tiers '["read","write","manage"]' --format=json  # allow destructive abilities
-wp option update tetherpress_disabled_abilities '["some/ability"]' --format=json
-wp option update tetherpress_rate_limit 60
+wp option update tetherpress_enabled 0                                            # pause all AI access (1 = on)
+wp option update tetherpress_disabled_abilities '["some/ability"]' --format=json  # turn off single abilities
 ```
 
 ## Develop
@@ -61,9 +129,28 @@ Requires Docker and Node.
 
 ```sh
 docker run --rm -v "$PWD":/app -w /app composer:2 install
-npx @wordpress/env start
-node bin/smoke.mjs   # end-to-end check over MCP
+npx @wordpress/env@10 start
+npm install && npm run build   # the admin app (src-ui/ → build/)
+bin/check            # php -l, coding standards, static analysis, unit tests
+bin/smoke.sh         # end-to-end checks: MCP, REST, the off switches and the OAuth sign-in flow
+bin/demo/seed.sh && node bin/screens.mjs   # seed demo data, then screenshot every admin screen into design/screens/
 ```
+
+## Release
+
+```sh
+bin/bump-version.sh 1.2.0   # version strings + CHANGELOG.md
+bin/make-pot.sh             # languages/tetherpress.pot
+bin/build-zip.sh            # dist/tetherpress-<version>.zip
+bin/test-zip.sh             # install the zip into a throwaway WordPress and call initialize
+TP_KEEP=1 bin/test-zip.sh && TP_URL=http://localhost:8896 node bin/fresh-site.mjs   # first-run walkthrough + MCP sessions, screenshots in design/screens/fresh-*
+```
+
+Pushing a `v*` tag on `main` builds the zip and attaches it to a GitHub Release. Full steps: [docs/release-checklist.md](docs/release-checklist.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, see [SECURITY.md](SECURITY.md).
 
 ## Licence
 

@@ -1,0 +1,69 @@
+# Files and folders left out of the release zip.
+# bin/build-zip.sh reads this file (rsync exclude patterns, compatible with `wp dist-archive`).
+# A leading slash anchors the pattern to the plugin root.
+
+# Version control and CI
+/.git
+/.github
+/.gitignore
+/.gitattributes
+/.distignore
+
+# Development folders
+/bin
+/design
+/docs
+/tests
+/dist
+/node_modules
+/vendor
+
+# Source files for the admin app (the built files in build/ ship).
+# src/ is PHP only in the release; JS/TS sources next to it stay out.
+/src-ui
+/assets/src
+/src/**.js
+/src/**.jsx
+/src/**.ts
+/src/**.tsx
+/src/**.css
+/src/**.scss
+
+# Dev configs
+/.wp-env.json
+/.wp-env.override.json
+/composer.json
+/composer.lock
+/package.json
+/package-lock.json
+/phpunit.xml
+/phpunit.xml.dist
+/.phpunit.result.cache
+/.phpunit.cache
+/phpcs.xml
+/phpcs.xml.dist
+/.phpcs.xml.dist
+/phpstan.neon
+/phpstan.neon.dist
+/webpack.config.js
+/tailwind.config.js
+/postcss.config.js
+/tsconfig.json
+/.editorconfig
+/.eslintrc*
+/.prettierrc*
+/.stylelintrc*
+/.nvmrc
+/.npmrc
+/playwright.config.*
+/CLAUDE.md
+/AGENTS.md
+
+# Markdown, except readme.txt (which is not .md)
+*.md
+
+# Junk
+.DS_Store
+*.log
+.env
+*.map

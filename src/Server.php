@@ -52,7 +52,7 @@ final class Server {
 		);
 
 		if ( is_wp_error( $result ) ) {
-			_doing_it_wrong( __METHOD__, esc_html( $result->get_error_message() ), '0.1.0' );
+			_doing_it_wrong( __METHOD__, esc_html( $result->get_error_message() ), '1.0.0' );
 		}
 	}
 
@@ -62,7 +62,8 @@ final class Server {
 			'tetherpress_instructions',
 			'WordPress site via TetherPress. Start with tetherpress-site-info. '
 			. 'Every write is recorded: writes return a change_id, tetherpress-list-changes shows history, tetherpress-undo reverts one. '
-			. 'Pass dry_run=true to preview a write. Tools from other plugins are listed by mcp-adapter-discover-abilities.'
+			. 'Pass dry_run=true to preview a write. To change one block of a page, use tetherpress-get-blocks then tetherpress-update-block. '
+			. 'Media, categories and tags, menus, comments, site settings, users, plugins and themes, and tools from other plugins, are listed by mcp-adapter-discover-abilities.'
 		);
 	}
 }

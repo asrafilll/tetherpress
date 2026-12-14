@@ -32,10 +32,7 @@ final class Site {
 		$theme = wp_get_theme();
 
 		$types = array();
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $type ) {
-			if ( ! current_user_can( $type->cap->edit_posts ) ) {
-				continue;
-			}
+		foreach ( Posts::post_types() as $type ) {
 			$types[] = array(
 				'name'  => $type->name,
 				'label' => $type->label,
@@ -56,9 +53,10 @@ final class Site {
 			),
 			'post_types'  => $types,
 			'tetherpress' => array(
-				'version'       => TETHERPRESS_VERSION,
-				'allowed_tiers' => \TetherPress\Settings::allowed_tiers(),
-				'note'          => 'Every write is recorded. Use tetherpress/list-changes to see changes and tetherpress/undo to revert one.',
+				'version'    => TETHERPRESS_VERSION,
+				'turned_off' => \TetherPress\Settings::disabled_abilities(),
+				'packs'      => self::packs(),
+				'note'       => 'Every write is recorded. Use tetherpress/list-changes to see changes and tetherpress/undo to revert one.',
 			),
 		);
 
@@ -79,5 +77,24 @@ final class Site {
 		}
 
 		return $info;
+	}
+
+	/**
+	 * Active plugin packs and their abilities (reach them through mcp-adapter-execute-ability).
+	 *
+	 * @return array<int, array{id: string, label: string, abilities: string[]}>
+	 */
+	private static function packs(): array {
+		$out = array();
+		foreach ( \TetherPress\Packs\Packs::all() as $pack ) {
+			if ( \TetherPress\Packs\Packs::STATUS_ACTIVE === $pack['status'] ) {
+				$out[] = array(
+					'id'        => $pack['id'],
+					'label'     => $pack['label'],
+					'abilities' => $pack['abilities'],
+				);
+			}
+		}
+		return $out;
 	}
 }
