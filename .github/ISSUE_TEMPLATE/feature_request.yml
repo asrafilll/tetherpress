@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest something TetherPress should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task, not the solution. What do you want your AI app to be able to do on your site?
+      placeholder: I want to ask my AI app to resize and compress all images in a post.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could TetherPress help?
+      description: Your idea for how it could work, if you have one.
+  - type: input
+    id: plugin
+    attributes:
+      label: Related plugin
+      description: If this is about support for another plugin (page builder, SEO, translation), which one?
+      placeholder: Yoast SEO
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?

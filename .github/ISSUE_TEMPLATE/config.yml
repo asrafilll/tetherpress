@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/asrafilll/tetherpress/security/advisories/new
+    about: Please report security problems privately, not as a public issue.
+  - name: Connection help
+    url: https://github.com/asrafilll/tetherpress/blob/main/docs/guide/troubleshooting.md
+    about: Most connection problems are fixed by the steps in the troubleshooting guide.

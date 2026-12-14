@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [development, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# All jobs run on the owner's self-hosted runner (server "terabithia").
+# The repo is public, so pull requests from forks are skipped here: running
+# untrusted code on a self-hosted machine is unsafe. A maintainer can push the
+# branch to this repo to run CI on it.
+#
+# Docker runs PHP, Composer and WP-CLI; every container runs as the runner's
+# user so the workspace never fills with root-owned files.
+
+jobs:
+  lint:
+    name: PHP lint (${{ matrix.php }})
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - name: php -l on every PHP file
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app -w /app php:${{ matrix.php }}-cli \
+            sh -c 'find . -name "*.php" -not -path "./vendor/*" -not -path "./node_modules/*" -print0 \
+              | xargs -0 -n1 -P4 php -l -d display_errors=1 > /tmp/lint.log 2>&1; status=$?; grep -v "^No syntax errors" /tmp/lint.log; exit $status'
+
+  check:
+    name: Checks (bin/check)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip when bin/check does not exist yet
+        id: has
+        run: |
+          if [ -x bin/check ] || [ -f bin/check ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "bin/check not found, skipping"; echo "run=false" >> "$GITHUB_OUTPUT"; fi
+      - name: composer install (dev)
+        if: steps.has.outputs.run == 'true'
+        run: docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app composer:2 install --no-interaction --no-progress --prefer-dist
+      - uses: actions/setup-node@v4
+        if: steps.has.outputs.run == 'true' && hashFiles('package-lock.json') != ''
+        with:
+          node-version: 20
+          cache: npm
+      - name: npm ci
+        if: steps.has.outputs.run == 'true' && hashFiles('package-lock.json') != ''
+        run: npm ci --no-audit --no-fund
+      - name: bin/check
+        if: steps.has.outputs.run == 'true'
+        run: bash bin/check
+
+  smoke:
+    name: Smoke test (wp-env)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pick free ports for this run
+        run: |
+          # Spread runs over 18000-18998 so parallel jobs on the runner do not collide.
+          port=$(( 18000 + (GITHUB_RUN_ID % 500) * 2 ))
+          echo "WP_PORT=$port" >> "$GITHUB_ENV"
+          echo "WP_TESTS_PORT=$((port + 1))" >> "$GITHUB_ENV"
+          echo "{\"port\": $port, \"testsPort\": $((port + 1))}" > .wp-env.override.json
+      - name: composer install (dev)
+        run: docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$PWD":/app -w /app composer:2 install --no-interaction --no-progress --prefer-dist
+      - name: Build admin app
+        if: hashFiles('package.json') != ''
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Start WordPress
+        run: npx -y @wordpress/env@10 start || (sleep 5 && npx -y @wordpress/env@10 start)
+      - name: bin/smoke.sh
+        run: |
+          if [ ! -f bin/smoke.sh ]; then echo "bin/smoke.sh not found, skipping"; exit 0; fi
+          TP_URL="http://localhost:$WP_PORT" bash bin/smoke.sh
+      - name: Destroy WordPress
+        if: always()
+        run: yes | npx -y @wordpress/env@10 destroy || true
+
+  build-zip:
+    name: Build zip
+    needs: [lint]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: bin/build-zip.sh
+        run: bash bin/build-zip.sh
+      - name: Install the zip into a throwaway WordPress
+        run: |
+          port=$(( 19000 + (GITHUB_RUN_ID % 500) * 2 ))
+          TP_TEST_PORT=$port TP_TEST_TESTS_PORT=$((port + 1)) bash bin/test-zip.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tetherpress-zip
+          path: dist/tetherpress-*.zip
+          if-no-files-found: error
+          retention-days: 14

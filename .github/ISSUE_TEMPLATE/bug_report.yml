@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in TetherPress does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not post passwords, application passwords or private site content here.
+        Found a security problem? Report it privately instead (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: I asked Claude to update the About page. It said it worked, but the page did not change.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect ChatGPT using the site address
+        2. Ask it to ...
+        3. See error ...
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Which AI app?
+      multiple: true
+      options:
+        - Claude (web, desktop or phone)
+        - Claude Code
+        - ChatGPT
+        - Cursor
+        - VS Code / GitHub Copilot
+        - Codex
+        - Gemini CLI
+        - Other MCP client
+        - Not related to an AI app
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How is it connected?
+      options:
+        - Site address with sign-in (OAuth)
+        - Application password with mcp-wordpress-remote
+        - Application password, direct HTTP
+        - Not sure
+  - type: textarea
+    id: health
+    attributes:
+      label: Health check report
+      description: In WordPress, open TetherPress → Health check, choose "Copy report", and paste it here. It contains no passwords.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: TetherPress, WordPress and PHP versions (the Health check report includes these).
+      placeholder: TetherPress 1.0.0, WordPress 6.9, PHP 8.2
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Error messages, screenshots, your host, other plugins that might be involved.

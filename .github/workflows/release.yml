@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build zip and attach to the GitHub Release
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check the tag matches the plugin version and is on main
+        run: |
+          version=$(sed -n 's/^[ *]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' tetherpress.php | head -1)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match plugin Version $version. Run bin/bump-version.sh first."; exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$TAG is not on main. Tag the merge commit on main."; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build zip (strict)
+        run: RELEASE=1 bash bin/build-zip.sh
+
+      - name: Install the zip into a throwaway WordPress
+        run: |
+          port=$(( 19000 + (GITHUB_RUN_ID % 500) * 2 ))
+          TP_TEST_PORT=$port TP_TEST_TESTS_PORT=$((port + 1)) bash bin/test-zip.sh "dist/tetherpress-$VERSION.zip"
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > release-notes.md
+          [ -s release-notes.md ] || echo "See CHANGELOG.md." > release-notes.md
+          cat release-notes.md
+
+      - name: Create or update the GitHub Release
+        run: |
+          zip="dist/tetherpress-$VERSION.zip"
+          if command -v gh >/dev/null 2>&1; then
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "$zip" --clobber
+            else
+              gh release create "$TAG" "$zip" --title "TetherPress $VERSION" --notes-file release-notes.md --verify-tag
+            fi
+            exit 0
+          fi
+          # Fallback without the gh CLI: GitHub REST API.
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          auth=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          id=$(curl -fsS "${auth[@]}" "$api/releases/tags/$TAG" 2>/dev/null | jq -r '.id // empty' || true)
+          if [ -z "$id" ]; then
+            body=$(jq -n --arg tag "$TAG" --arg name "TetherPress $VERSION" --rawfile notes release-notes.md \
+              '{tag_name: $tag, name: $name, body: $notes}')
+            id=$(curl -fsS "${auth[@]}" -X POST "$api/releases" -d "$body" | jq -r '.id')
+          fi
+          name=$(basename "$zip")
+          old=$(curl -fsS "${auth[@]}" "$api/releases/$id/assets" | jq -r --arg n "$name" '.[] | select(.name == $n) | .id')
+          [ -z "$old" ] || curl -fsS "${auth[@]}" -X DELETE "$api/releases/assets/$old"
+          curl -fsS "${auth[@]}" -H "Content-Type: application/zip" --data-binary @"$zip" \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$name" >/dev/null
+          echo "Uploaded $name to release $TAG"
