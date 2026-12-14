@@ -5,12 +5,21 @@ cd "$(dirname "$0")/.."
 
 WPENV="npx -y @wordpress/env@10"
 
+# Port: TP_URL wins, then WP_ENV_PORT, then .wp-env.override.json, then 8888.
+if [ -z "${TP_URL:-}" ]; then
+	PORT=${WP_ENV_PORT:-}
+	if [ -z "$PORT" ] && [ -f .wp-env.override.json ]; then
+		PORT=$(node -e 'try{process.stdout.write(String(require("./.wp-env.override.json").port||""))}catch(e){}')
+	fi
+	TP_URL="http://localhost:${PORT:-8888}"
+fi
+
 # Pretty permalinks with a real .htaccess so /wp-json/ routes resolve.
 $WPENV run cli wp rewrite structure '/%postname%/' --hard >/dev/null 2>&1
 
 # Fresh application password for the admin user.
 PASS=$($WPENV run cli wp user application-password create admin "smoke-$(date +%s)" --porcelain 2>/dev/null | tail -1 | tr -d '\r')
-export TP_URL=${TP_URL:-http://localhost:8888} TP_USER=admin TP_PASS="$PASS"
+export TP_URL TP_USER=admin TP_PASS="$PASS"
 
 $WPENV run cli wp option update tetherpress_disabled_abilities '[]' --format=json >/dev/null
 node bin/smoke.mjs

@@ -85,7 +85,13 @@ async function main() {
 
 	const created = await tool('tetherpress-create-post', { title: 'Smoke test original', content: '<!-- wp:paragraph --><p>Hello</p><!-- /wp:paragraph -->' });
 	check(!created.error && created.data?.id && created.data?.change_id, 'create-post returns id and change_id', created);
+	check(created.data?.status === 'draft' && typeof created.data?.date === 'string', 'create-post returns the saved status and date', created);
 	const id = created.data?.id;
+
+	const noDate = await tool('tetherpress-create-post', { title: 'Scheduled without date', status: 'future' });
+	check(!!noDate.error && /future/.test(noDate.error), 'status future without a date is refused', noDate);
+	const emptyPreview = await tool('tetherpress-create-post', { title: ' ', dry_run: true });
+	check(!!emptyPreview.error, 'dry_run runs the same validation (empty post refused)', emptyPreview);
 
 	const preview = await tool('tetherpress-update-post', { id, title: 'Smoke test edited', dry_run: true });
 	check(preview.data?.dry_run === true && preview.data?.changed?.title?.after === 'Smoke test edited', 'update-post dry_run shows diff', preview);
@@ -111,7 +117,23 @@ async function main() {
 	const again = await tool('tetherpress-undo', { change_id: updated.data?.change_id });
 	check(!!again.error, 'second undo of same change is refused', again);
 
-	const undoCreate = await tool('tetherpress-undo', { change_id: created.data?.change_id });
+	check(typeof undone.data?.redo_id === 'string', 'undo returns a redo_id', undone);
+	const redo = await tool('tetherpress-undo', { change_id: undone.data?.redo_id });
+	check(redo.data?.redone === updated.data?.change_id, 'undoing the redo_id redoes the change', redo);
+	const afterRedo = await tool('tetherpress-get-post', { id });
+	check(afterRedo.data?.title === 'Smoke test edited', 'redo put the edit back', afterRedo);
+	const undoAgain = await tool('tetherpress-undo', { change_id: updated.data?.change_id });
+	check(undoAgain.data?.dry_run === false, 'the change can be undone again after a redo', undoAgain);
+
+	const first = await tool('tetherpress-update-post', { id, title: 'Smoke first edit' });
+	const second = await tool('tetherpress-update-post', { id, title: 'Smoke second edit' });
+	check(first.data?.change_id && second.data?.change_id, 'two more edits', [first, second]);
+	const conflict = await tool('tetherpress-undo', { change_id: first.data?.change_id });
+	check(!!conflict.error && /Changed since/.test(conflict.error), 'undo refuses when the post changed since', conflict);
+	const forced = await tool('tetherpress-undo', { change_id: first.data?.change_id, force: true });
+	check(forced.data?.forced === true, 'force undoes anyway and says so', forced);
+
+	const undoCreate = await tool('tetherpress-undo', { change_id: created.data?.change_id, force: true });
 	check(undoCreate.data?.dry_run === false, 'undo create', undoCreate);
 	const afterTrash = await tool('tetherpress-get-post', { id });
 	check(afterTrash.data?.status === 'trash', 'created post moved to trash', afterTrash);
