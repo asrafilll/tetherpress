@@ -29,11 +29,12 @@ const sleep = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
 
 const browser = await chromium.launch( { executablePath: process.env.CHROME_PATH || undefined } );
 const errors = [];
+let expectErrors = false; // The error-state shot answers with a 500 on purpose.
 
 async function session( user, viewport = { width: 1440, height: 900 } ) {
 	const ctx = await browser.newContext( { viewport, deviceScaleFactor: 1 } );
 	const page = await ctx.newPage();
-	page.on( 'console', ( m ) => m.type() === 'error' && errors.push( `${ page.url() }: ${ m.text() }` ) );
+	page.on( 'console', ( m ) => m.type() === 'error' && ! expectErrors && errors.push( `${ page.url() }: ${ m.text() }` ) );
 	page.on( 'pageerror', ( e ) => errors.push( `${ page.url() }: ${ e.message }` ) );
 	await page.goto( `${ BASE }/wp-login.php` );
 	await page.fill( '#user_login', user );
@@ -100,11 +101,13 @@ await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-activity#/activi
 await page.waitForSelector( '#tetherpress-root [aria-busy="true"]' );
 await shot( page, '04-activity-loading', { full: false } );
 await page.unroute( '**/tetherpress/v1/admin/changes**', { behavior: 'ignoreErrors' } );
+expectErrors = true;
 await page.route( '**/tetherpress/v1/admin/changes**', ( route ) => route.fulfill( { status: 500, contentType: 'application/json', body: JSON.stringify( { code: 'internal_server_error', message: 'The database didn’t answer in time. Try again in a minute.' } ) } ) );
 await page.goto( 'about:blank' );
 await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-activity#/activity` );
 await page.waitForSelector( '[role="alert"]' );
 await shot( page, '04-activity-error', { full: false } );
+expectErrors = false;
 await page.unroute( '**/tetherpress/v1/admin/changes**' );
 
 // Change detail: About us (clean), Menu & Harga (edited since), a failure.

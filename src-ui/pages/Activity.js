@@ -134,7 +134,7 @@ function MobileRow( { item, onUndo } ) {
 				  )
 				: __( 'Undone', 'tetherpress' )
 		);
-	} else if ( item.user?.name ) {
+	} else if ( item.user?.name && item.app?.key !== 'person' ) {
 		who.push( item.user.name );
 	}
 	return (

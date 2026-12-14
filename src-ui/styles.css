@@ -127,7 +127,7 @@
 /* :where() keeps this reset weaker than the utility classes on our inputs. */
 #tetherpress-root :where( input[type='text'], input[type='search'], input[type='url'] ) {
 	background: transparent;
-	border: 0;
+	border-width: 0;
 	box-shadow: none;
 	border-radius: 0;
 	padding: 0;
