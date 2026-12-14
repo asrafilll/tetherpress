@@ -10,11 +10,19 @@ It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Cod
 
 - **Everything is allowed by default.** AI apps can use every ability on the site, including other plugins'. No permission tiers, no approval prompts.
 - **Off switches.** One switch pauses all AI access. Any single ability can be turned off. The switches apply on every path: MCP over HTTP, MCP over STDIO (`wp mcp-adapter serve`), the Abilities REST API and nested calls.
-- **Change history and undo.** Every write records the previous state first. Writes return a `change_id`; `tetherpress/undo` reverts it. Posts an AI app created go to the trash, never deleted.
+- **Change history and undo.** Every write records the previous state first. Writes return a `change_id`; `tetherpress/undo` reverts it and returns a `redo_id`. If someone edited the same thing since, undo asks first instead of overwriting their work. Posts an AI app created go to the trash, never deleted.
 - **Dry run.** Every write accepts `dry_run: true` and returns a before/after diff without saving.
 - **Activity log.** Agent calls are logged with secrets redacted.
 
 Core tools: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `list-changes`, `undo`. Every other public ability on the site is reachable through the standard discover / get-info / execute tools.
+
+## Guides
+
+- [Getting started](docs/guide/getting-started.md): install the plugin and connect your first AI app
+- Connect your app: [Claude](docs/guide/claude.md) (web, desktop, phone, Claude Code) · [ChatGPT](docs/guide/chatgpt.md) · [Cursor](docs/guide/cursor.md) · [VS Code / Copilot](docs/guide/vscode.md) · [Codex](docs/guide/codex.md) · [Gemini CLI](docs/guide/gemini.md) · [Other MCP apps](docs/guide/other-mcp-clients.md)
+- [Undo and history](docs/guide/undo-and-history.md)
+- [Turning things off](docs/guide/turning-things-off.md)
+- [Troubleshooting](docs/guide/troubleshooting.md)
 
 ## How it is built
 
@@ -26,7 +34,24 @@ See [docs/architecture.md](docs/architecture.md).
 
 ## Connect a client
 
-Create an application password for your user (Users → Profile → Application Passwords), then:
+Your site's MCP link is `https://your-site.com/wp-json/mcp/tetherpress`.
+
+- **Claude:** press **Add to Claude** in TetherPress › Connect an AI (or add a custom connector at claude.ai and paste the link). Your site opens; check it shows your name and press **Allow**.
+- **ChatGPT, Cursor, VS Code, Codex, Gemini CLI, Claude Code and other apps that add MCP servers by link:** paste the link, then press **Allow** when your site opens. Cursor and VS Code also get a one-click install link.
+
+There are no passwords or config files to copy. Behind the scenes this is standard OAuth 2.1 sign-in (discovery, dynamic client registration, PKCE), so any MCP client that follows the MCP authorization spec works.
+
+Who can connect: editors and administrators by default. To allow administrators only:
+
+```sh
+wp option update tetherpress_connect_role administrator
+```
+
+Every connection shows up in TetherPress › Connected apps, where you can end it.
+
+### Fallback: app keys
+
+For apps that can't sign in with a link, or hosts that block it, use an application password (TetherPress can create one, or Users › Profile › Application Passwords) with the mcp-wordpress-remote proxy:
 
 ```json
 {
@@ -44,7 +69,7 @@ Create an application password for your user (Users → Profile → Application 
 }
 ```
 
-Clients that support remote MCP servers over HTTP can connect to the endpoint directly with Basic auth. OAuth sign-in is planned.
+If something doesn't connect, the health check (also in Tools › Site Health) finds host settings that block AI apps and can fix the most common one: hosts that strip the `Authorization` header.
 
 ## Settings (until the admin screen ships)
 
@@ -62,8 +87,20 @@ Requires Docker and Node.
 ```sh
 docker run --rm -v "$PWD":/app -w /app composer:2 install
 npx @wordpress/env@10 start
-bin/smoke.sh         # end-to-end check over MCP and REST, including the off switches
+bin/check            # php -l, coding standards, static analysis, unit tests
+bin/smoke.sh         # end-to-end checks: MCP, REST, the off switches and the OAuth sign-in flow
 ```
+
+## Release
+
+```sh
+bin/bump-version.sh 1.2.0   # version strings + CHANGELOG.md
+bin/make-pot.sh             # languages/tetherpress.pot
+bin/build-zip.sh            # dist/tetherpress-<version>.zip
+bin/test-zip.sh             # install the zip into a throwaway WordPress and call initialize
+```
+
+Pushing a `v*` tag on `main` builds the zip and attaches it to a GitHub Release. Full steps: [docs/release-checklist.md](docs/release-checklist.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 

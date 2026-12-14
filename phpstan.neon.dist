@@ -1,0 +1,11 @@
+parameters:
+	level: 6
+	paths:
+		- tetherpress.php
+		- uninstall.php
+		- src
+	bootstrapFiles:
+		- tests/phpstan-bootstrap.php
+	scanDirectories:
+		- vendor/wordpress/mcp-adapter/includes
+	treatPhpDocTypesAsCertain: false

@@ -1,0 +1,173 @@
+# Copyright (C) 2026 TetherPress contributors
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-14T03:26:35+00:00\n"
+"Project-Id-Version: TetherPress 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/asrafilll/tetherpress/issues\n"
+"X-Domain: tetherpress\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: tetherpress.php:3
+#: src/Abilities/Registry.php:36
+msgid "TetherPress"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: tetherpress.php:4
+msgid "https://github.com/asrafilll/tetherpress"
+msgstr ""
+
+#. Description of the plugin
+#: tetherpress.php:5
+msgid "Open-source MCP server for WordPress. Any AI agent can work on your site with scoped access, a full change history and one-call undo."
+msgstr ""
+
+#. Author of the plugin
+#: tetherpress.php:9
+msgid "TetherPress contributors"
+msgstr ""
+
+#: src/Abilities/Changes.php:19
+msgid "List changes"
+msgstr ""
+
+#: src/Abilities/Changes.php:20
+msgid "Recent changes made through TetherPress, newest first, each with a change_id you can pass to tetherpress/undo."
+msgstr ""
+
+#: src/Abilities/Changes.php:41
+msgid "Undo change"
+msgstr ""
+
+#: src/Abilities/Changes.php:42
+msgid "Revert one change set by change_id: restores the previous values, and moves created posts to the trash. Use dry_run to see what will be reverted."
+msgstr ""
+
+#: src/Abilities/Posts.php:33
+msgid "List posts"
+msgstr ""
+
+#: src/Abilities/Posts.php:34
+msgid "List posts, pages or any other content type, newest first. Returns ids to use with tetherpress/get-post."
+msgstr ""
+
+#: src/Abilities/Posts.php:70
+msgid "Get post"
+msgstr ""
+
+#: src/Abilities/Posts.php:71
+msgid "Get one post with its raw content (block markup) and public custom fields."
+msgstr ""
+
+#: src/Abilities/Posts.php:91
+msgid "Create post"
+msgstr ""
+
+#: src/Abilities/Posts.php:92
+msgid "Create a post, page or other content item. Saved as a draft unless status says otherwise. Can be undone with tetherpress/undo."
+msgstr ""
+
+#: src/Abilities/Posts.php:129
+msgid "Update post"
+msgstr ""
+
+#: src/Abilities/Posts.php:130
+msgid "Change fields of an existing post. Only the fields you pass are changed. Returns a before/after diff and a change_id for tetherpress/undo. Use dry_run to preview."
+msgstr ""
+
+#: src/Abilities/Posts.php:166
+msgid "Unknown post type. tetherpress/site-info lists the types you can use."
+msgstr ""
+
+#: src/Abilities/Posts.php:169
+msgid "You cannot edit this post type."
+msgstr ""
+
+#: src/Abilities/Posts.php:199
+#: src/Abilities/Posts.php:274
+msgid "Post not found."
+msgstr ""
+
+#: src/Abilities/Posts.php:226
+msgid "Unknown post type."
+msgstr ""
+
+#: src/Abilities/Posts.php:338
+msgid "You cannot publish this post type. Save it as a draft or pending instead."
+msgstr ""
+
+#: src/Abilities/Registry.php:37
+msgid "Site content and change history, with undo."
+msgstr ""
+
+#: src/Abilities/Site.php:17
+msgid "Site info"
+msgstr ""
+
+#: src/Abilities/Site.php:18
+msgid "Basic facts about this WordPress site: name, URL, WordPress version, language, theme, content types and (for admins) active plugins. Call this first."
+msgstr ""
+
+#: src/Gate.php:74
+msgid "An administrator paused AI access on this site. Ask them to turn it back on in TetherPress."
+msgstr ""
+
+#. translators: %s: ability name.
+#: src/Gate.php:79
+#, php-format
+msgid "An administrator turned off %s on this site."
+msgstr ""
+
+#: src/Journal.php:124
+msgid "No change with that id."
+msgstr ""
+
+#: src/Journal.php:127
+msgid "That change was already undone."
+msgstr ""
+
+#: src/Journal.php:130
+msgid "Only an administrator can undo another user's changes."
+msgstr ""
+
+#. translators: %d: post id.
+#: src/Journal.php:176
+#, php-format
+msgid "Post %d no longer exists, so this change cannot be undone."
+msgstr ""
+
+#. translators: %d: post id.
+#: src/Journal.php:180
+#, php-format
+msgid "You cannot edit post %d."
+msgstr ""
+
+#: src/Journal.php:183
+msgid "Only an administrator can undo option changes."
+msgstr ""
+
+#: src/Journal.php:215
+msgid "Could not trash the created post."
+msgstr ""
+
+#. translators: %s: object type.
+#: src/Journal.php:243
+#, php-format
+msgid "Cannot undo objects of type %s."
+msgstr ""
+
+#: src/Plugin.php:44
+msgid "TetherPress needs WordPress 6.9 or newer (the Abilities API)."
+msgstr ""
+
+#: tetherpress.php:36
+msgid "TetherPress is missing its vendor folder. Run \"composer install\" or install a release zip."
+msgstr ""

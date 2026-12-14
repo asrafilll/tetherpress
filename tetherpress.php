@@ -6,10 +6,11 @@
  * Version:           0.1.0
  * Requires at least: 6.9
  * Requires PHP:      8.1
- * Author:            TetherPress contributors
+ * Author:            Asrafil Rizal
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       tetherpress
+ * Domain Path:       /languages
  *
  * @package TetherPress
  */
@@ -21,6 +22,10 @@ defined( 'ABSPATH' ) || exit;
 define( 'TETHERPRESS_VERSION', '0.1.0' );
 define( 'TETHERPRESS_FILE', __FILE__ );
 define( 'TETHERPRESS_DIR', plugin_dir_path( __FILE__ ) );
+
+// Translations load just in time (WordPress 4.6+): language packs from
+// translate.wordpress.org land in wp-content/languages/plugins/ and need no
+// load_plugin_textdomain() call. languages/tetherpress.pot is the template.
 
 $tetherpress_autoload = __DIR__ . '/vendor/autoload_packages.php';
 
@@ -37,4 +42,11 @@ if ( ! is_readable( $tetherpress_autoload ) ) {
 require_once $tetherpress_autoload;
 
 register_activation_hook( __FILE__, array( \TetherPress\Install::class, 'activate' ) );
+register_deactivation_hook(
+	__FILE__,
+	static function (): void {
+		\TetherPress\Install::deactivate();
+		\TetherPress\OAuth\OAuth::deactivate();
+	}
+);
 add_action( 'plugins_loaded', array( \TetherPress\Plugin::class, 'boot' ) );

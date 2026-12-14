@@ -32,10 +32,7 @@ final class Site {
 		$theme = wp_get_theme();
 
 		$types = array();
-		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $type ) {
-			if ( ! current_user_can( $type->cap->edit_posts ) ) {
-				continue;
-			}
+		foreach ( Posts::post_types() as $type ) {
 			$types[] = array(
 				'name'  => $type->name,
 				'label' => $type->label,
@@ -56,9 +53,9 @@ final class Site {
 			),
 			'post_types'  => $types,
 			'tetherpress' => array(
-				'version'       => TETHERPRESS_VERSION,
-				'turned_off'    => \TetherPress\Settings::disabled_abilities(),
-				'note'          => 'Every write is recorded. Use tetherpress/list-changes to see changes and tetherpress/undo to revert one.',
+				'version'    => TETHERPRESS_VERSION,
+				'turned_off' => \TetherPress\Settings::disabled_abilities(),
+				'note'       => 'Every write is recorded. Use tetherpress/list-changes to see changes and tetherpress/undo to revert one.',
 			),
 		);
 
