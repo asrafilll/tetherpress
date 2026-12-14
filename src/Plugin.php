@@ -27,16 +27,10 @@ final class Plugin {
 		}
 
 		Install::maybe_upgrade();
-		Settings::register();
-
-		// Our abilities are always registered so admins can inspect them; the gate
-		// and the MCP server only act while TetherPress is enabled for this site.
 		Registry::register();
 
-		if ( ! Settings::is_enabled() ) {
-			return;
-		}
-
+		// The gate is always on, so the master switch and per-ability switches
+		// apply on every path. When AI access is off, the gate refuses agent calls.
 		Gate::register();
 		Audit::register();
 		Server::register();

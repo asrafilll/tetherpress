@@ -67,7 +67,7 @@ async function main() {
 		const ability = process.argv[deniedIdx + 1];
 		const toolName = ability.replace('/', '-');
 		const viaTool = await tool(toolName);
-		check(!!viaTool.error && /turned off/.test(viaTool.error), `MCP direct tool ${toolName} is denied with a reason`, viaTool);
+		check(!!viaTool.error && /turned off|paused/.test(viaTool.error), `MCP direct tool ${toolName} is denied with a reason`, viaTool);
 		const viaExec = await tool('mcp-adapter-execute-ability', { ability_name: ability, parameters: {} });
 		const execErr = viaExec.error || (viaExec.data && viaExec.data.success === false ? viaExec.data.error : null);
 		check(!!execErr, `execute-ability ${ability} is denied`, viaExec);
