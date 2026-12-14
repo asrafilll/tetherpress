@@ -34,6 +34,8 @@ final class Plugin {
 		Gate::register();
 		Audit::register();
 		Server::register();
+		OAuth\OAuth::register();
+		Health\Checks::register();
 
 		// Starts mcp-adapter. If the canonical MCP Adapter plugin is active it has
 		// already done this and the call is a no-op (singleton).
