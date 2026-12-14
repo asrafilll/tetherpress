@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace TetherPress\Admin;
 
 use TetherPress\Install;
+use TetherPress\Packs\Packs;
 use TetherPress\Settings;
 use WP_Error;
 
@@ -83,23 +84,23 @@ final class SiteSettings {
 		return self::get();
 	}
 
-	/** @return array<int, array<string, mixed>> */
+	/**
+	 * Plugin packs for the "Plugin support" tab, from Packs::all(): plugin_active = the plugin
+	 * was found, enabled = the pack is on (status active), status = active / not_installed / off.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
 	public static function packs(): array {
-		$disabled = Settings::packs_disabled();
-		$out      = array();
-		foreach ( (array) apply_filters( 'tetherpress_packs', array() ) as $pack ) {
-			$pack = (array) $pack;
-			if ( empty( $pack['id'] ) ) {
-				continue;
-			}
-			$id     = (string) $pack['id'];
-			$active = ! empty( $pack['plugin_active'] );
-			$out[]  = array(
-				'id'            => $id,
-				'name'          => (string) ( $pack['name'] ?? $id ),
-				'description'   => (string) ( $pack['description'] ?? '' ),
-				'plugin_active' => $active,
-				'enabled'       => $active && ! in_array( $id, $disabled, true ),
+		$out = array();
+		foreach ( Packs::all() as $pack ) {
+			$out[] = array(
+				'id'            => $pack['id'],
+				'name'          => $pack['label'],
+				'description'   => $pack['description'],
+				'plugin_active' => $pack['detected'],
+				'enabled'       => Packs::STATUS_ACTIVE === $pack['status'],
+				'status'        => $pack['status'],
+				'abilities'     => $pack['abilities'],
 			);
 		}
 		usort( $out, static fn( $a, $b ) => $a['plugin_active'] !== $b['plugin_active'] ? (int) $b['plugin_active'] <=> (int) $a['plugin_active'] : strcasecmp( $a['name'], $b['name'] ) );

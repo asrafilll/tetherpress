@@ -68,7 +68,8 @@ final class Describe {
 	}
 
 	public static function ability_label( string $name ): string {
-		if ( function_exists( 'wp_get_ability' ) ) {
+		// wp_get_ability() warns about unknown names; history can name abilities that are gone.
+		if ( function_exists( 'wp_has_ability' ) && wp_has_ability( $name ) ) {
 			$ability = wp_get_ability( $name );
 			if ( $ability ) {
 				return AbilityList::label( $name, (string) $ability->get_label() );
@@ -80,10 +81,15 @@ final class Describe {
 
 	/** Name of the plugin or group an ability belongs to. */
 	public static function provider( string $name ): string {
-		if ( function_exists( 'wp_get_ability' ) ) {
+		if ( function_exists( 'wp_has_ability' ) && wp_has_ability( $name ) ) {
 			$ability = wp_get_ability( $name );
 			if ( $ability ) {
-				$slug = (string) $ability->get_category();
+				$slug  = (string) $ability->get_category();
+				$packs = \TetherPress\Packs\Packs::all();
+				$pack  = str_starts_with( $slug, \TetherPress\Packs\Packs::CATEGORY_PREFIX ) ? substr( $slug, strlen( \TetherPress\Packs\Packs::CATEGORY_PREFIX ) ) : '';
+				if ( isset( $packs[ $pack ] ) ) {
+					return $packs[ $pack ]['label'];
+				}
 				if ( function_exists( 'wp_get_ability_category' ) ) {
 					$cat = wp_get_ability_category( $slug );
 					if ( $cat ) {

@@ -84,19 +84,30 @@ add_action(
 	}
 );
 
+// Screenshots without installing every plugin: show some real packs as found. Their
+// abilities are not registered (register() does nothing), only the Settings tab changes.
 add_filter(
 	'tetherpress_packs',
-	static fn( $packs ) => array_merge(
-		(array) $packs,
-		array(
-			array( 'id' => 'kadence', 'name' => 'Kadence Blocks', 'plugin_active' => true, 'description' => 'Builds pages with Kadence blocks that open without errors in the editor' ),
-			array( 'id' => 'yoast', 'name' => 'Yoast SEO', 'plugin_active' => true, 'description' => 'Reads and writes SEO titles, descriptions and social previews' ),
-			array( 'id' => 'polylang', 'name' => 'Polylang', 'plugin_active' => true, 'description' => 'Creates and links translations, keeps each language in sync' ),
-			array( 'id' => 'woocommerce', 'name' => 'WooCommerce', 'plugin_active' => true, 'description' => 'Products, stock, orders and coupons' ),
-			array( 'id' => 'acf', 'name' => 'Advanced Custom Fields', 'plugin_active' => true, 'description' => 'Reads and writes custom fields on posts' ),
-			array( 'id' => 'rankmath', 'name' => 'Rank Math', 'plugin_active' => false, 'description' => 'SEO titles and focus keywords' ),
-		)
-	)
+	static function ( $packs ) {
+		if ( ! interface_exists( '\TetherPress\Packs\Pack' ) ) {
+			return $packs;
+		}
+		foreach ( array( 'kadence', 'yoast', 'polylang', 'woocommerce', 'acf' ) as $id ) {
+			if ( ! isset( $packs[ $id ] ) || $packs[ $id ]->detect() ) {
+				continue;
+			}
+			$packs[ $id ] = new class( $packs[ $id ] ) implements \TetherPress\Packs\Pack {
+				public function __construct( private \TetherPress\Packs\Pack $real ) {}
+				public function id(): string { return $this->real->id(); }
+				public function label(): string { return $this->real->label(); }
+				public function description(): string { return $this->real->description(); }
+				public function detect(): bool { return true; }
+				public function register(): void {}
+				public function abilities(): array { return $this->real->abilities(); }
+			};
+		}
+		return $packs;
+	}
 );
 
 // Keep screenshots comparable with the design: no core update nag on TetherPress screens.

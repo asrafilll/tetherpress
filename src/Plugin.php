@@ -40,6 +40,7 @@ final class Plugin {
 		Retention::register();
 		Registry::register();
 		CoreTypes::register();
+		Packs\Packs::register();
 
 		// The gate is always on, so the master switch and per-ability switches
 		// apply on every path. When AI access is off, the gate refuses agent calls.

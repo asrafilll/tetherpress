@@ -38,4 +38,43 @@ $WPENV run cli wp option update tetherpress_enabled 1 >/dev/null
 
 echo "--- oauth: sign-in flow, tokens, revocation, consent states"
 node bin/oauth-smoke.mjs || status=$?
+
+# Plugin packs: install the supported plugins in the dev site (same versions as the
+# tests environment in .wp-env.json), test over MCP, then uninstall them. Set TP_SKIP_PACKS=1 to skip.
+# A plugin that cannot be installed (offline) is skipped by packs-smoke.mjs.
+if [ "${TP_SKIP_PACKS:-}" != "1" ]; then
+	echo "--- packs: abilities for third-party plugins over MCP"
+	# Seven plugins at once need more than the default 128 MB (only while they are installed;
+	# wp-env copies this wp-config into the PHPUnit config on start, so it is removed again below).
+	$WPENV run cli -- wp config set WP_MEMORY_LIMIT 512M >/dev/null 2>&1 || true
+	$WPENV run cli -- wp config set WP_MAX_MEMORY_LIMIT 512M >/dev/null 2>&1 || true
+	PACK_PLUGINS="wordpress-seo@28.7 seo-by-rank-math slim-seo polylang woocommerce@11.0.2 advanced-custom-fields kadence-blocks"
+	active=()
+	for spec in $PACK_PLUGINS; do
+		slug=${spec%@*}
+		version=$([ "$spec" != "$slug" ] && echo "--version=${spec#*@}" || true)
+		if $WPENV run cli -- wp plugin install "$slug" $version --activate >/dev/null 2>&1 \
+			|| $WPENV run cli -- wp plugin activate "$slug" >/dev/null 2>&1; then
+			active+=("$slug")
+		else
+			echo "SKIP  could not install $slug"
+		fi
+	done
+	export TP_PACKS_FIXTURES
+	TP_PACKS_FIXTURES=$($WPENV run cli -- wp eval-file "wp-content/plugins/$(basename "$PWD")/bin/packs-smoke-setup.php" 2>/dev/null | grep '^{' | tail -1 || true)
+	node bin/packs-smoke.mjs || status=$?
+
+	echo "--- packs: a pack an administrator turned off is gone on every path"
+	$WPENV run cli wp option update tetherpress_packs_disabled '["kadence"]' --format=json >/dev/null
+	node bin/packs-smoke.mjs --off kadence || status=$?
+	$WPENV run cli wp option update tetherpress_packs_disabled '[]' --format=json >/dev/null
+
+	# Remove them again: the checks above run on bare WordPress, and wp-env copies the
+	# dev site's files when it rebuilds the tests site.
+	if [ ${#active[@]} -gt 0 ]; then
+		$WPENV run cli -- wp plugin uninstall --deactivate "${active[@]}" >/dev/null 2>&1 || true
+	fi
+	$WPENV run cli -- wp config delete WP_MEMORY_LIMIT >/dev/null 2>&1 || true
+	$WPENV run cli -- wp config delete WP_MAX_MEMORY_LIMIT >/dev/null 2>&1 || true
+fi
 exit $status

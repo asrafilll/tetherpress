@@ -103,6 +103,51 @@ Media and menu items are posts, so they use the built-in `post` and `meta:post` 
 
 Read only. Callers with `list_users` see username, email, roles and sign-up date. Others see only people with published posts and public fields (like the REST API), plus their own email. Password hashes, activation keys, sessions and application passwords are never returned.
 
+## Packs (`src/Packs/`)
+
+A pack is a set of abilities for one third-party plugin. It loads only when that plugin is active.
+
+- **Interface** (`Pack`): `id()` (lowercase letters, digits and dashes), `label()`, `description()`, `detect(): bool` (cheap, no side effects), `register(): void` (registers the abilities), `abilities(): string[]` (names, also when inactive, for the admin screen). Built-in packs extend `BasePack`, which declares abilities once in `definitions()` so `abilities()` and `register()` cannot drift apart.
+- **Loader** (`Packs`): `Packs::register()` runs at boot. On `wp_abilities_api_categories_init` and `wp_abilities_api_init` it registers a category and the abilities of every pack whose status is `active`. `Packs::all()` returns every pack with `status` (`active`, `not_installed`, `off`), `detected`, `enabled`, `category` and `abilities`; `site-info` lists the active ones. A pack that throws in `detect()` counts as not installed; one that throws in `register()` is skipped. Bad entries from the filter (not a `Pack`, invalid or duplicate id) are dropped and reported by `Packs::errors()`.
+- **Off switch:** `Settings::packs_disabled()` (`tetherpress_packs_disabled`). A turned-off pack registers nothing, so its abilities are gone from discovery, execute and REST. Single abilities are still turned off by the Gate as usual.
+- **Admin screens:** Settings › Plugin support reads `Packs::all()` through `Admin\SiteSettings::packs()` (`plugin_active` = detected, `enabled` = status active, plus `status` and `abilities`); its switch saves `tetherpress_packs_disabled`. The Abilities screen groups pack abilities by their category and shows the plugin's name and description (`group.pack` holds the pack id); the activity log names the plugin the same way. `bin/demo/tetherpress-demo.php` shows some real packs as found for screenshots, without registering their abilities.
+- **Category: one per pack**, `tetherpress-pack-<id>`, labelled "<Plugin> (TetherPress pack)". We chose this over one shared `tetherpress-packs` category because clients and the Abilities screen group by category, and "Yoast SEO" tells a person more than "Packs". Third-party packs get theirs for free from `Packs::ability()`.
+- **Names:** built-in abilities are `tetherpress/<pack>-<verb>-<noun>`. Third-party packs should use their own namespace.
+- **Clean room and version drift:** packs use only each plugin's public functions, classes, documented meta keys and options, and check `function_exists` / `class_exists` / `method_exists` first. When something is missing the ability returns `tetherpress_pack_unavailable` (501) instead of a fatal error.
+- **Writes** go through `Journal::write()` like every other ability. Meta-based packs (Yoast, Rank Math, Slim SEO) share `MetaFields`: one spec per input field (meta keys, `read`, `write`), so the diff, the dry run and the write come from one code path, and the result reads values back and lists anything the plugin changed under `adjusted`. ACF records the field's meta row and its `_name` reference row. Kadence records the post. Polylang and WooCommerce add journal types (`Types::register()`, registered on every request so history stays readable after a plugin is switched off; their `can` refuses undo while the plugin is inactive):
+  - `tetherpress-pll-language` (post id → language slug) and `tetherpress-pll-group` (post id → its translation group). Restores use `pll_set_post_language()` and `pll_save_post_translations()`.
+  - `tetherpress-wc-product` (the fields the pack edits, read with `wc_get_product()` in `edit` context; restored through the product setters and `save()`), `tetherpress-wc-order-status` (restored with `set_status()` + `save()`), `tetherpress-wc-order-note` (created notes; undo deletes them). A status change also journals the notes WooCommerce adds, so undo removes them. Emails WooCommerce sends cannot be taken back.
+- **Kadence block paths** (`BlockPath`): delimiters are found with core's `WP_Block_Parser::next_token()`, which gives byte offsets. Paths follow the same rule as core `get-blocks` (indexes among siblings, top-level whitespace skipped, non-blank top-level HTML counts as one freeform block), and a test checks the two agree. An update replaces only the block's opening comment. The helper is separate from `Abilities\Blocks` (whose tree code is private); merging the two is a follow-up.
+
+A minimal third-party pack:
+
+```php
+add_filter( 'tetherpress_packs', function ( array $packs ) {
+	$packs['my-forms'] = new class() implements \TetherPress\Packs\Pack {
+		public function id(): string { return 'my-forms'; }
+		public function label(): string { return 'My Forms'; }
+		public function description(): string { return 'List form entries.'; }
+		public function detect(): bool { return function_exists( 'my_forms_get_entries' ); }
+		public function abilities(): array { return array( 'my-forms/list-entries' ); }
+		public function register(): void {
+			\TetherPress\Packs\Packs::ability( $this, 'my-forms/list-entries', array(
+				'label'               => 'List form entries',
+				'description'         => 'Latest entries of one form.',
+				'input_schema'        => array( 'type' => 'object', 'properties' => array( 'form' => array( 'type' => 'integer' ) ), 'required' => array( 'form' ) ),
+				'execute_callback'    => fn( $input ) => array( 'entries' => my_forms_get_entries( (int) $input['form'] ) ),
+				'permission_callback' => fn() => current_user_can( 'edit_posts' ), // No side effects.
+				'annotations'         => array( 'readonly' => true ),
+			) );
+		}
+	};
+	return $packs;
+} );
+```
+
+Writes in a third-party pack must use `Journal::write()` and record before-states (`meta_before()`, `option_before()`, or a type registered with `Journal::register_type()`).
+
+**Tests.** `.wp-env.json` installs the supported plugins in the tests environment only (Yoast SEO 28.7 and WooCommerce 11.0.2 are pinned: later versions need WordPress 7.0). `tests/bootstrap.php` loads them and installs WooCommerce's tables. `bin/check` runs PHPUnit twice: with the plugins, and with `TETHERPRESS_TESTS_NO_PACK_PLUGINS=1` to check that every pack reports `not_installed`, registers nothing and refuses undo politely. `bin/smoke.sh` installs the same plugins in the dev site, runs `bin/packs-smoke.mjs` over MCP (packs whose plugin is missing print SKIP), checks the pack off switch, then uninstalls them (`TP_SKIP_PACKS=1` skips this).
+
 ## Server (`src/Server.php`)
 
 - Server id `tetherpress`, route `mcp/tetherpress`, created on `mcp_adapter_init`.
@@ -149,5 +194,5 @@ client ──POST /oauth/token (code + PKCE verifier + resource) ──▶ acces
 1. Admin screens, designed in `design/tetherpress.lembar` (latest version of each row): Home (needs you + latest 10), Connect an AI, sign-in page, Activity, change detail, Abilities, Connected apps, Settings, Health check.
 2. ~~OAuth 2.1 sign-in~~ (done, see above).
 3. ~~More core abilities: media, terms, menus, options, comments, users, blocks, plugins and themes~~ (done, see Abilities). Next: create and delete menus, menu locations, widgets.
-4. Packs (detected, optional): Kadence Blocks, Slim SEO / Yoast / Rank Math, Polylang / WPML, Meta Box / ACF, Imagify. One documented pack interface with contract tests.
+4. ~~Packs: Yoast SEO, Rank Math, Slim SEO, Polylang, WooCommerce, ACF, Kadence Blocks~~ (done, see Packs). Next: WPML, Meta Box, Imagify; ACF repeater and flexible content writes.
 5. Visual QA on the agent side (Playwright + axe-core) with short-lived wp-admin login.

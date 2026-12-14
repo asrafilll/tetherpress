@@ -45,3 +45,6 @@ fi
 
 step "phpunit (wp-env tests environment)"
 $WPENV run tests-cli --env-cwd="wp-content/plugins/$(basename "$PWD")" vendor/bin/phpunit
+
+step "phpunit without the pack plugins (packs must degrade gracefully)"
+$WPENV run tests-cli --env-cwd="wp-content/plugins/$(basename "$PWD")" -- env TETHERPRESS_TESTS_NO_PACK_PLUGINS=1 vendor/bin/phpunit
