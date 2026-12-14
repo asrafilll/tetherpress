@@ -11,6 +11,7 @@ namespace TetherPress\Abilities;
 
 use TetherPress\ChangeSet;
 use TetherPress\Journal;
+use TetherPress\JournalTypes;
 use WP_Error;
 use WP_Post;
 use WP_Post_Type;
@@ -106,28 +107,37 @@ final class Posts {
 			__( 'Create a post, page or other content. Saved as a draft unless status says otherwise. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
 			Registry::schema(
 				array(
-					'post_type' => array(
+					'post_type'      => array(
 						'type'    => 'string',
 						'default' => 'post',
 					),
-					'title'     => array( 'type' => 'string' ),
-					'content'   => array(
+					'title'          => array( 'type' => 'string' ),
+					'content'        => array(
 						'type'        => 'string',
 						'description' => 'Block markup or plain HTML.',
 					),
-					'excerpt'   => array( 'type' => 'string' ),
-					'status'    => array(
+					'excerpt'        => array( 'type' => 'string' ),
+					'status'         => array(
 						'type'    => 'string',
 						'enum'    => self::STATUSES,
 						'default' => 'draft',
 					),
-					'slug'      => array( 'type' => 'string' ),
-					'parent'    => array(
+					'slug'           => array( 'type' => 'string' ),
+					'parent'         => array(
 						'type'    => 'integer',
 						'minimum' => 0,
 					),
-					'date'      => $date,
-					'dry_run'   => Registry::dry_run_property(),
+					'date'           => $date,
+					'featured_image' => array(
+						'type'        => 'integer',
+						'minimum'     => 0,
+						'description' => 'Media id of the featured image; 0 removes it.',
+					),
+					'meta'           => array(
+						'type'        => 'object',
+						'description' => 'Registered custom fields (shown in the REST API) to set: key => value; null deletes.',
+					),
+					'dry_run'        => Registry::dry_run_property(),
 				),
 				array( 'title' )
 			),
@@ -145,30 +155,64 @@ final class Posts {
 			__( 'Change fields of a post. Only fields you pass change. Returns a before/after diff and a change_id for tetherpress/undo.', 'tetherpress' ),
 			Registry::schema(
 				array(
-					'id'      => array(
+					'id'             => array(
 						'type'    => 'integer',
 						'minimum' => 1,
 					),
-					'title'   => array( 'type' => 'string' ),
-					'content' => array( 'type' => 'string' ),
-					'excerpt' => array( 'type' => 'string' ),
-					'status'  => array(
+					'title'          => array( 'type' => 'string' ),
+					'content'        => array( 'type' => 'string' ),
+					'excerpt'        => array( 'type' => 'string' ),
+					'status'         => array(
 						'type' => 'string',
 						'enum' => self::STATUSES,
 					),
-					'slug'    => array( 'type' => 'string' ),
-					'parent'  => array(
+					'slug'           => array( 'type' => 'string' ),
+					'parent'         => array(
 						'type'    => 'integer',
 						'minimum' => 0,
 					),
-					'date'    => $date,
-					'dry_run' => Registry::dry_run_property(),
+					'date'           => $date,
+					'featured_image' => array(
+						'type'        => 'integer',
+						'minimum'     => 0,
+						'description' => 'Media id of the featured image; 0 removes it.',
+					),
+					'meta'           => array(
+						'type'        => 'object',
+						'description' => 'Registered custom fields (shown in the REST API) to set: key => value; null deletes.',
+					),
+					'dry_run'        => Registry::dry_run_property(),
 				),
 				array( 'id' )
 			),
 			array( self::class, 'update' ),
 			static fn( $input = array() ): bool => current_user_can( 'edit_post', (int) ( $input['id'] ?? 0 ) ),
 			array( 'idempotent' => true )
+		);
+
+		Registry::add(
+			'tetherpress/delete-post',
+			__( 'Delete post', 'tetherpress' ),
+			__( 'Move a post, page or other content to the trash (never deleted for good). Returns a change_id; tetherpress/undo restores it with its comments.', 'tetherpress' ),
+			Registry::schema(
+				array(
+					'id'      => Shape::id( 'Post id.' ),
+					'dry_run' => Registry::dry_run_property(),
+				),
+				array( 'id' )
+			),
+			array( self::class, 'delete' ),
+			static fn( $input = array() ): bool => current_user_can( 'delete_post', (int) ( $input['id'] ?? 0 ) ),
+			array( 'destructive' => true ),
+			Shape::write_out(
+				array(
+					'id'       => array( 'type' => 'integer' ),
+					'title'    => array( 'type' => 'string' ),
+					'status'   => array( 'type' => 'string' ),
+					'comments' => array( 'type' => 'integer' ),
+				),
+				array( 'id' )
+			)
 		);
 	}
 
@@ -288,17 +332,21 @@ final class Posts {
 			return $prepared;
 		}
 		list( $data, $asked ) = $prepared;
+		$extras               = self::prepare_extras( (string) $data['post_type'], $input, 0 );
+		if ( is_wp_error( $extras ) ) {
+			return $extras;
+		}
 
 		if ( ! empty( $input['dry_run'] ) ) {
 			return array(
 				'dry_run'     => true,
-				'will_create' => self::clip_all( $asked ),
+				'will_create' => self::clip_all( $asked ) + self::extras_preview( $extras ),
 			);
 		}
 
 		return Journal::write(
 			'tetherpress/create-post',
-			static function ( ChangeSet $cs ) use ( $data, $asked ) {
+			static function ( ChangeSet $cs ) use ( $data, $asked, $extras ) {
 				$id = wp_insert_post( wp_slash( $data ), true );
 				if ( is_wp_error( $id ) ) {
 					return $id;
@@ -307,7 +355,11 @@ final class Posts {
 					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not create the post.', 'tetherpress' ) );
 				}
 				$cs->post_created( (int) $id );
-				return array( 'dry_run' => false ) + self::saved( (int) $id, $asked );
+				$done = self::write_extras( $cs, (int) $id, $extras );
+				if ( is_wp_error( $done ) ) {
+					return $done;
+				}
+				return array( 'dry_run' => false ) + self::saved( (int) $id, $asked ) + self::saved_extras( (int) $id, $extras );
 			}
 		);
 	}
@@ -326,8 +378,13 @@ final class Posts {
 			return $prepared;
 		}
 		list( $data, $diff, $asked ) = $prepared;
+		$extras                      = self::prepare_extras( $post->post_type, $input, $post->ID );
+		if ( is_wp_error( $extras ) ) {
+			return $extras;
+		}
+		$diff += $extras['diff'];
 
-		if ( ! $data ) {
+		if ( ! $data && ! $extras['diff'] ) {
 			return array(
 				'dry_run' => ! empty( $input['dry_run'] ),
 				'id'      => $post->ID,
@@ -347,24 +404,236 @@ final class Posts {
 		$id = $post->ID;
 		return Journal::write(
 			'tetherpress/update-post',
-			static function ( ChangeSet $cs ) use ( $id, $data, $diff, $asked ) {
-				// Related object first: a slug change on a published post adds _wp_old_slug.
-				$cs->meta_before( 'post', $id, '_wp_old_slug' );
-				$cs->post_before( $id );
-
-				$result = wp_update_post( wp_slash( $data + array( 'ID' => $id ) ), true );
-				if ( is_wp_error( $result ) ) {
-					return $result;
+			static function ( ChangeSet $cs ) use ( $id, $data, $diff, $asked, $extras ) {
+				$done = self::write_extras( $cs, $id, $extras );
+				if ( is_wp_error( $done ) ) {
+					return $done;
 				}
-				if ( ! $result ) {
-					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not save the post.', 'tetherpress' ) );
+				if ( $data ) {
+					// Related object first: a slug change on a published post adds _wp_old_slug.
+					$cs->meta_before( 'post', $id, '_wp_old_slug' );
+					$cs->post_before( $id );
+
+					$result = wp_update_post( wp_slash( $data + array( 'ID' => $id ) ), true );
+					if ( is_wp_error( $result ) ) {
+						return $result;
+					}
+					if ( ! $result ) {
+						return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not save the post.', 'tetherpress' ) );
+					}
 				}
 				return array(
 					'dry_run' => false,
 					'changed' => $diff,
-				) + self::saved( $id, $asked );
+				) + self::saved( $id, $asked ) + self::saved_extras( $id, $extras );
 			}
 		);
+	}
+
+	/**
+	 * @param array<string, mixed> $input Input.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	public static function delete( array $input ) {
+		global $wpdb;
+		$post = get_post( (int) $input['id'] );
+		if ( ! $post ) {
+			return new WP_Error( 'tetherpress_not_found', __( 'Post not found.', 'tetherpress' ), array( 'status' => 404 ) );
+		}
+		if ( ! self::allowed_type( $post->post_type ) ) {
+			return self::bad_type();
+		}
+		if ( 'trash' === $post->post_status ) {
+			return new WP_Error( 'tetherpress_already_trashed', __( 'This post is already in the trash.', 'tetherpress' ), array( 'status' => 400 ) );
+		}
+		$id       = $post->ID;
+		$comments = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT comment_ID FROM {$wpdb->comments} WHERE comment_post_ID = %d", $id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Every comment of the post, whatever its status, like wp_trash_post_comments().
+		if ( ! empty( $input['dry_run'] ) ) {
+			return array(
+				'dry_run'  => true,
+				'id'       => $id,
+				'title'    => $post->post_title,
+				'status'   => 'trash',
+				'comments' => count( $comments ),
+				'message'  => 'Will move this post to the trash.',
+			);
+		}
+		return Journal::write(
+			'tetherpress/delete-post',
+			static function ( ChangeSet $cs ) use ( $id, $comments ) {
+				// Trashing a post also hides its comments; record them so undo shows them again.
+				foreach ( $comments as $comment_id ) {
+					$cs->capture( 'comment', (string) $comment_id );
+				}
+				foreach ( array_merge( JournalTypes::TRASH_META, array( '_wp_old_slug' ) ) as $key ) {
+					$cs->meta_before( 'post', $id, $key );
+				}
+				$cs->post_before( $id );
+				$done = JournalTypes::post_remove( (string) $id );
+				if ( is_wp_error( $done ) ) {
+					return $done;
+				}
+				clean_post_cache( $id );
+				$post = get_post( $id );
+				return array(
+					'dry_run'  => false,
+					'id'       => $id,
+					'title'    => $post ? $post->post_title : '',
+					'status'   => $post ? $post->post_status : 'trash',
+					'comments' => count( $comments ),
+					'message'  => 'Moved to the trash.',
+				);
+			}
+		);
+	}
+
+	/**
+	 * Validates featured_image and meta. The dry run and the real write both use this.
+	 *
+	 * @param string               $post_type Post type.
+	 * @param array<string, mixed> $input     Input.
+	 * @param int                  $post_id   Existing post, or 0 for a new one.
+	 * @return array{thumb: int|null, meta: array<string, mixed>, diff: array<string, mixed>}|WP_Error
+	 */
+	private static function prepare_extras( string $post_type, array $input, int $post_id ) {
+		$out = array(
+			'thumb' => null,
+			'meta'  => array(),
+			'diff'  => array(),
+		);
+		if ( array_key_exists( 'featured_image', $input ) ) {
+			$new = (int) $input['featured_image'];
+			if ( ! post_type_supports( $post_type, 'thumbnail' ) ) {
+				return new WP_Error( 'tetherpress_no_thumbnail', __( 'This content type has no featured image (the theme or post type does not support it).', 'tetherpress' ), array( 'status' => 400 ) );
+			}
+			if ( $new && ! wp_attachment_is_image( $new ) ) {
+				return new WP_Error( 'tetherpress_bad_image', __( 'featured_image must be the id of an image in the media library (tetherpress/list-media), or 0.', 'tetherpress' ), array( 'status' => 400 ) );
+			}
+			$old = $post_id ? (int) get_post_thumbnail_id( $post_id ) : 0;
+			if ( $new !== $old ) {
+				$out['thumb']                  = $new;
+				$out['diff']['featured_image'] = array(
+					'before' => $old,
+					'after'  => $new,
+				);
+			}
+		}
+		if ( isset( $input['meta'] ) ) {
+			$registered = get_registered_meta_keys( 'post', $post_type ) + get_registered_meta_keys( 'post', '' );
+			$allowed    = array_keys( array_filter( $registered, static fn( $args ) => ! empty( $args['show_in_rest'] ) ) );
+			foreach ( (array) $input['meta'] as $key => $value ) {
+				$key = (string) $key;
+				if ( ! in_array( $key, $allowed, true ) ) {
+					/* translators: 1: field name, 2: list of fields. */
+					return new WP_Error( 'tetherpress_bad_meta', sprintf( __( '%1$s is not a registered custom field for this content type. You can set: %2$s.', 'tetherpress' ), $key, $allowed ? implode( ', ', $allowed ) : __( 'none', 'tetherpress' ) ), array( 'status' => 400 ) );
+				}
+				if ( $post_id && ! current_user_can( 'edit_post_meta', $post_id, $key ) ) {
+					/* translators: %s: field name. */
+					return new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change the field %s.', 'tetherpress' ), $key ), array( 'status' => 403 ) );
+				}
+				$args   = $registered[ $key ];
+				$single = ! empty( $args['single'] );
+				if ( null !== $value ) {
+					$item   = array( 'type' => (string) ( $args['type'] ?? 'string' ) );
+					$schema = $single ? $item : array(
+						'type'  => 'array',
+						'items' => $item,
+					);
+					if ( is_array( $args['show_in_rest'] ) && isset( $args['show_in_rest']['schema'] ) && is_array( $args['show_in_rest']['schema'] ) ) {
+						$schema = array_merge( $schema, $args['show_in_rest']['schema'] );
+					}
+					$valid = rest_validate_value_from_schema( $value, $schema, $key );
+					if ( is_wp_error( $valid ) ) {
+						return new WP_Error( 'tetherpress_bad_meta', $valid->get_error_message(), array( 'status' => 400 ) );
+					}
+					$value = $single ? sanitize_meta( $key, $value, 'post', $post_type ) : array_map( static fn( $v ) => sanitize_meta( $key, $v, 'post', $post_type ), (array) $value );
+				}
+				$old = $post_id ? ( $single ? get_post_meta( $post_id, $key, true ) : get_post_meta( $post_id, $key, false ) ) : ( $single ? '' : array() );
+				if ( null === $value ? ( $post_id && metadata_exists( 'post', $post_id, $key ) ) : $old !== $value ) {
+					$out['meta'][ $key ]           = $value;
+					$out['diff'][ 'meta.' . $key ] = array(
+						'before' => $old,
+						'after'  => $value,
+					);
+				}
+			}//end foreach
+		}//end if
+		return $out;
+	}
+
+	/**
+	 * Writes the featured image and meta inside a journaled write.
+	 *
+	 * @param ChangeSet                                                                      $cs     Change set.
+	 * @param int                                                                            $id     Post id.
+	 * @param array{thumb: int|null, meta: array<string, mixed>, diff: array<string, mixed>} $extras Prepared extras.
+	 * @return true|WP_Error
+	 */
+	private static function write_extras( ChangeSet $cs, int $id, array $extras ) {
+		if ( null !== $extras['thumb'] ) {
+			$cs->meta_before( 'post', $id, '_thumbnail_id' );
+			if ( $extras['thumb'] ) {
+				set_post_thumbnail( $id, $extras['thumb'] );
+			} else {
+				delete_post_thumbnail( $id );
+			}
+		}
+		foreach ( $extras['meta'] as $key => $value ) {
+			if ( ! current_user_can( 'edit_post_meta', $id, $key ) ) {
+				/* translators: %s: field name. */
+				return new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change the field %s.', 'tetherpress' ), $key ), array( 'status' => 403 ) );
+			}
+			$cs->meta_before( 'post', $id, $key );
+			delete_post_meta( $id, $key );
+			if ( null === $value ) {
+				continue;
+			}
+			$registered = get_registered_meta_keys( 'post', (string) get_post_type( $id ) ) + get_registered_meta_keys( 'post', '' );
+			$values     = empty( $registered[ $key ]['single'] ) ? (array) $value : array( $value );
+			foreach ( $values as $one ) {
+				add_post_meta( $id, $key, wp_slash( $one ) );
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Extras for a dry-run preview.
+	 *
+	 * @param array{thumb: int|null, meta: array<string, mixed>, diff: array<string, mixed>} $extras Prepared extras.
+	 * @return array<string, mixed>
+	 */
+	private static function extras_preview( array $extras ): array {
+		$out = array();
+		if ( null !== $extras['thumb'] ) {
+			$out['featured_image'] = $extras['thumb'];
+		}
+		if ( $extras['meta'] ) {
+			$out['meta'] = $extras['meta'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Saved featured image and meta, read back.
+	 *
+	 * @param int                                                                            $id     Post id.
+	 * @param array{thumb: int|null, meta: array<string, mixed>, diff: array<string, mixed>} $extras Prepared extras.
+	 * @return array<string, mixed>
+	 */
+	private static function saved_extras( int $id, array $extras ): array {
+		$out = array();
+		if ( null !== $extras['thumb'] ) {
+			$out['featured_image'] = (int) get_post_thumbnail_id( $id );
+		}
+		if ( $extras['meta'] ) {
+			$registered  = get_registered_meta_keys( 'post', (string) get_post_type( $id ) ) + get_registered_meta_keys( 'post', '' );
+			$out['meta'] = array();
+			foreach ( array_keys( $extras['meta'] ) as $key ) {
+				$out['meta'][ $key ] = empty( $registered[ $key ]['single'] ) ? get_post_meta( $id, $key, false ) : get_post_meta( $id, $key, true );
+			}
+		}
+		return $out;
 	}
 
 	/**

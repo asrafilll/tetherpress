@@ -57,6 +57,12 @@ jobs:
       - name: npm ci
         if: steps.has.outputs.run == 'true' && hashFiles('package-lock.json') != ''
         run: npm ci --no-audit --no-fund
+      - name: Start WordPress for unit tests
+        if: steps.has.outputs.run == 'true'
+        run: |
+          port=$(( 17000 + (GITHUB_RUN_ID % 500) * 2 ))
+          echo "{\"port\": $port, \"testsPort\": $((port + 1))}" > .wp-env.override.json
+          npx -y @wordpress/env@10 start || (sleep 5 && npx -y @wordpress/env@10 start)
       - name: bin/check
         if: steps.has.outputs.run == 'true'
         run: bash bin/check
