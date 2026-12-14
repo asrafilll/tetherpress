@@ -234,7 +234,7 @@ wp( 'user meta delete 1 tetherpress_dismissed_todos' );
 // Empty Connected apps: disconnect everything (last, it removes the keys).
 await go( page, '/apps' );
 let left = await page.locator( 'button:has-text("Disconnect")' ).count();
-while ( left > 0 ) {
+for ( let tries = 0; left > 0 && tries < 20; tries++ ) {
 	await page.locator( 'button:has-text("Disconnect")' ).first().click();
 	await page.click( '[role="alertdialog"] button:has-text("Disconnect")' );
 	await page.waitForSelector( '[role="alertdialog"]', { state: 'detached' } );

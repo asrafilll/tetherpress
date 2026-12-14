@@ -234,6 +234,23 @@ final class AdminTest extends TestCase {
 		$this->assertNotContains( 'mcp-adapter/execute-ability', get_option( 'tetherpress_disabled_abilities' ) );
 	}
 
+	public function test_connections_list_and_disconnect(): void {
+		$user = $this->login( 'administrator' );
+		$key  = $this->call( 'POST', '/connections/key', array( 'label' => 'Zed on my laptop' ) );
+		$this->assertSame( 200, $key->get_status() );
+		$id = $key->get_data()['id'];
+		$this->assertStringStartsWith( 'key:' . $user . ':', $id );
+
+		$items = $this->call( 'GET', '/connections' )->get_data()['items'];
+		$this->assertSame( 'Zed', $items[0]['app']['name'] );
+		$this->assertSame( 0, $items[0]['changes'] );
+
+		// The id has colons; the route must take it as typed.
+		$this->assertSame( 200, $this->call( 'DELETE', '/connections/' . $id )->get_status() );
+		$this->assertSame( array(), $this->call( 'GET', '/connections' )->get_data()['items'] );
+		$this->assertSame( 404, $this->call( 'DELETE', '/connections/' . $id )->get_status() );
+	}
+
 	public function test_app_names(): void {
 		$this->assertSame( 'cursor', Apps::key_for( 'Bagas laptop — Cursor + Claude Code (kantor)' ) );
 		$this->assertSame( 'claude-code', Apps::key_for( 'claude-code' ) );

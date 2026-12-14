@@ -1,5 +1,6 @@
 import { clsx } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
+import { __, sprintf } from '@wordpress/i18n';
 
 // Teach tailwind-merge our numeric font sizes, so "text-13 text-ink3" keeps both.
 const twMerge = extendTailwindMerge( {
@@ -48,5 +49,18 @@ export function boot() {
 			user: {},
 			enabled: true,
 		}
+	);
+}
+
+/** "title", "title and content", "title, content and slug". */
+export function listText( items ) {
+	if ( items.length < 2 ) {
+		return items[ 0 ] || '';
+	}
+	return sprintf(
+		/* translators: 1: list of items separated by commas, 2: the last item. */
+		__( '%1$s and %2$s', 'tetherpress' ),
+		items.slice( 0, -1 ).join( ', ' ),
+		items[ items.length - 1 ]
 	);
 }

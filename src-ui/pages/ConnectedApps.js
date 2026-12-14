@@ -135,7 +135,7 @@ export default function ConnectedApps() {
 
 	const disconnect = () => {
 		setBusy( true );
-		api( `/connections/${ encodeURIComponent( target.id ) }`, {
+		api( `/connections/${ target.id }`, {
 			method: 'DELETE',
 		} )
 			.then( () => {

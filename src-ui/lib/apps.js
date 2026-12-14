@@ -36,7 +36,7 @@ export function clientInfo() {
 		chatgpt: {
 			subtitle: __( 'Plus, Pro and Business plans', 'tetherpress' ),
 			lead: __(
-				'Works in ChatGPT on the web and the desktop app. About a minute.',
+				'Works in ChatGPT on the web and the desktop app. Takes a few minutes.',
 				'tetherpress'
 			),
 			host: 'chatgpt.com',

@@ -616,12 +616,13 @@ function SignIn( { client, onUseKey } ) {
 				</li>
 			</Card>
 			<p className="text-13 text-ink2">
-				{
-					/* translators: %s: app name. */ sprintf(
-						__( '%s can’t sign in?', 'tetherpress' ),
-						client.name
-					)
-				}{ ' ' }
+				{ client.key === 'other'
+					? __( 'App can’t sign in?', 'tetherpress' )
+					: sprintf(
+							/* translators: %s: app name. */
+							__( '%s can’t sign in?', 'tetherpress' ),
+							client.name
+					  ) }{ ' ' }
 				<button
 					type="button"
 					className="rounded font-semibold text-accent hover:text-accent-ink hover:underline"
@@ -819,15 +820,19 @@ function Manual( { client, username, onBack } ) {
 							className="rounded font-semibold text-accent hover:text-accent-ink hover:underline"
 							onClick={ onBack }
 						>
-							{
-								/* translators: %s: app name. */ sprintf(
-									__(
-										'Back to signing in with %s',
+							{ client.key === 'other'
+								? __(
+										'Back to the sign-in link',
 										'tetherpress'
-									),
-									client.name
-								)
-							}
+								  )
+								: sprintf(
+										/* translators: %s: app name. */
+										__(
+											'Back to signing in with %s',
+											'tetherpress'
+										),
+										client.name
+								  ) }
 						</button>
 					</p>
 				) }
@@ -840,15 +845,19 @@ function Manual( { client, username, onBack } ) {
 							className="h-4 w-4 animate-spin [animation-duration:1.4s]"
 							aria-hidden="true"
 						/>
-						{
-							/* translators: %s: app name. */ sprintf(
-								__(
-									'Waiting for %s to sign in…',
+						{ client.key === 'other'
+							? __(
+									'Waiting for the app to sign in…',
 									'tetherpress'
-								),
-								client.name
-							)
-						}
+							  )
+							: sprintf(
+									/* translators: %s: app name. */
+									__(
+										'Waiting for %s to sign in…',
+										'tetherpress'
+									),
+									client.name
+							  ) }
 					</span>
 				) }
 			</Card>

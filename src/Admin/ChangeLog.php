@@ -287,7 +287,7 @@ final class ChangeLog {
 			'detail'      => $desc['detail'],
 			'icon'        => $desc['icon'],
 			'object'      => $desc['object'],
-			'app'         => Apps::for_entry( $set ),
+			'app'         => self::app_of( $set, '' !== $undo_of ),
 			'user'        => array(
 				'id'   => $user_id,
 				'name' => (string) ( $set['user_name'] ?? '' ),
@@ -303,6 +303,24 @@ final class ChangeLog {
 			'day'         => Time::day( $created ),
 			'sort'        => Time::sortable( $created ),
 		);
+	}
+
+	/**
+	 * Which app made a change. An undo pressed in wp-admin has no app name, so it shows the person.
+	 *
+	 * @param array<string, mixed> $set     Journal::get() result.
+	 * @param bool                 $is_undo Whether the set is an undo.
+	 * @return array{key: string, name: string, color: string}
+	 */
+	private static function app_of( array $set, bool $is_undo ): array {
+		if ( $is_undo && '' === (string) ( $set['client'] ?? '' ) && '' !== (string) ( $set['user_name'] ?? '' ) ) {
+			return array(
+				'key'   => 'person',
+				'name'  => (string) $set['user_name'],
+				'color' => '#5B6170',
+			);
+		}
+		return Apps::for_entry( $set );
 	}
 
 	/**

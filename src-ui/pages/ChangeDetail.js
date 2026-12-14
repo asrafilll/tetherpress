@@ -3,7 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { TriangleAlert, RotateCcw, CircleAlert, Info } from 'lucide-react';
 import { useData } from '../lib/useData';
 import { wordDiff } from '../lib/diff';
-import { cn } from '../lib/utils';
+import { cn, listText } from '../lib/utils';
 import {
 	Card,
 	TypeIcon,
@@ -288,11 +288,7 @@ export default function ChangeDetail( { id } ) {
 					'A copy of the old %s',
 					'tetherpress'
 				),
-				fields
-					.map( ( f ) => f.label.toLowerCase() )
-					.join(
-						fields.length === 2 ? __( 'and', 'tetherpress' ) : ', '
-					)
+				listText( fields.map( ( f ) => f.label.toLowerCase() ) )
 			);
 		}
 		return __( 'A copy of everything it changed', 'tetherpress' );

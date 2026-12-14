@@ -124,9 +124,8 @@
 	cursor: default;
 }
 
-#tetherpress-root input[type='text'],
-#tetherpress-root input[type='search'],
-#tetherpress-root input[type='url'] {
+/* :where() keeps this reset weaker than the utility classes on our inputs. */
+#tetherpress-root :where( input[type='text'], input[type='search'], input[type='url'] ) {
 	background: transparent;
 	border: 0;
 	box-shadow: none;
