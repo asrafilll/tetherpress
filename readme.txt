@@ -21,7 +21,8 @@ Once connected, you can ask the AI app to do things on your site in plain words:
 TetherPress does not ask you to set up permissions. The AI app can use every ability on your site, including abilities added by other plugins. What keeps your site safe is the change history:
 
 * Every change is saved before it happens, with what it looked like before.
-* You can undo any change from the Activity screen, or ask the AI app to undo it.
+* You can undo a change from the Activity screen, or ask the AI app to undo it.
+* The few actions that cannot be undone, such as clearing a cache, are marked "No undo" in Activity.
 * Posts an AI app created go to the trash on undo. Nothing is deleted for good.
 * An AI app can try a change first (a "dry run") and show you the before and after without saving it.
 
@@ -35,12 +36,12 @@ TetherPress does not ask you to set up permissions. The AI app can use every abi
 
 * Paste your site's address into the AI app and sign in with your WordPress account. No passwords to copy, no config files.
 * Claude has a one-click "Add to Claude" button on the TetherPress → Connect screen.
-* For apps that cannot sign in yet, TetherPress shows a ready-to-copy setup with an application password.
+* Apps that cannot sign in this way can still connect with an application password (a "key").
 
 **Built for ordinary sites.**
 
 * Works on bare WordPress 6.9 and newer, on shared hosting.
-* A Health check finds common hosting problems (for example a server that removes the login header) and tells you how to fix them.
+* A Health check finds common hosting problems (for example a server that removes the sign-in header) and fixes most of them for you.
 * Support for popular page builders, SEO and translation plugins comes as plugin packs that turn on only when that plugin is active.
 
 **No lock-in.**
@@ -59,7 +60,7 @@ Source code and issue tracker: https://github.com/asrafilll/tetherpress
 4. Pick your AI app and follow the steps on screen. For most apps you paste your site's MCP address, which looks like https://example.com/wp-json/mcp/tetherpress, and then sign in with your WordPress account.
 5. Ask the AI app something simple, like "What is the name of my WordPress site?", to check that it works.
 
-If the connection fails, open TetherPress → Health check. It tests the things that usually go wrong and explains how to fix each one.
+If the connection fails, run the Health check from the TetherPress Home screen. It tests the things that usually go wrong and explains how to fix each one.
 
 Step-by-step guides for each AI app are in the documentation: https://github.com/asrafilll/tetherpress/tree/main/docs/guide
 
@@ -75,19 +76,21 @@ TetherPress itself sends nothing anywhere. There is no phone-home, no tracking a
 
 = Can I undo what the AI app did? =
 
-Yes. Every change made through TetherPress is saved with its previous state. Open TetherPress → Activity, pick the change and choose Undo. You can also ask the AI app to undo it. If someone edited the same item after the AI app did, TetherPress tells you before it undoes anything.
+Yes. Every change made through TetherPress is saved with its previous state. Open TetherPress → Activity, pick the change and choose "Undo this change". You can also ask the AI app to undo it. If someone edited the same item after the AI app did, TetherPress tells you before it undoes anything.
+
+A few actions cannot be undone because there is nothing to put back, for example clearing a cache or sending an email through another plugin. Activity marks these "No undo".
 
 = Can I stop the AI app from doing certain things? =
 
-Yes. TetherPress → Abilities lists everything an AI app can do on your site. Turn off any ability you do not want used. To stop all AI access at once, use the pause switch on the TetherPress home screen.
+Yes. TetherPress → Abilities lists everything an AI app can do on your site. Turn off any ability you do not want used. To stop all AI access at once, turn off "AI access" under TetherPress → Settings. Your connections stay saved, so you can turn it back on later.
 
 = Who can connect an AI app? =
 
-Any logged-in user can connect an AI app to their own account. The AI app can only do what that user is allowed to do in WordPress. An editor's AI app cannot change settings that need an administrator.
+You choose this under TetherPress → Settings → "Who can connect AI apps". An AI app gets the same rights as the person who connected it, so an editor's AI app cannot change settings that need an administrator.
 
 = What if my host blocks it? =
 
-Some hosts remove the login header that AI apps send, or security plugins turn off application passwords. Open TetherPress → Health check. It finds these problems and shows the fix, often a short snippet for your .htaccess file or a setting to change in your security plugin.
+Some hosts remove the sign-in header that AI apps send, or security plugins turn off application passwords. Run the Health check from the TetherPress Home screen. It finds these problems and shows the fix. For the removed header it can add one line to your .htaccess file for you, and remove it again if you want.
 
 = Does it work on a site on my own computer? =
 
@@ -95,7 +98,7 @@ Apps that run on your computer, such as Claude Code, Cursor or VS Code, can reac
 
 = Does it work with page builders, SEO or translation plugins? =
 
-Yes. Any plugin that registers abilities with the WordPress Abilities API works right away. For popular plugins that do not do this yet, TetherPress includes plugin packs. A pack turns on only when its plugin is active, and you can switch packs off under TetherPress → Settings.
+Yes. Any plugin that registers abilities with the WordPress Abilities API works right away. For popular plugins that do not do this yet, TetherPress includes plugin packs. A pack turns on only when its plugin is active, and you can switch packs off under TetherPress → Settings → Plugin support.
 
 = Does it cost anything? =
 
@@ -107,14 +110,14 @@ Deleting TetherPress from the Plugins screen removes its database tables (change
 
 == Screenshots ==
 
-1. Home: what needs your attention and the latest changes, with the switch that pauses all AI access.
+1. Home: what needs your attention and the latest changes, each with an Undo button.
 2. Connect an AI: pick your app, then copy the address or use "Add to Claude".
 3. Sign-in page: the AI app asks to connect, and you allow it with your WordPress account.
 4. Activity: every change an AI app made, newest first.
 5. Change detail: before and after, with the Undo button.
 6. Abilities: everything an AI app can do on your site, each with its own off switch.
 7. Connected apps: the AI apps that can reach your site, and a way to disconnect each one.
-8. Settings: general options and plugin packs.
+8. Settings: pause all AI access and choose who can connect AI apps.
 9. Health check: tests for common hosting problems, with a fix for each.
 
 == Changelog ==

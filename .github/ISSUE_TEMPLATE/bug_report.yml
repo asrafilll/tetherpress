@@ -55,7 +55,7 @@ body:
     id: health
     attributes:
       label: Health check report
-      description: In WordPress, open TetherPress → Health check, choose "Copy report", and paste it here. It contains no passwords.
+      description: In WordPress, run the TetherPress Health check (from the TetherPress Home screen), copy the results and paste them here. Leave out anything private.
       render: text
   - type: input
     id: versions

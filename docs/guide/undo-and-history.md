@@ -1,0 +1,58 @@
+# Undo and history
+
+TetherPress saves every change an AI app makes, together with what it looked like before. You can see each change and undo it.
+
+## See what changed
+
+- **TetherPress → Home** shows the latest changes and anything that needs your attention.
+- **TetherPress → Activity** lists every AI action on the site, newest first. Each line shows what was done, which app did it, and when.
+
+Open a change to see its details:
+
+- the before and after, with removed words in red and added words in green
+- who asked for it, and in which app
+- what the AI app said about the change
+- what TetherPress saved before the change
+
+## Undo a change
+
+1. Open the change in **TetherPress → Activity** (or press **Undo** next to it on the Home screen).
+2. Press **Undo this change** and confirm.
+
+The item goes back to how it was before the AI app changed it. A change can touch several things at once, for example the alt text of 23 images. Undo puts all of them back together.
+
+If you undo something by mistake, open the same change again and redo it.
+
+### When someone edited it afterwards
+
+If a person or another app changed the same item after the AI app did, TetherPress tells you before it undoes anything. Undoing the AI change would also remove that later edit, so check the item first. The Home screen shows these cases under **Needs you**.
+
+### Posts the AI app created
+
+Undoing a created post or page moves it to the trash. Nothing is deleted for good, so you can still restore it from **Posts → Trash**.
+
+## Ask the AI app to undo
+
+You can also undo in the chat:
+
+> Undo the last change you made on my site.
+
+> Show me the changes you made today, then undo the one on the About page.
+
+The AI app can list recent changes and undo them by their change number. Each change it makes comes back with that number.
+
+## Preview before changing
+
+Every change can be tried first without saving it. Ask the AI app:
+
+> Show me what you would change on the About page, but do not save it yet.
+
+It gets the before and after back and can show them to you. Nothing is saved until you tell it to go ahead.
+
+## What cannot be undone
+
+Some actions have nothing to put back, for example clearing a cache or sending an email through another plugin. Activity marks these **No undo**. A failed action is marked **Failed**; nothing changed, and the details say why.
+
+## How long history is kept
+
+The options for the change history are under **TetherPress → Settings → History**. If you delete TetherPress from the Plugins screen, its history and activity log are deleted with it. Your posts and pages stay as they are.
