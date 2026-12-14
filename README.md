@@ -16,6 +16,14 @@ It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Cod
 
 Core tools: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `list-changes`, `undo`. Every other public ability on the site is reachable through the standard discover / get-info / execute tools.
 
+## Guides
+
+- [Getting started](docs/guide/getting-started.md): install the plugin and connect your first AI app
+- Connect your app: [Claude](docs/guide/claude.md) (web, desktop, phone, Claude Code) · [ChatGPT](docs/guide/chatgpt.md) · [Cursor](docs/guide/cursor.md) · [VS Code / Copilot](docs/guide/vscode.md) · [Codex](docs/guide/codex.md) · [Gemini CLI](docs/guide/gemini.md) · [Other MCP apps](docs/guide/other-mcp-clients.md)
+- [Undo and history](docs/guide/undo-and-history.md)
+- [Turning things off](docs/guide/turning-things-off.md)
+- [Troubleshooting](docs/guide/troubleshooting.md)
+
 ## How it is built
 
 - WordPress core [Abilities API](https://developer.wordpress.org/apis/abilities-api/) (WordPress 6.9).
@@ -82,6 +90,17 @@ npx @wordpress/env@10 start
 bin/check            # php -l, coding standards, static analysis, unit tests
 bin/smoke.sh         # end-to-end checks: MCP, REST, the off switches and the OAuth sign-in flow
 ```
+
+## Release
+
+```sh
+bin/bump-version.sh 1.2.0   # version strings + CHANGELOG.md
+bin/make-pot.sh             # languages/tetherpress.pot
+bin/build-zip.sh            # dist/tetherpress-<version>.zip
+bin/test-zip.sh             # install the zip into a throwaway WordPress and call initialize
+```
+
+Pushing a `v*` tag on `main` builds the zip and attaches it to a GitHub Release. Full steps: [docs/release-checklist.md](docs/release-checklist.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 
