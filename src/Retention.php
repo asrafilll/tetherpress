@@ -60,8 +60,8 @@ final class Retention {
 		foreach ( array_keys( $done ) as $name ) {
 			$table = Install::table( $name );
 			do {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin table name from $wpdb->prefix.
-				$deleted = $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s LIMIT %d", $cutoff, self::BATCH ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin table name from $wpdb->prefix.
+				$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s LIMIT %d', $table, $cutoff, self::BATCH ) );
 				$deleted = is_int( $deleted ) ? $deleted : 0;
 
 				$done[ $name ] += $deleted;

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T15:04:23+00:00\n"
-"Project-Id-Version: TetherPress 1.0.0\n"
+"POT-Creation-Date: 2026-12-21T04:18:53+00:00\n"
+"Project-Id-Version: TetherPress 1.0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/asrafilll/tetherpress/issues\n"
 "X-Domain: tetherpress\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -33,7 +33,7 @@ msgstr ""
 
 #. Description of the plugin
 #: tetherpress.php:5
-msgid "Open-source MCP server for WordPress. Any AI agent can work on your site with scoped access, a full change history and one-call undo."
+msgid "Open-source MCP server for WordPress. Any AI app can work on your site, with a full change history and one-call undo."
 msgstr ""
 
 #. Author of the plugin
@@ -1138,33 +1138,33 @@ msgid "TetherPress is missing its admin files. Run \"npm install && npm run buil
 msgstr ""
 
 #. translators: %s: what was undone, e.g. Edited page “About us”.
-#: src/Admin/ChangeLog.php:271
+#: src/Admin/ChangeLog.php:272
 #, php-format
 msgid "Undid: %s"
 msgstr ""
 
-#: src/Admin/ChangeLog.php:271
+#: src/Admin/ChangeLog.php:272
 msgid "Undid a change"
 msgstr ""
 
-#: src/Admin/ChangeLog.php:467
 #: src/Admin/ChangeLog.php:468
+#: src/Admin/ChangeLog.php:469
 msgid "(none)"
 msgstr ""
 
-#: src/Admin/ChangeLog.php:467
+#: src/Admin/ChangeLog.php:468
 msgid "(a password)"
 msgstr ""
 
-#: src/Admin/ChangeLog.php:468
+#: src/Admin/ChangeLog.php:469
 msgid "(a new password)"
 msgstr ""
 
-#: src/Admin/ChangeLog.php:571
+#: src/Admin/ChangeLog.php:572
 msgid "This change hasn’t been undone, so there is nothing to redo."
 msgstr ""
 
-#: src/Admin/ChangeLog.php:578
+#: src/Admin/ChangeLog.php:579
 msgid "This change doesn’t exist anymore. It may be older than your history setting."
 msgstr ""
 
@@ -1230,7 +1230,7 @@ msgid "item #%d"
 msgstr ""
 
 #: src/Admin/Describe.php:62
-#: src/JournalTypes.php:226
+#: src/JournalTypes.php:227
 msgid "(no title)"
 msgstr ""
 
@@ -1621,7 +1621,7 @@ msgstr ""
 #: build/index.js:1
 #: build/index.js:2
 #: src-ui/components/Header.js:55
-#: src-ui/pages/Abilities.js:399
+#: src-ui/pages/Abilities.js:402
 msgid "Abilities"
 msgstr ""
 
@@ -1748,7 +1748,7 @@ msgstr ""
 
 #: src/Admin/Todos.php:36
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:478
+#: src-ui/pages/Abilities.js:481
 msgid "Turn back on"
 msgstr ""
 
@@ -2016,7 +2016,7 @@ msgstr ""
 
 #: src/Gate.php:159
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:470
+#: src-ui/pages/Abilities.js:473
 msgid "AI access is paused."
 msgstr ""
 
@@ -2297,66 +2297,66 @@ msgstr ""
 msgid "The change history is incomplete, so nothing was changed."
 msgstr ""
 
-#: src/Journal.php:736
+#: src/Journal.php:737
 msgid "No change with that id. Call tetherpress/list-changes to see recent changes and their ids."
 msgstr ""
 
-#: src/Journal.php:739
+#: src/Journal.php:740
 msgid "That change was already undone. tetherpress/list-changes shows it with its redo id, if you want it back."
 msgstr ""
 
-#: src/Journal.php:742
+#: src/Journal.php:743
 msgid "Only an administrator can undo another user's changes."
 msgstr ""
 
-#: src/Journal.php:760
+#: src/Journal.php:761
 msgid "You cannot undo this change. Ask an administrator to do it."
 msgstr ""
 
-#: src/Journal.php:763
+#: src/Journal.php:764
 msgid "Only an administrator can undo this kind of change. Ask one to undo it."
 msgstr ""
 
 #. translators: %s: list of changed objects.
-#: src/Journal.php:778
+#: src/Journal.php:779
 #, php-format
 msgid "Changed since: %s. Undo would overwrite those later edits. Pass force=true to undo anyway, or only=[...] to undo just the parts that did not change."
 msgstr ""
 
-#: src/Journal.php:807
+#: src/Journal.php:808
 msgid "That change was already undone, or is being undone right now. Call tetherpress/list-changes to check."
 msgstr ""
 
 #. translators: %s: object label.
-#: src/Journal.php:836
+#: src/Journal.php:837
 #, php-format
 msgid "%s no longer exists."
 msgstr ""
 
 #. translators: %s: object label.
-#: src/Journal.php:845
+#: src/Journal.php:846
 #, php-format
 msgid "Could not restore %s."
 msgstr ""
 
 #. translators: %s: object label.
-#: src/Journal.php:864
+#: src/Journal.php:865
 #, php-format
 msgid "%s did not go back to its earlier state (WordPress or another plugin changed it on save), so nothing was undone."
 msgstr ""
 
 #. translators: %s: list of names.
-#: src/Journal.php:955
+#: src/Journal.php:956
 #, php-format
 msgid "Not part of this change: %s. Use post field names (like title) or row ids from the change details."
 msgstr ""
 
-#: src/Journal.php:958
+#: src/Journal.php:959
 msgid "Nothing in this change matches what you asked to undo."
 msgstr ""
 
 #. translators: %d: number of other objects.
-#: src/Journal.php:1020
+#: src/Journal.php:1021
 #, php-format
 msgid "and %d more"
 msgid_plural "and %d more"
@@ -2365,8 +2365,8 @@ msgstr[1] ""
 
 #. translators: %d: post id.
 #: src/JournalTypes.php:98
-#: src/JournalTypes.php:143
-#: src/JournalTypes.php:255
+#: src/JournalTypes.php:144
+#: src/JournalTypes.php:256
 #: src/Packs/Polylang.php:618
 #, php-format
 msgid "Post %d no longer exists, so this change cannot be undone."
@@ -2378,39 +2378,39 @@ msgstr ""
 msgid "You cannot change post %d. Ask an administrator to do it."
 msgstr ""
 
-#: src/JournalTypes.php:138
+#: src/JournalTypes.php:139
 msgid "The saved post state is unreadable."
 msgstr ""
 
-#: src/JournalTypes.php:182
+#: src/JournalTypes.php:183
 msgid "Could not write the post back."
 msgstr ""
 
-#: src/JournalTypes.php:202
+#: src/JournalTypes.php:203
 msgid "Could not move the post to the trash."
 msgstr ""
 
 #. translators: %d: post id.
-#: src/JournalTypes.php:222
+#: src/JournalTypes.php:223
 #, php-format
 msgid "Post #%d"
 msgstr ""
 
 #. translators: 1: content type, like Page. 2: title.
 #. translators: 1: taxonomy, like Category. 2: term name.
-#: src/JournalTypes.php:228
+#: src/JournalTypes.php:229
 #: src/JournalTypes.php:484
 #, php-format
 msgid "%1$s “%2$s”"
 msgstr ""
 
 #. translators: 1: custom field name. 2: object it belongs to.
-#: src/JournalTypes.php:243
+#: src/JournalTypes.php:244
 #, php-format
 msgid "Field “%1$s” on %2$s"
 msgstr ""
 
-#: src/JournalTypes.php:258
+#: src/JournalTypes.php:259
 msgid "You cannot change this field. Ask an administrator to do it."
 msgstr ""
 
@@ -2543,7 +2543,7 @@ msgstr ""
 msgid "App keys are turned off on this site. Use the sign-in link instead."
 msgstr ""
 
-#: src/OAuth/Connections.php:154
+#: src/OAuth/Connections.php:155
 msgid "Deleted user"
 msgstr ""
 
@@ -3673,14 +3673,14 @@ msgstr ""
 
 #: build/index.js:1
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:544
+#: src-ui/pages/Abilities.js:547
 #: src-ui/pages/Home.js:67
 msgid "Dismiss"
 msgstr ""
 
 #: build/index.js:1
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:231
+#: src-ui/pages/Abilities.js:234
 #: src-ui/pages/Activity.js:175
 #: src-ui/pages/ChangeDetail.js:198
 #: src-ui/pages/ConnectedApps.js:190
@@ -3690,7 +3690,7 @@ msgstr ""
 
 #: build/index.js:1
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:383
+#: src-ui/pages/Abilities.js:386
 #: src-ui/pages/Home.js:159
 msgid "AI access is back on."
 msgstr ""
@@ -3814,7 +3814,7 @@ msgstr ""
 #. translators: %s: number.
 #: build/index.js:1
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:613
+#: src-ui/pages/Abilities.js:616
 #: src-ui/pages/Activity.js:373
 #, js-format
 msgid "%s change"
@@ -3846,14 +3846,14 @@ msgstr ""
 
 #: build/index.js:1
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:746
+#: src-ui/pages/Abilities.js:749
 #: src-ui/pages/Activity.js:337
 msgid "Nothing matches these filters"
 msgstr ""
 
 #: build/index.js:1
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:761
+#: src-ui/pages/Abilities.js:764
 #: src-ui/pages/Activity.js:346
 msgid "Clear filters"
 msgstr ""
@@ -4172,7 +4172,7 @@ msgstr ""
 #. translators: 1: on, 2: total.
 #: build/index.js:2
 #: src-ui/pages/Abilities.js:99
-#: src-ui/pages/Abilities.js:577
+#: src-ui/pages/Abilities.js:580
 #, js-format
 msgid "%1$s of %2$s on"
 msgstr ""
@@ -4189,73 +4189,73 @@ msgstr ""
 
 #. translators: %s: group or plugin name.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:187
+#: src-ui/pages/Abilities.js:190
 #, js-format
 msgid "Everything in %s"
 msgstr ""
 
 #. translators: %s: ability.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:325
+#: src-ui/pages/Abilities.js:328
 #, js-format
 msgid "“%s” is on."
 msgstr ""
 
 #. translators: %s: ability.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:332
+#: src-ui/pages/Abilities.js:335
 #, js-format
 msgid "“%s” is off. AI apps can’t use it now."
 msgstr ""
 
 #. translators: %s: plugin.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:347
+#: src-ui/pages/Abilities.js:350
 #, js-format
 msgid "Everything in %s is on."
 msgstr ""
 
 #. translators: %s: plugin.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:354
+#: src-ui/pages/Abilities.js:357
 #, js-format
 msgid "Everything in %s is off. AI apps can’t use it now."
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:368
+#: src-ui/pages/Abilities.js:371
 msgid "Everything is on again."
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:369
+#: src-ui/pages/Abilities.js:372
 msgid "Everything is off. AI apps can still connect, but can’t do anything."
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:400
+#: src-ui/pages/Abilities.js:403
 msgid "What AI apps can do on your site. Everything starts on. Switch off anything you’d rather they didn’t touch."
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:414
+#: src-ui/pages/Abilities.js:417
 msgid "Turn all on"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:418
-#: src-ui/pages/Abilities.js:776
+#: src-ui/pages/Abilities.js:421
+#: src-ui/pages/Abilities.js:779
 msgid "Turn all off"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:472
+#: src-ui/pages/Abilities.js:475
 msgid "AI apps can’t do anything right now. These switches apply when you turn access back on."
 msgstr ""
 
 #. translators: 1: plugin, 2: number.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:495
+#: src-ui/pages/Abilities.js:498
 #, js-format
 msgid "%1$s added %2$s new thing AI apps can do"
 msgid_plural "%1$s added %2$s new things AI apps can do"
@@ -4263,28 +4263,28 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:506
+#: src-ui/pages/Abilities.js:509
 msgid "They’re on, like everything else. Turn off any you’d rather AI apps didn’t use."
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:537
+#: src-ui/pages/Abilities.js:540
 msgid "Review them"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:552
+#: src-ui/pages/Abilities.js:555
 msgid "All abilities are off"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:554
+#: src-ui/pages/Abilities.js:557
 msgid "AI apps can still connect, but they can’t read or change anything. Turn things back on one by one, or all at once."
 msgstr ""
 
 #. translators: 1: on, 2: total.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:563
+#: src-ui/pages/Abilities.js:566
 #, js-format
 msgid "%1$s of %2$s ability is on"
 msgid_plural "%1$s of %2$s abilities are on"
@@ -4293,88 +4293,88 @@ msgstr[1] ""
 
 #. translators: %s: number.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:603
+#: src-ui/pages/Abilities.js:606
 #, js-format
 msgid "%s read"
 msgstr ""
 
 #. translators: %s: number.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:623
+#: src-ui/pages/Abilities.js:626
 #, js-format
 msgid "%s delete"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:650
-#: src-ui/pages/Abilities.js:651
+#: src-ui/pages/Abilities.js:653
+#: src-ui/pages/Abilities.js:654
 msgid "Search abilities"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:657
+#: src-ui/pages/Abilities.js:660
 msgid "Plugin"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:663
+#: src-ui/pages/Abilities.js:666
 msgid "All plugins"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:673
+#: src-ui/pages/Abilities.js:676
 msgid "On or off"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:679
+#: src-ui/pages/Abilities.js:682
 msgid "On and off"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:681
+#: src-ui/pages/Abilities.js:684
 msgid "Only on"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:684
+#: src-ui/pages/Abilities.js:687
 msgid "Only off"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:706
+#: src-ui/pages/Abilities.js:709
 msgid "Close all groups"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:707
+#: src-ui/pages/Abilities.js:710
 msgid "Open all groups"
 msgstr ""
 
 #. translators: %s: search text.
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:740
+#: src-ui/pages/Abilities.js:743
 #, js-format
 msgid "Nothing matches “%s”"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:760
+#: src-ui/pages/Abilities.js:763
 msgid "Clear search"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:765
+#: src-ui/pages/Abilities.js:768
 msgid "Try one word, like “order” or “delete”."
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:775
+#: src-ui/pages/Abilities.js:778
 msgid "Turn everything off?"
 msgstr ""
 
 #: build/index.js:2
-#: src-ui/pages/Abilities.js:781
+#: src-ui/pages/Abilities.js:784
 msgid "AI apps stay connected, but they can’t read or change anything until you turn things back on here. To stop everything for a while, you can also pause AI access in Settings."
 msgstr ""
 

@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace TetherPress\OAuth;
 
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin tables named from $wpdb->prefix; values are always prepared.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin tables named from $wpdb->prefix; values are always prepared.
 
 use WP_Error;
 
@@ -119,14 +119,14 @@ final class Clients {
 			return self::from_metadata_document( $client_id );
 		}
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Schema::clients() . ' WHERE client_id = %s AND source = %s', $client_id, 'dcr' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE client_id = %s AND source = %s', Schema::clients(), $client_id, 'dcr' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return $row ? self::shape( $row ) : null;
 	}
 
 	/** Display name for a client id, from the table (works after the client went away). */
 	public static function name( string $client_id ): string {
 		global $wpdb;
-		$name = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT client_name FROM ' . Schema::clients() . ' WHERE client_id = %s', $client_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$name = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT client_name FROM %i WHERE client_id = %s', Schema::clients(), $client_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( '' !== $name ) {
 			return $name;
 		}
@@ -199,14 +199,14 @@ final class Clients {
 
 	public static function count_unused(): int {
 		global $wpdb;
-		return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . Schema::clients() . " WHERE authorized IS NULL AND source = 'dcr'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE authorized IS NULL AND source = 'dcr'", Schema::clients() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/** Deletes clients that were registered but never approved within 24 hours. */
 	public static function cleanup(): void {
 		global $wpdb;
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - self::UNUSED_TTL );
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . Schema::clients() . ' WHERE authorized IS NULL AND created < %s', $cutoff ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE authorized IS NULL AND created < %s', Schema::clients(), $cutoff ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/**
@@ -311,7 +311,7 @@ final class Clients {
 			return;
 		}
 		global $wpdb;
-		$exists = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . Schema::clients() . ' WHERE client_id = %s', $client['client_id'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$exists = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE client_id = %s', Schema::clients(), $client['client_id'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$row    = array(
 			'client_name'   => $client['client_name'],
 			'client_uri'    => $client['client_uri'],

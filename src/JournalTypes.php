@@ -118,9 +118,10 @@ final class JournalTypes {
 	 */
 	public static function post_current( string $key ): ?array {
 		global $wpdb;
-		$fields = implode( ', ', array_merge( self::POST_FIELDS, self::POST_INFO_FIELDS ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Column list is a class constant.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT {$fields} FROM {$wpdb->posts} WHERE ID = %d", (int) $key ), ARRAY_A );
+		$columns = array_merge( self::POST_FIELDS, self::POST_INFO_FIELDS );
+		$fields  = implode( ', ', array_fill( 0, count( $columns ), '%i' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One %i placeholder per column of a class constant.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT {$fields} FROM {$wpdb->posts} WHERE ID = %d", array_merge( $columns, array( (int) $key ) ) ), ARRAY_A );
 		return is_array( $row ) ? array_map( 'strval', $row ) : null;
 	}
 
@@ -289,8 +290,7 @@ final class JournalTypes {
 		$column = sanitize_key( $meta_type . '_id' );
 		$id_col = 'user' === $meta_type ? 'umeta_id' : 'meta_id';
 		$values = $wpdb->get_col(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core meta table and column names.
-			$wpdb->prepare( "SELECT meta_value FROM {$table} WHERE {$column} = %d AND meta_key = %s ORDER BY {$id_col}", $id, $meta_key )
+			$wpdb->prepare( 'SELECT meta_value FROM %i WHERE %i = %d AND meta_key = %s ORDER BY %i', $table, $column, $id, $meta_key, $id_col )
 		);
 		return $values ? array_map( 'strval', $values ) : null;
 	}

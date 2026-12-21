@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace TetherPress\OAuth;
 
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin tables named from $wpdb->prefix; values are always prepared.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin tables named from $wpdb->prefix; values are always prepared.
 
 use WP_Error;
 
@@ -150,7 +150,7 @@ final class Tokens {
 		if ( '' === $refresh ) {
 			return new WP_Error( 'invalid_request', __( 'refresh_token is missing.', 'tetherpress' ) );
 		}
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Schema::tokens() . ' WHERE refresh_hash = %s', self::hash( $refresh ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE refresh_hash = %s', Schema::tokens(), self::hash( $refresh ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( ! $row ) {
 			return new WP_Error( 'invalid_grant', __( 'The refresh token is not valid. Connect the app again.', 'tetherpress' ) );
 		}
@@ -199,7 +199,7 @@ final class Tokens {
 			return null;
 		}
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Schema::tokens() . ' WHERE access_hash = %s', self::hash( $token ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE access_hash = %s', Schema::tokens(), self::hash( $token ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( ! $row || self::ACTIVE !== (int) $row['revoked'] || strtotime( (string) $row['expires'] . ' UTC' ) < time() ) {
 			return null;
 		}
@@ -227,7 +227,7 @@ final class Tokens {
 		global $wpdb;
 		$hash = self::hash( $token );
 		$col  = str_starts_with( $token, 'tpr_' ) ? 'refresh_hash' : 'access_hash';
-		$row  = $wpdb->get_row( $wpdb->prepare( 'SELECT id, grant_id, client_id FROM ' . Schema::tokens() . " WHERE {$col} = %s", $hash ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$row  = $wpdb->get_row( $wpdb->prepare( 'SELECT id, grant_id, client_id FROM %i WHERE %i = %s', Schema::tokens(), $col, $hash ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( ! $row || ( '' !== $client_id && ! hash_equals( (string) $row['client_id'], $client_id ) ) ) {
 			return;
 		}
@@ -240,7 +240,7 @@ final class Tokens {
 
 	public static function revoke_grant( string $grant_id ): bool {
 		global $wpdb;
-		$count = $wpdb->query( $wpdb->prepare( 'UPDATE ' . Schema::tokens() . ' SET revoked = %d WHERE grant_id = %s', self::REVOKED, $grant_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$count = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET revoked = %d WHERE grant_id = %s', Schema::tokens(), self::REVOKED, $grant_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return (bool) $count;
 	}
 
@@ -248,6 +248,6 @@ final class Tokens {
 	public static function cleanup(): void {
 		global $wpdb;
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . Schema::tokens() . ' WHERE refresh_expires < %s', $cutoff ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE refresh_expires < %s', Schema::tokens(), $cutoff ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 }

@@ -130,8 +130,8 @@ final class WeeklyEmail {
 	public static function summary( int $since, int $until ): array {
 		global $wpdb;
 		$table = Install::table( 'changes' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin table from $wpdb->prefix; values prepared.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT client, COUNT(DISTINCT change_set) AS sets, COUNT(DISTINCT CASE WHEN undone_at IS NOT NULL THEN change_set END) AS undone FROM {$table} WHERE undo_of = '' AND created_at >= %s AND created_at <= %s GROUP BY client", gmdate( 'Y-m-d H:i:s', $since ), gmdate( 'Y-m-d H:i:s', $until ) ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin table from $wpdb->prefix; values prepared.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT client, COUNT(DISTINCT change_set) AS sets, COUNT(DISTINCT CASE WHEN undone_at IS NOT NULL THEN change_set END) AS undone FROM %i WHERE undo_of = '' AND created_at >= %s AND created_at <= %s GROUP BY client", $table, gmdate( 'Y-m-d H:i:s', $since ), gmdate( 'Y-m-d H:i:s', $until ) ), ARRAY_A );
 
 		// Merge rows that are the same app under different client names ("claude-ai", "Claude").
 		$apps = array();

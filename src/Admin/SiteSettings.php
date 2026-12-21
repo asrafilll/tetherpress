@@ -113,7 +113,7 @@ final class SiteSettings {
 		$count = ChangeLog::total();
 		foreach ( array( 'changes', 'audit' ) as $name ) {
 			$table = Install::table( $name );
-			$wpdb->query( "TRUNCATE TABLE {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin table named from $wpdb->prefix.
+			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Plugin table named from $wpdb->prefix.
 		}
 		return $count;
 	}
