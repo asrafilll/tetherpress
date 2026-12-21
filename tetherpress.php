@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       TetherPress
  * Plugin URI:        https://github.com/asrafilll/tetherpress
- * Description:       Open-source MCP server for WordPress. Any AI agent can work on your site with scoped access, a full change history and one-call undo.
- * Version:           1.0.0
+ * Description:       Open-source MCP server for WordPress. Any AI app can work on your site, with a full change history and one-call undo.
+ * Version:           1.0.1
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            Asrafil Rizal
@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TETHERPRESS_VERSION', '1.0.0' );
+define( 'TETHERPRESS_VERSION', '1.0.1' );
 define( 'TETHERPRESS_FILE', __FILE__ );
 define( 'TETHERPRESS_DIR', plugin_dir_path( __FILE__ ) );
 

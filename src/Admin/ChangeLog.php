@@ -201,14 +201,15 @@ final class ChangeLog {
 		$table   = Install::table( 'audit' );
 		$changes = Install::table( 'changes' );
 		$where   = array( '1 = %d' );
-		$args    = array( 1 );
+		$args    = array( $table, 1 );
 
 		$kinds = array( "a.status IN ('error','denied')" );
 		if ( ! $failed_only ) {
 			// Writes by other plugins' tools, unless that tool journaled its own change.
 			$kinds[] = "(a.status = 'done' AND a.tier <> 'read' AND a.ability NOT LIKE 'tetherpress/%%'
-				AND NOT EXISTS (SELECT 1 FROM {$changes} j WHERE j.ability = a.ability AND j.user_id = a.user_id
+				AND NOT EXISTS (SELECT 1 FROM %i j WHERE j.ability = a.ability AND j.user_id = a.user_id
 					AND j.created_at BETWEEN a.created_at - INTERVAL 2 SECOND AND a.created_at + INTERVAL 10 SECOND))";
+			$args[]  = $changes;
 			if ( Settings::show_reads() ) {
 				$kinds[] = "(a.status = 'done' AND a.tier = 'read')";
 			}
@@ -231,7 +232,7 @@ final class ChangeLog {
 			$where[] = '(a.ability LIKE %s OR a.detail LIKE %s OR a.input LIKE %s)';
 			array_push( $args, $like, $like, $like );
 		}
-		$sql = "FROM {$table} a WHERE " . implode( ' AND ', $where );
+		$sql = 'FROM %i a WHERE ' . implode( ' AND ', $where );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Plugin tables; fixed fragments with placeholders.
 		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) {$sql}", $args ) );
@@ -418,7 +419,7 @@ final class ChangeLog {
 		if ( str_starts_with( $id, 'a-' ) ) {
 			global $wpdb;
 			$table = Install::table( 'audit' );
-			$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", (int) substr( $id, 2 ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, (int) substr( $id, 2 ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			if ( ! is_array( $row ) || ( $scope && (int) $row['user_id'] !== $scope ) ) {
 				return self::not_found();
 			}

@@ -1,10 +1,10 @@
 === TetherPress ===
-Contributors: tetherpress
+Contributors: asrafildev
 Tags: mcp, ai, ai agent, claude, chatgpt
 Requires at least: 6.9
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ TetherPress does not ask you to set up permissions. The AI app can use every abi
 
 * Undo cannot take back what already left your database: emails WooCommerce or another plugin sent, files left on disk, or data another plugin created while it was active.
 * Advanced Custom Fields repeater and flexible content fields can be read, but not changed.
-* TetherPress is tested on WordPress 6.9. It has not been tested on WordPress 7.x yet.
+* TetherPress is tested on WordPress 6.9 and 7.2.
 
 **No lock-in.**
 
@@ -68,6 +68,8 @@ TetherPress is free and open source (GPLv2 or later). There is no account, no li
 TetherPress is built on the WordPress Abilities API (part of WordPress 6.9) and the official WordPress MCP Adapter.
 
 Source code and issue tracker: https://github.com/asrafilll/tetherpress
+
+The admin screens are a React app. The compiled JavaScript in the build/ folder is made from the readable source in the src-ui/ folder of the GitHub repository. To build it yourself, run npm ci and then npm run build.
 
 == Installation ==
 
@@ -80,6 +82,15 @@ Source code and issue tracker: https://github.com/asrafilll/tetherpress
 If the connection fails, run the Health check from the TetherPress Home screen. It tests the things that usually go wrong and explains how to fix each one.
 
 Step-by-step guides for each AI app are in the documentation: https://github.com/asrafilll/tetherpress/tree/main/docs/guide
+
+== External services ==
+
+TetherPress does not send data to any service of its own. It contacts other services only in these two cases:
+
+* **Signing in an AI app (OAuth).** When an AI app asks to connect, it gives TetherPress a web address that describes the app (an OAuth client metadata document), for example on claude.ai. TetherPress downloads that document once to read the app's name and allowed sign-in addresses, and saves it for a while. Nothing about your site is sent in this request. The data belongs to the AI app you are connecting, and that app's terms and privacy policy apply. For Claude: https://www.anthropic.com/legal/consumer-terms and https://www.anthropic.com/legal/privacy
+* **The "Add to Claude" button.** On the Connect screen, this button opens claude.ai in your browser. The link carries your site's name and its MCP address, so Claude can fill in the connector for you. Nothing is sent until you click the button. Claude's terms: https://www.anthropic.com/legal/consumer-terms and privacy policy: https://www.anthropic.com/legal/privacy
+
+The Health check also calls your own site (a loopback request) to test whether sign-in headers reach WordPress. That request stays on your site.
 
 == Frequently Asked Questions ==
 
@@ -143,6 +154,11 @@ Yes. Turn on "Email me a weekly summary" under TetherPress → Settings → Hist
 
 == Changelog ==
 
+= 1.0.1 =
+* Tested with WordPress 7.2.
+* Safer database queries: table names go through WordPress's own placeholder.
+* Readme: a new External services section explains the only two times TetherPress contacts another site.
+
 = 1.0.0 =
 * New: allow-all policy. Every ability is on by default, with no permission tiers or approval prompts.
 * New: off switches. Pause all AI access, or turn off single abilities.
@@ -159,12 +175,15 @@ Yes. Turn on "Email me a weekly summary" under TetherPress → Settings → Hist
 * Improved: the Abilities screen opens with each group closed, so it is easy to scan.
 * Improved: when an AI app hits a problem, the message tells it what to do next.
 * Fixed: the Health check no longer reports a failure when it simply could not test your site.
-* Known limits: undo cannot take back emails other plugins sent, files left on disk, or data a plugin created while it was active. ACF repeater and flexible content fields are read-only. Not yet tested on WordPress 7.x.
+* Known limits: undo cannot take back emails other plugins sent, files left on disk, or data a plugin created while it was active. ACF repeater and flexible content fields are read-only.
 
 = 0.1.0 =
 * First development release: MCP server, off switches, change journal, undo and core post tools.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Works with WordPress 7.2. No changes to how you use it.
 
 = 1.0.0 =
 First stable release: sign in with your WordPress account, undo and redo from Activity, a Health check, plugin packs and an optional weekly summary email.
