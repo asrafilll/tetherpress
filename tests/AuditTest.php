@@ -37,9 +37,11 @@ final class AuditTest extends TestCase {
 	}
 
 	public function test_exception_is_error(): void {
+		// WordPress 6.9 and 7.0 let the exception through; 7.1+ catch it and return a WP_Error.
 		try {
-			$this->run_ability( 'tetherpress-test/throw' );
-			$this->fail( 'Expected exception' );
+			$result = $this->run_ability( 'tetherpress-test/throw' );
+			$this->assertWPError( $result );
+			$this->assertStringContainsString( 'Boom', $result->get_error_message() );
 		} catch ( \RuntimeException $e ) {
 			$this->assertSame( 'Boom', $e->getMessage() );
 		}

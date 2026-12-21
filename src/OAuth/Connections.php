@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace TetherPress\OAuth;
 
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Plugin tables named from $wpdb->prefix; values are always prepared.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin tables named from $wpdb->prefix; values are always prepared.
 
 use WP_Application_Passwords;
 
@@ -91,8 +91,9 @@ final class Connections {
 				'SELECT grant_id, client_id, user_id, MIN(created) AS created, MAX(last_used) AS last_used,
 					SUM(CASE WHEN revoked = 0 AND refresh_expires > %s THEN 1 ELSE 0 END) AS live,
 					SUM(CASE WHEN revoked = 2 THEN 1 ELSE 0 END) AS ended
-				FROM ' . Schema::tokens() . ' GROUP BY grant_id, client_id, user_id ORDER BY created DESC', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$now
+				FROM %i GROUP BY grant_id, client_id, user_id ORDER BY created DESC',
+				$now,
+				Schema::tokens()
 			),
 			ARRAY_A
 		);

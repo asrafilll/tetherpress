@@ -74,12 +74,12 @@ final class Journal {
 	 */
 	public static function register_type( string $type, array $adapter ): void {
 		if ( ! preg_match( '/^[a-z0-9_\-:]{1,64}$/', $type ) || null !== JournalTypes::adapter( $type ) || in_array( $type, array( 'post', 'option', 'term' ), true ) || str_starts_with( $type, 'meta:' ) ) {
-			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Journal type "%s" is reserved or invalid.', $type ) ), '1.0.0' );
+			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Journal type "%s" is reserved or invalid.', $type ) ), '1.0.1' );
 			return;
 		}
 		foreach ( array( 'current', 'restore', 'remove', 'label' ) as $required ) {
 			if ( ! isset( $adapter[ $required ] ) || ! is_callable( $adapter[ $required ] ) ) {
-				_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Journal type "%1$s" needs a callable "%2$s".', $type, $required ) ), '1.0.0' );
+				_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Journal type "%1$s" needs a callable "%2$s".', $type, $required ) ), '1.0.1' );
 				return;
 			}
 		}
@@ -255,7 +255,7 @@ final class Journal {
 			}
 		}//end foreach
 
-		$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE change_set = %s", $cs->id() ) );
+		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE change_set = %s', $table, $cs->id() ) );
 		if ( count( $rows ) !== $count ) {
 			return new WP_Error( 'tetherpress_journal_failed', __( 'The change history is incomplete, so nothing was changed.', 'tetherpress' ) );
 		}
@@ -421,7 +421,7 @@ final class Journal {
 	private static function rows( string $change_id ): array {
 		global $wpdb;
 		$table = Install::table( 'changes' );
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE change_set = %s ORDER BY id ASC", $change_id ), ARRAY_A );
+		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE change_set = %s ORDER BY id ASC', $table, $change_id ), ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
 	}
 
@@ -465,22 +465,22 @@ final class Journal {
 		}
 		if ( isset( $filters['search'] ) && '' !== trim( (string) $filters['search'] ) ) {
 			$like    = '%' . $wpdb->esc_like( trim( (string) $filters['search'] ) ) . '%';
-			$where[] = "change_set IN (SELECT change_set FROM {$table} WHERE label LIKE %s OR object_key LIKE %s OR ability LIKE %s OR change_set = %s)";
-			array_push( $args, $like, $like, $like, trim( (string) $filters['search'] ) );
+			$where[] = 'change_set IN (SELECT change_set FROM %i WHERE label LIKE %s OR object_key LIKE %s OR ability LIKE %s OR change_set = %s)';
+			array_push( $args, $table, $like, $like, $like, trim( (string) $filters['search'] ) );
 		}
 
 		$per_page  = max( 1, min( 100, (int) ( $filters['per_page'] ?? 20 ) ) );
 		$page      = max( 1, (int) ( $filters['page'] ?? 1 ) );
 		$sql_where = implode( ' AND ', $where );
 
-		$total_sql = "SELECT COUNT(DISTINCT change_set) FROM {$table} WHERE {$sql_where}";
-		$total     = (int) $wpdb->get_var( $args ? $wpdb->prepare( $total_sql, $args ) : $total_sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Built from fixed fragments with placeholders.
+		$total_sql = "SELECT COUNT(DISTINCT change_set) FROM %i WHERE {$sql_where}";
+		$total     = (int) $wpdb->get_var( $wpdb->prepare( $total_sql, array_merge( array( $table ), $args ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Built from fixed fragments with placeholders.
 
 		$list_sql = "SELECT change_set, MAX(id) AS last_id, MAX(ability) AS ability, MAX(user_id) AS user_id, MAX(client) AS client,
 			MIN(created_at) AS created_at, MAX(undone_at) AS undone_at, MAX(undone_by) AS undone_by, MAX(redo_id) AS redo_id,
 			MAX(undo_of) AS undo_of, COUNT(*) AS objects, GROUP_CONCAT(label ORDER BY id SEPARATOR '\n') AS labels
-			FROM {$table} WHERE {$sql_where} GROUP BY change_set ORDER BY last_id DESC LIMIT %d OFFSET %d";
-		$rows     = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Built from fixed fragments with placeholders.
+			FROM %i WHERE {$sql_where} GROUP BY change_set ORDER BY last_id DESC LIMIT %d OFFSET %d";
+		$rows     = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( array( $table ), $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Built from fixed fragments with placeholders.
 
 		$items = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $r ) {
@@ -640,7 +640,8 @@ final class Journal {
 		$table = Install::table( 'changes' );
 		$later = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT change_set, user_id, created_at FROM {$table} WHERE object_type = %s AND object_id = %d AND object_key = %s AND id > %d ORDER BY id DESC LIMIT 1",
+				'SELECT change_set, user_id, created_at FROM %i WHERE object_type = %s AND object_id = %d AND object_key = %s AND id > %d ORDER BY id DESC LIMIT 1',
+				$table,
 				$row['object_type'],
 				(int) $row['object_id'],
 				$row['object_key'],
@@ -802,7 +803,7 @@ final class Journal {
 		// Atomic claim: only one request can flip undone_at from NULL.
 		$claimed_at = current_time( 'mysql', true );
 		$user       = get_current_user_id();
-		$claimed    = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET undone_at = %s, undone_by = %d WHERE change_set = %s AND undone_at IS NULL", $claimed_at, $user, $change_id ) );
+		$claimed    = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET undone_at = %s, undone_by = %d WHERE change_set = %s AND undone_at IS NULL', $table, $claimed_at, $user, $change_id ) );
 		if ( ! $claimed ) {
 			return new WP_Error( 'tetherpress_already_undone', __( 'That change was already undone, or is being undone right now. Call tetherpress/list-changes to check.', 'tetherpress' ), array( 'status' => 409 ) );
 		}
@@ -871,19 +872,19 @@ final class Journal {
 		);
 
 		if ( is_wp_error( $result ) ) {
-			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET undone_at = NULL, undone_by = 0 WHERE change_set = %s AND undone_at = %s AND undone_by = %d", $change_id, $claimed_at, $user ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET undone_at = NULL, undone_by = 0 WHERE change_set = %s AND undone_at = %s AND undone_by = %d', $table, $change_id, $claimed_at, $user ) );
 			return $result;
 		}
 
 		$redo_id = (string) $result['change_id'];
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET redo_id = %s WHERE change_set = %s", $redo_id, $change_id ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET redo_id = %s WHERE change_set = %s', $table, $redo_id, $change_id ) );
 
 		// Undoing an undo is a redo: the original change is active again and can be undone again.
 		$partial = (bool) $only;
 		$redone  = null;
 		if ( '' !== (string) $rows[0]['undo_of'] && ! $partial ) {
 			$redone = (string) $rows[0]['undo_of'];
-			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET undone_at = NULL, undone_by = 0 WHERE change_set = %s", $redone ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET undone_at = NULL, undone_by = 0 WHERE change_set = %s', $table, $redone ) );
 		}
 
 		$out = array(

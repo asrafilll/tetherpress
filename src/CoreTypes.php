@@ -181,9 +181,9 @@ final class CoreTypes {
 	 */
 	public static function comment_current( string $key ): ?array {
 		global $wpdb;
-		$fields = implode( ', ', self::COMMENT_FIELDS );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Column list is a class constant.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT {$fields} FROM {$wpdb->comments} WHERE comment_ID = %d", (int) $key ), ARRAY_A );
+		$fields = implode( ', ', array_fill( 0, count( self::COMMENT_FIELDS ), '%i' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One %i placeholder per column of a class constant.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT {$fields} FROM {$wpdb->comments} WHERE comment_ID = %d", array_merge( self::COMMENT_FIELDS, array( (int) $key ) ) ), ARRAY_A );
 		return is_array( $row ) ? array_map( 'strval', $row ) : null;
 	}
 

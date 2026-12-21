@@ -39,7 +39,8 @@ docker run --rm \
 	-v "$STAGE":/app -w /app \
 	composer:2 install --no-dev --optimize-autoloader --classmap-authoritative \
 	--no-interaction --no-progress --prefer-dist --quiet
-rm -f "$STAGE/composer.json" "$STAGE/composer.lock"
+# composer.json stays: Plugin Check and reviewers expect it next to vendor/.
+rm -f "$STAGE/composer.lock"
 # Docs and tests that ship inside dependencies are not needed at runtime.
 find "$STAGE/vendor" -type d \( -name tests -o -name .github -o -name docs \) -prune -exec rm -rf {} +
 
@@ -50,7 +51,7 @@ done
 if [ -f package.json ] && [ ! -f "$STAGE/build/index.js" ]; then
 	echo "package.json exists but build/index.js is missing (npm run build failed?)" >&2; exit 1
 fi
-for f in design tests bin docs node_modules src-ui .github .git .wp-env.json composer.json package.json; do
+for f in design tests bin docs node_modules src-ui .github .git .wp-env.json package.json; do
 	[ ! -e "$STAGE/$f" ] || { echo "Dev file leaked into build: $f" >&2; exit 1; }
 done
 stray_md=$(cd "$STAGE" && find . -maxdepth 1 -name '*.md')

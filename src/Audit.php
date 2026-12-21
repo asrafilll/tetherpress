@@ -495,10 +495,10 @@ final class Audit {
 		$page      = max( 1, (int) ( $filters['page'] ?? 1 ) );
 		$sql_where = implode( ' AND ', $where );
 
-		$count_sql = "SELECT COUNT(*) FROM {$table} WHERE {$sql_where}";
-		$total     = (int) $wpdb->get_var( $args ? $wpdb->prepare( $count_sql, $args ) : $count_sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed fragments with placeholders.
-		$list_sql  = "SELECT * FROM {$table} WHERE {$sql_where} ORDER BY id DESC LIMIT %d OFFSET %d";
-		$rows      = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed fragments with placeholders.
+		$count_sql = "SELECT COUNT(*) FROM %i WHERE {$sql_where}";
+		$total     = (int) $wpdb->get_var( $wpdb->prepare( $count_sql, array_merge( array( $table ), $args ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed fragments with placeholders.
+		$list_sql  = "SELECT * FROM %i WHERE {$sql_where} ORDER BY id DESC LIMIT %d OFFSET %d";
+		$rows      = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( array( $table ), $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed fragments with placeholders.
 
 		return array(
 			'items' => array_map( array( self::class, 'format' ), is_array( $rows ) ? $rows : array() ),
@@ -515,7 +515,7 @@ final class Audit {
 	public static function failures( int $since_ts ): array {
 		global $wpdb;
 		$table = Install::table( 'audit' );
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE status IN (%s, %s) AND created_at >= %s ORDER BY id DESC LIMIT 200", 'error', 'denied', gmdate( 'Y-m-d H:i:s', $since_ts ) ), ARRAY_A );
+		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE status IN (%s, %s) AND created_at >= %s ORDER BY id DESC LIMIT 200', $table, 'error', 'denied', gmdate( 'Y-m-d H:i:s', $since_ts ) ), ARRAY_A );
 		return array_map( array( self::class, 'format' ), is_array( $rows ) ? $rows : array() );
 	}
 
