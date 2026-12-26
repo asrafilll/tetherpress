@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest something TetherPress should do.
+description: Suggest something CordWP should do.
 labels: [enhancement]
 body:
   - type: textarea
@@ -13,7 +13,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: How could TetherPress help?
+      label: How could CordWP help?
       description: Your idea for how it could work, if you have one.
   - type: input
     id: plugin

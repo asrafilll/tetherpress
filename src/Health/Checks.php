@@ -5,26 +5,26 @@
  *
  * Results are cached for 10 minutes. The checks also appear in Tools › Site Health.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Health;
+namespace CordWP\Health;
 
-use TetherPress\Connect\Links;
-use TetherPress\OAuth\Auth;
-use TetherPress\OAuth\Discovery;
-use TetherPress\OAuth\Schema;
+use CordWP\Connect\Links;
+use CordWP\OAuth\Auth;
+use CordWP\OAuth\Discovery;
+use CordWP\OAuth\Schema;
 use WP_Error;
 use WP_REST_Server;
 
 final class Checks {
 
-	private const CACHE     = 'tetherpress_health';
+	private const CACHE     = 'cordwp_health';
 	private const CACHE_TTL = 10 * MINUTE_IN_SECONDS;
-	private const PROBE     = 'Bearer tp-health-check';
-	private const MARKER    = 'TetherPress';
+	private const PROBE     = 'Bearer cordwp-health-check';
+	private const MARKER    = 'CordWP';
 	private const MIN_PHP   = '8.1';
 	private const MIN_WP    = '6.9';
 
@@ -80,7 +80,7 @@ final class Checks {
 	 */
 	public static function fix( string $id ) {
 		if ( ! self::may_fix() ) {
-			return new WP_Error( 'tetherpress_forbidden', __( 'Only administrators can run fixes.', 'tetherpress' ), array( 'status' => 403 ) );
+			return new WP_Error( 'cordwp_forbidden', __( 'Only administrators can run fixes.', 'cordwp' ), array( 'status' => 403 ) );
 		}
 		switch ( $id ) {
 			case 'authorization_header':
@@ -88,12 +88,12 @@ final class Checks {
 				break;
 			case 'tables':
 				Schema::create();
-				delete_option( 'tetherpress_db_version' );
-				\TetherPress\Install::maybe_upgrade();
+				delete_option( 'cordwp_db_version' );
+				\CordWP\Install::maybe_upgrade();
 				$result = true;
 				break;
 			default:
-				$result = new WP_Error( 'tetherpress_unknown_fix', __( 'There is no automatic fix for this.', 'tetherpress' ), array( 'status' => 400 ) );
+				$result = new WP_Error( 'cordwp_unknown_fix', __( 'There is no automatic fix for this.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		delete_transient( self::CACHE );
 		return $result;
@@ -106,7 +106,7 @@ final class Checks {
 	 */
 	public static function unfix( string $id ) {
 		if ( 'authorization_header' !== $id ) {
-			return new WP_Error( 'tetherpress_unknown_fix', __( 'There is nothing to undo for this.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_unknown_fix', __( 'There is nothing to undo for this.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		$file = self::htaccess_path();
 		delete_transient( self::CACHE );
@@ -118,7 +118,7 @@ final class Checks {
 			return true;
 		}
 		if ( ! wp_is_writable( $file ) ) {
-			return new WP_Error( 'tetherpress_htaccess_not_writable', __( 'WordPress can’t edit .htaccess. Remove the TetherPress lines from it by hand.', 'tetherpress' ) );
+			return new WP_Error( 'cordwp_htaccess_not_writable', __( 'WordPress can’t edit .htaccess. Remove the CordWP lines from it by hand.', 'cordwp' ) );
 		}
 		$cleaned = (string) preg_replace( '/# BEGIN ' . self::MARKER . '\R.*?# END ' . self::MARKER . '\R*/s', '', $contents );
 		file_put_contents( $file, $cleaned, LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
@@ -149,7 +149,7 @@ final class Checks {
 
 	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function not_checked( string $id, string $title ): array {
-		return self::result( $id, 'warn', $title, __( 'Your site could not call itself, so this was not tested. Some hosts block this; it does not always mean apps can’t connect.', 'tetherpress' ) );
+		return self::result( $id, 'warn', $title, __( 'Your site could not call itself, so this was not tested. Some hosts block this; it does not always mean apps can’t connect.', 'cordwp' ) );
 	}
 
 	/**
@@ -186,37 +186,37 @@ final class Checks {
 	private static function check_rest(): array {
 		$r = self::loopback( rest_url() );
 		if ( 200 === $r['code'] && is_array( $r['json'] ) ) {
-			return self::result( 'rest_api', 'ok', __( 'AI apps can reach your site', 'tetherpress' ), __( 'The WordPress REST API answers.', 'tetherpress' ) );
+			return self::result( 'rest_api', 'ok', __( 'AI apps can reach your site', 'cordwp' ), __( 'The WordPress REST API answers.', 'cordwp' ) );
 		}
 		if ( 0 === $r['code'] ) {
 			// The site could not call itself (common in containers and behind some firewalls). That says nothing about outside apps.
-			return self::not_checked( 'rest_api', __( 'Couldn’t check whether AI apps can reach your site', 'tetherpress' ) );
+			return self::not_checked( 'rest_api', __( 'Couldn’t check whether AI apps can reach your site', 'cordwp' ) );
 		}
 		/* translators: %d: HTTP status code. */
-		$why = sprintf( __( 'Your site’s address for apps (/wp-json/) answered with error %d. A security plugin or your host may be blocking it. Allow /wp-json/ in that plugin, or ask your host.', 'tetherpress' ), $r['code'] );
-		return self::result( 'rest_api', 'fail', __( 'AI apps can’t reach your site', 'tetherpress' ), $why );
+		$why = sprintf( __( 'Your site’s address for apps (/wp-json/) answered with error %d. A security plugin or your host may be blocking it. Allow /wp-json/ in that plugin, or ask your host.', 'cordwp' ), $r['code'] );
+		return self::result( 'rest_api', 'fail', __( 'AI apps can’t reach your site', 'cordwp' ), $why );
 	}
 
 	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_authorization_header(): array {
 		$r = self::loopback( rest_url( Discovery::NS . '/health/auth-echo' ), array( 'Authorization' => self::PROBE ) );
 		if ( ! is_array( $r['json'] ) || ! array_key_exists( 'seen', $r['json'] ) ) {
-			return self::not_checked( 'authorization_header', __( 'Couldn’t check the sign-in header', 'tetherpress' ) );
+			return self::not_checked( 'authorization_header', __( 'Couldn’t check the sign-in header', 'cordwp' ) );
 		}
 		if ( true === $r['json']['seen'] ) {
-			return self::result( 'authorization_header', 'ok', __( 'Sign-in links work', 'tetherpress' ), __( 'The sign-in header reaches WordPress.', 'tetherpress' ) );
+			return self::result( 'authorization_header', 'ok', __( 'Sign-in links work', 'cordwp' ), __( 'The sign-in header reaches WordPress.', 'cordwp' ) );
 		}
 		if ( self::is_fixed( 'authorization_header' ) ) {
-			return self::result( 'authorization_header', 'fail', __( 'Your host removes the sign-in header', 'tetherpress' ), __( 'The .htaccess fix is in place but did not help. Ask your host to pass the Authorization header to PHP.', 'tetherpress' ) );
+			return self::result( 'authorization_header', 'fail', __( 'Your host removes the sign-in header', 'cordwp' ), __( 'The .htaccess fix is in place but did not help. Ask your host to pass the Authorization header to PHP.', 'cordwp' ) );
 		}
 		$can_fix = self::can_write_htaccess();
 		return self::result(
 			'authorization_header',
 			'fail',
-			__( 'Your host removes the sign-in header', 'tetherpress' ),
+			__( 'Your host removes the sign-in header', 'cordwp' ),
 			$can_fix
-				? __( 'Common on cheaper hosting. We can add one line to .htaccess to fix it, and remove it again if you want.', 'tetherpress' )
-				: __( 'Common on cheaper hosting. Ask your host to pass the Authorization header to PHP.', 'tetherpress' ),
+				? __( 'Common on cheaper hosting. We can add one line to .htaccess to fix it, and remove it again if you want.', 'cordwp' )
+				: __( 'Common on cheaper hosting. Ask your host to pass the Authorization header to PHP.', 'cordwp' ),
 			$can_fix ? 'authorization_header' : null
 		);
 	}
@@ -224,10 +224,10 @@ final class Checks {
 	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_application_passwords(): array {
 		if ( wp_is_application_passwords_available() ) {
-			return self::result( 'application_passwords', 'ok', __( 'App keys are available', 'tetherpress' ), __( 'Apps that can’t use a sign-in link can use an app key.', 'tetherpress' ) );
+			return self::result( 'application_passwords', 'ok', __( 'App keys are available', 'cordwp' ), __( 'Apps that can’t use a sign-in link can use an app key.', 'cordwp' ) );
 		}
 		if ( ! wp_is_application_passwords_supported() ) {
-			return self::result( 'application_passwords', 'warn', __( 'App keys need HTTPS', 'tetherpress' ), __( 'WordPress only allows app keys on sites that use HTTPS. Sign-in links still work.', 'tetherpress' ) );
+			return self::result( 'application_passwords', 'warn', __( 'App keys need HTTPS', 'cordwp' ), __( 'WordPress only allows app keys on sites that use HTTPS. Sign-in links still work.', 'cordwp' ) );
 		}
 		$plugin = self::plugin_disabling_app_passwords();
 		if ( '' !== $plugin ) {
@@ -235,56 +235,56 @@ final class Checks {
 				'application_passwords',
 				'warn',
 				/* translators: %s: plugin name. */
-				sprintf( __( '%s turns off app keys', 'tetherpress' ), $plugin ),
+				sprintf( __( '%s turns off app keys', 'cordwp' ), $plugin ),
 				/* translators: %s: plugin name. */
-				sprintf( __( 'Allow application passwords in %s, or connect with a sign-in link instead.', 'tetherpress' ), $plugin )
+				sprintf( __( 'Allow application passwords in %s, or connect with a sign-in link instead.', 'cordwp' ), $plugin )
 			);
 		}
-		return self::result( 'application_passwords', 'warn', __( 'App keys are turned off', 'tetherpress' ), __( 'Something on this site turns off application passwords. Sign-in links still work.', 'tetherpress' ) );
+		return self::result( 'application_passwords', 'warn', __( 'App keys are turned off', 'cordwp' ), __( 'Something on this site turns off application passwords. Sign-in links still work.', 'cordwp' ) );
 	}
 
 	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_oauth_rest(): array {
 		$r = self::loopback( Discovery::resource_metadata_url() );
 		if ( 200 === $r['code'] && is_array( $r['json'] ) && ! empty( $r['json']['authorization_servers'] ) ) {
-			return self::result( 'oauth_rest', 'ok', __( 'Sign-in details are published', 'tetherpress' ), __( 'Apps can find how to sign in.', 'tetherpress' ) );
+			return self::result( 'oauth_rest', 'ok', __( 'Sign-in details are published', 'cordwp' ), __( 'Apps can find how to sign in.', 'cordwp' ) );
 		}
 		if ( 0 === $r['code'] ) {
-			return self::not_checked( 'oauth_rest', __( 'Couldn’t check the sign-in details', 'tetherpress' ) );
+			return self::not_checked( 'oauth_rest', __( 'Couldn’t check the sign-in details', 'cordwp' ) );
 		}
-		return self::result( 'oauth_rest', 'fail', __( 'Apps can’t find how to sign in', 'tetherpress' ), __( 'The sign-in details did not load from the REST API.', 'tetherpress' ) );
+		return self::result( 'oauth_rest', 'fail', __( 'Apps can’t find how to sign in', 'cordwp' ), __( 'The sign-in details did not load from the REST API.', 'cordwp' ) );
 	}
 
 	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_oauth_well_known(): array {
 		$r = self::loopback( home_url( '/.well-known/oauth-protected-resource' ) );
 		if ( 200 === $r['code'] && is_array( $r['json'] ) && ! empty( $r['json']['resource'] ) ) {
-			return self::result( 'oauth_well_known', 'ok', __( 'Standard sign-in address works', 'tetherpress' ), __( 'The /.well-known/ address answers.', 'tetherpress' ) );
+			return self::result( 'oauth_well_known', 'ok', __( 'Standard sign-in address works', 'cordwp' ), __( 'The /.well-known/ address answers.', 'cordwp' ) );
 		}
 		if ( 0 === $r['code'] ) {
-			return self::not_checked( 'oauth_well_known', __( 'Couldn’t check the standard sign-in address', 'tetherpress' ) );
+			return self::not_checked( 'oauth_well_known', __( 'Couldn’t check the standard sign-in address', 'cordwp' ) );
 		}
 		$path = (string) wp_parse_url( home_url(), PHP_URL_PATH );
 		$why  = '' !== trim( $path, '/' )
-			? __( 'WordPress is in a subfolder, so the /.well-known/ address at the domain root is not ours. Most apps still find the sign-in through the REST address.', 'tetherpress' )
-			: __( 'Your host answers /.well-known/ itself. Most apps still find the sign-in through the REST address.', 'tetherpress' );
-		return self::result( 'oauth_well_known', 'warn', __( 'Standard sign-in address is blocked', 'tetherpress' ), $why );
+			? __( 'WordPress is in a subfolder, so the /.well-known/ address at the domain root is not ours. Most apps still find the sign-in through the REST address.', 'cordwp' )
+			: __( 'Your host answers /.well-known/ itself. Most apps still find the sign-in through the REST address.', 'cordwp' );
+		return self::result( 'oauth_well_known', 'warn', __( 'Standard sign-in address is blocked', 'cordwp' ), $why );
 	}
 
 	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_public(): array {
 		if ( Links::is_local_url( home_url() ) ) {
-			return self::result( 'public_site', 'warn', __( 'Your site is only on this computer', 'tetherpress' ), __( 'Claude and ChatGPT on the web can’t reach a local address. Apps on this computer (Cursor, VS Code, Claude Code) can.', 'tetherpress' ) );
+			return self::result( 'public_site', 'warn', __( 'Your site is only on this computer', 'cordwp' ), __( 'Claude and ChatGPT on the web can’t reach a local address. Apps on this computer (Cursor, VS Code, Claude Code) can.', 'cordwp' ) );
 		}
-		return self::result( 'public_site', 'ok', __( 'Your site is on the internet', 'tetherpress' ), __( 'Web apps like Claude and ChatGPT can reach it.', 'tetherpress' ) );
+		return self::result( 'public_site', 'ok', __( 'Your site is on the internet', 'cordwp' ), __( 'Web apps like Claude and ChatGPT can reach it.', 'cordwp' ) );
 	}
 
 	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
 	private static function check_permalinks(): array {
 		if ( Discovery::pretty_permalinks() ) {
-			return self::result( 'permalinks', 'ok', __( 'Permalinks are set', 'tetherpress' ), __( 'Clean addresses are on.', 'tetherpress' ) );
+			return self::result( 'permalinks', 'ok', __( 'Permalinks are set', 'cordwp' ), __( 'Clean addresses are on.', 'cordwp' ) );
 		}
-		return self::result( 'permalinks', 'warn', __( 'Plain permalinks are on', 'tetherpress' ), __( 'Some apps expect clean addresses. Pick any option except Plain in Settings › Permalinks.', 'tetherpress' ) );
+		return self::result( 'permalinks', 'warn', __( 'Plain permalinks are on', 'cordwp' ), __( 'Some apps expect clean addresses. Pick any option except Plain in Settings › Permalinks.', 'cordwp' ) );
 	}
 
 	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
@@ -293,12 +293,12 @@ final class Checks {
 		$wp  = (string) $wp_version;
 		$php = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
 		/* translators: 1: PHP version, 2: WordPress version. */
-		$title = sprintf( __( 'PHP %1$s and WordPress %2$s', 'tetherpress' ), $php, $wp );
+		$title = sprintf( __( 'PHP %1$s and WordPress %2$s', 'cordwp' ), $php, $wp );
 		if ( version_compare( PHP_VERSION, self::MIN_PHP, '>=' ) && version_compare( $wp, self::MIN_WP, '>=' ) ) {
-			return self::result( 'versions', 'ok', $title, __( 'Both are new enough.', 'tetherpress' ) );
+			return self::result( 'versions', 'ok', $title, __( 'Both are new enough.', 'cordwp' ) );
 		}
 		/* translators: 1: minimum PHP version, 2: minimum WordPress version. */
-		return self::result( 'versions', 'fail', $title, sprintf( __( 'TetherPress needs PHP %1$s and WordPress %2$s or newer.', 'tetherpress' ), self::MIN_PHP, self::MIN_WP ) );
+		return self::result( 'versions', 'fail', $title, sprintf( __( 'CordWP needs PHP %1$s and WordPress %2$s or newer.', 'cordwp' ), self::MIN_PHP, self::MIN_WP ) );
 	}
 
 	/** @return array{id:string, status:string, title:string, detail:string, fix:?string} */
@@ -306,15 +306,15 @@ final class Checks {
 		global $wpdb;
 		$ok = Schema::exists();
 		foreach ( array( 'changes', 'audit' ) as $name ) {
-			$table = \TetherPress\Install::table( $name );
+			$table = \CordWP\Install::table( $name );
 			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) !== $table ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$ok = false;
 			}
 		}
 		if ( $ok ) {
-			return self::result( 'tables', 'ok', __( 'History is being saved', 'tetherpress' ), __( 'TetherPress database tables are in place.', 'tetherpress' ) );
+			return self::result( 'tables', 'ok', __( 'History is being saved', 'cordwp' ), __( 'CordWP database tables are in place.', 'cordwp' ) );
 		}
-		return self::result( 'tables', 'fail', __( 'History can’t be saved', 'tetherpress' ), __( 'Some TetherPress database tables are missing.', 'tetherpress' ), 'tables' );
+		return self::result( 'tables', 'fail', __( 'History can’t be saved', 'cordwp' ), __( 'Some CordWP database tables are missing.', 'cordwp' ), 'tables' );
 	}
 
 	// ------------------------------------------------------------- .htaccess
@@ -348,10 +348,10 @@ final class Checks {
 	 */
 	private static function write_htaccess_block() {
 		if ( ! self::is_apache() ) {
-			return new WP_Error( 'tetherpress_not_apache', __( 'Your server doesn’t use .htaccess. Ask your host to pass the Authorization header to PHP.', 'tetherpress' ) );
+			return new WP_Error( 'cordwp_not_apache', __( 'Your server doesn’t use .htaccess. Ask your host to pass the Authorization header to PHP.', 'cordwp' ) );
 		}
 		if ( ! self::can_write_htaccess() ) {
-			return new WP_Error( 'tetherpress_htaccess_not_writable', __( 'WordPress can’t edit .htaccess on this server. Ask your host to pass the Authorization header to PHP.', 'tetherpress' ) );
+			return new WP_Error( 'cordwp_htaccess_not_writable', __( 'WordPress can’t edit .htaccess on this server. Ask your host to pass the Authorization header to PHP.', 'cordwp' ) );
 		}
 		require_once ABSPATH . 'wp-admin/includes/misc.php';
 		$file     = self::htaccess_path();
@@ -369,11 +369,11 @@ final class Checks {
 				'</IfModule>',
 			)
 		);
-		return $ok ? true : new WP_Error( 'tetherpress_htaccess_failed', __( 'Could not write .htaccess.', 'tetherpress' ) );
+		return $ok ? true : new WP_Error( 'cordwp_htaccess_failed', __( 'Could not write .htaccess.', 'cordwp' ) );
 	}
 
 	private static function may_fix(): bool {
-		return ( defined( 'WP_CLI' ) && WP_CLI ) || current_user_can( 'manage_options' ) || doing_action( 'deactivate_' . plugin_basename( TETHERPRESS_FILE ) );
+		return ( defined( 'WP_CLI' ) && WP_CLI ) || current_user_can( 'manage_options' ) || doing_action( 'deactivate_' . plugin_basename( CORDWP_FILE ) );
 	}
 
 	/** Finds the plugin that hooks wp_is_application_passwords_available(_for_user) to turn app keys off. */
@@ -439,8 +439,8 @@ final class Checks {
 	public static function site_health_tests( $tests ) {
 		$ids = array( 'rest_api', 'authorization_header', 'application_passwords', 'oauth_rest', 'oauth_well_known', 'public_site', 'permalinks', 'tables' );
 		foreach ( $ids as $id ) {
-			$tests['direct'][ 'tetherpress_' . $id ] = array(
-				'label' => 'TetherPress: ' . str_replace( '_', ' ', $id ),
+			$tests['direct'][ 'cordwp_' . $id ] = array(
+				'label' => 'CordWP: ' . str_replace( '_', ' ', $id ),
 				'test'  => static fn() => self::site_health_result( $id ),
 			);
 		}
@@ -456,7 +456,7 @@ final class Checks {
 				break;
 			}
 		}
-		$found  = $found ?? self::result( $id, 'warn', __( 'Not checked', 'tetherpress' ), '' );
+		$found  = $found ?? self::result( $id, 'warn', __( 'Not checked', 'cordwp' ), '' );
 		$status = array(
 			'ok'   => 'good',
 			'warn' => 'recommended',
@@ -467,12 +467,12 @@ final class Checks {
 			'label'       => $found['title'],
 			'status'      => $status,
 			'badge'       => array(
-				'label' => __( 'TetherPress', 'tetherpress' ),
+				'label' => __( 'CordWP', 'cordwp' ),
 				'color' => 'blue',
 			),
 			'description' => '<p>' . esc_html( $found['detail'] ) . '</p>',
-			'actions'     => $found['fix'] ? '<p><a href="' . esc_url( admin_url( 'admin.php?page=tetherpress' ) ) . '">' . esc_html__( 'Fix it in TetherPress', 'tetherpress' ) . '</a></p>' : '',
-			'test'        => 'tetherpress_' . $id,
+			'actions'     => $found['fix'] ? '<p><a href="' . esc_url( admin_url( 'admin.php?page=cordwp' ) ) . '">' . esc_html__( 'Fix it in CordWP', 'cordwp' ) . '</a></p>' : '',
+			'test'        => 'cordwp_' . $id,
 		);
 	}
 }

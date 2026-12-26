@@ -2,12 +2,12 @@
 /**
  * Base class for the built-in packs: abilities are declared once in definitions().
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
 /**
  * Declares abilities as data so abilities() and register() never drift apart.
@@ -16,7 +16,7 @@ abstract class BasePack implements Pack {
 
 	/**
 	 * Ability definitions, keyed by "<verb>-<noun>". The full name becomes
-	 * tetherpress/<pack id>-<verb>-<noun>. Building the list must not call the plugin.
+	 * cordwp/<pack id>-<verb>-<noun>. Building the list must not call the plugin.
 	 *
 	 * @return array<string, array{label: string, description: string, input: array<string, mixed>, execute: callable, permission: callable, annotations?: array<string, bool>}>
 	 */
@@ -24,7 +24,7 @@ abstract class BasePack implements Pack {
 
 	/** Full ability name for a "<verb>-<noun>" suffix. */
 	public function name( string $suffix ): string {
-		return 'tetherpress/' . $this->id() . '-' . $suffix;
+		return 'cordwp/' . $this->id() . '-' . $suffix;
 	}
 
 	/** @return string[] */

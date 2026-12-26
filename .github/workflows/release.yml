@@ -29,7 +29,7 @@ jobs:
 
       - name: Check the tag matches the plugin version and is on main
         run: |
-          version=$(sed -n 's/^[ *]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' tetherpress.php | head -1)
+          version=$(sed -n 's/^[ *]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' cordwp.php | head -1)
           if [ "v$version" != "$TAG" ]; then
             echo "::error::Tag $TAG does not match plugin Version $version. Run bin/bump-version.sh first."; exit 1
           fi
@@ -45,7 +45,7 @@ jobs:
       - name: Install the zip into a throwaway WordPress
         run: |
           port=$(( 19000 + (GITHUB_RUN_ID % 500) * 2 ))
-          TP_TEST_PORT=$port TP_TEST_TESTS_PORT=$((port + 1)) bash bin/test-zip.sh "dist/tetherpress-$VERSION.zip"
+          TP_TEST_PORT=$port TP_TEST_TESTS_PORT=$((port + 1)) bash bin/test-zip.sh "dist/cordwp-$VERSION.zip"
 
       - name: Release notes from CHANGELOG.md
         run: |
@@ -59,12 +59,12 @@ jobs:
 
       - name: Create or update the GitHub Release
         run: |
-          zip="dist/tetherpress-$VERSION.zip"
+          zip="dist/cordwp-$VERSION.zip"
           if command -v gh >/dev/null 2>&1; then
             if gh release view "$TAG" >/dev/null 2>&1; then
               gh release upload "$TAG" "$zip" --clobber
             else
-              gh release create "$TAG" "$zip" --title "TetherPress $VERSION" --notes-file release-notes.md --verify-tag
+              gh release create "$TAG" "$zip" --title "CordWP $VERSION" --notes-file release-notes.md --verify-tag
             fi
             exit 0
           fi
@@ -73,7 +73,7 @@ jobs:
           auth=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
           id=$(curl -fsS "${auth[@]}" "$api/releases/tags/$TAG" 2>/dev/null | jq -r '.id // empty' || true)
           if [ -z "$id" ]; then
-            body=$(jq -n --arg tag "$TAG" --arg name "TetherPress $VERSION" --rawfile notes release-notes.md \
+            body=$(jq -n --arg tag "$TAG" --arg name "CordWP $VERSION" --rawfile notes release-notes.md \
               '{tag_name: $tag, name: $name, body: $notes}')
             id=$(curl -fsS "${auth[@]}" -X POST "$api/releases" -d "$body" | jq -r '.id')
           fi

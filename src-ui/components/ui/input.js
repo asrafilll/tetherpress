@@ -28,7 +28,7 @@ export const SearchInput = forwardRef( function SearchInput(
 	return (
 		<div
 			className={ cn(
-				'tp-search flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 transition-colors hover:border-[#CDD1D8] focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20',
+				'cordwp-search flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 transition-colors hover:border-[#CDD1D8] focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20',
 				className
 			) }
 		>

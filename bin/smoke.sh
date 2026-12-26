@@ -19,7 +19,7 @@ $WPENV run cli wp rewrite structure '/%postname%/' --hard >/dev/null 2>&1
 PASS=$($WPENV run cli wp user application-password create admin "smoke-$(date +%s)" --porcelain 2>/dev/null | tail -1 | tr -d '\r')
 export TP_URL TP_USER=admin TP_PASS="$PASS"
 
-$WPENV run cli wp option update tetherpress_disabled_abilities '[]' --format=json >/dev/null
+$WPENV run cli wp option update cordwp_disabled_abilities '[]' --format=json >/dev/null
 # A classic menu and a comment, so the menu and comment groups have something to work on.
 $WPENV run cli wp menu create "Smoke menu" >/dev/null 2>&1 || true
 $WPENV run cli wp comment create --comment_post_ID=1 --comment_content="Smoke comment" --comment_approved=1 >/dev/null 2>&1 || true
@@ -27,14 +27,14 @@ status=0
 node bin/smoke.mjs || status=$?
 
 echo "--- gate: disabled ability must be refused on every path"
-$WPENV run cli wp option update tetherpress_disabled_abilities '["tetherpress/site-info"]' --format=json >/dev/null
-node bin/smoke.mjs --denied tetherpress/site-info || status=$?
-$WPENV run cli wp option update tetherpress_disabled_abilities '[]' --format=json >/dev/null
+$WPENV run cli wp option update cordwp_disabled_abilities '["cordwp/site-info"]' --format=json >/dev/null
+node bin/smoke.mjs --denied cordwp/site-info || status=$?
+$WPENV run cli wp option update cordwp_disabled_abilities '[]' --format=json >/dev/null
 
 echo "--- gate: AI access paused must refuse every path"
-$WPENV run cli wp option update tetherpress_enabled 0 >/dev/null
-node bin/smoke.mjs --denied tetherpress/site-info || status=$?
-$WPENV run cli wp option update tetherpress_enabled 1 >/dev/null
+$WPENV run cli wp option update cordwp_enabled 0 >/dev/null
+node bin/smoke.mjs --denied cordwp/site-info || status=$?
+$WPENV run cli wp option update cordwp_enabled 1 >/dev/null
 
 echo "--- oauth: sign-in flow, tokens, revocation, consent states"
 node bin/oauth-smoke.mjs || status=$?
@@ -65,9 +65,9 @@ if [ "${TP_SKIP_PACKS:-}" != "1" ]; then
 	node bin/packs-smoke.mjs || status=$?
 
 	echo "--- packs: a pack an administrator turned off is gone on every path"
-	$WPENV run cli wp option update tetherpress_packs_disabled '["kadence"]' --format=json >/dev/null
+	$WPENV run cli wp option update cordwp_packs_disabled '["kadence"]' --format=json >/dev/null
 	node bin/packs-smoke.mjs --off kadence || status=$?
-	$WPENV run cli wp option update tetherpress_packs_disabled '[]' --format=json >/dev/null
+	$WPENV run cli wp option update cordwp_packs_disabled '[]' --format=json >/dev/null
 
 	# Remove them again: the checks above run on bare WordPress, and wp-env copies the
 	# dev site's files when it rebuilds the tests site.

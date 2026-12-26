@@ -9,7 +9,7 @@
 	convertDeprecationsToExceptions="true"
 	>
 	<testsuites>
-		<testsuite name="tetherpress">
+		<testsuite name="cordwp">
 			<directory suffix="Test.php">./tests/</directory>
 		</testsuite>
 	</testsuites>

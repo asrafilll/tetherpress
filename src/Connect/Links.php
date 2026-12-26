@@ -5,12 +5,12 @@
  * One-click links are only offered where the app documents a handler for them.
  * Everything else gets a config snippet and short steps.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Connect;
+namespace CordWP\Connect;
 
 final class Links {
 
@@ -37,9 +37,9 @@ final class Links {
 				'url'    => 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' . rawurlencode( $name ) . '&connectorUrl=' . rawurlencode( $mcp_url ),
 				'config' => $mcp_url,
 				'steps'  => array(
-					__( 'Press Add to Claude. Claude opens with your site’s name and link filled in.', 'tetherpress' ),
-					__( 'Check it and press Add.', 'tetherpress' ),
-					__( 'Your site opens. Check it shows your name, then press Allow.', 'tetherpress' ),
+					__( 'Press Add to Claude. Claude opens with your site’s name and link filled in.', 'cordwp' ),
+					__( 'Check it and press Add.', 'cordwp' ),
+					__( 'Your site opens. Check it shows your name, then press Allow.', 'cordwp' ),
 				),
 				'auth'   => 'oauth',
 				'cloud'  => true,
@@ -49,9 +49,9 @@ final class Links {
 				'url'    => null,
 				'config' => $mcp_url,
 				'steps'  => array(
-					__( 'In ChatGPT, open Settings › Apps & Connectors › Advanced and turn on Developer mode.', 'tetherpress' ),
-					__( 'Press Create, give it your site’s name and paste the link.', 'tetherpress' ),
-					__( 'Choose OAuth, save, then press Allow on your site.', 'tetherpress' ),
+					__( 'In ChatGPT, open Settings › Apps & Connectors › Advanced and turn on Developer mode.', 'cordwp' ),
+					__( 'Press Create, give it your site’s name and paste the link.', 'cordwp' ),
+					__( 'Choose OAuth, save, then press Allow on your site.', 'cordwp' ),
 				),
 				'auth'   => 'oauth',
 				'cloud'  => true,
@@ -61,9 +61,9 @@ final class Links {
 				'url'    => 'cursor://anysphere.cursor-deeplink/mcp/install?name=' . rawurlencode( $slug ) . '&config=' . rawurlencode( base64_encode( (string) wp_json_encode( array( 'url' => $mcp_url ), JSON_UNESCAPED_SLASHES ) ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 				'config' => (string) wp_json_encode( array( 'mcpServers' => array( $slug => array( 'url' => $mcp_url ) ) ), $json ),
 				'steps'  => array(
-					__( 'Press Add to Cursor and confirm in Cursor.', 'tetherpress' ),
-					__( 'In Cursor’s MCP settings, press Connect next to your site.', 'tetherpress' ),
-					__( 'Your site opens. Press Allow.', 'tetherpress' ),
+					__( 'Press Add to Cursor and confirm in Cursor.', 'cordwp' ),
+					__( 'In Cursor’s MCP settings, press Connect next to your site.', 'cordwp' ),
+					__( 'Your site opens. Press Allow.', 'cordwp' ),
 				),
 				'auth'   => 'oauth',
 				'cloud'  => false,
@@ -92,9 +92,9 @@ final class Links {
 					$json
 				),
 				'steps'  => array(
-					__( 'Press Add to VS Code and press Install.', 'tetherpress' ),
-					__( 'When VS Code asks to sign in, allow it.', 'tetherpress' ),
-					__( 'Your site opens. Press Allow.', 'tetherpress' ),
+					__( 'Press Add to VS Code and press Install.', 'cordwp' ),
+					__( 'When VS Code asks to sign in, allow it.', 'cordwp' ),
+					__( 'Your site opens. Press Allow.', 'cordwp' ),
 				),
 				'auth'   => 'oauth',
 				'cloud'  => false,
@@ -104,8 +104,8 @@ final class Links {
 				'url'    => null,
 				'config' => 'codex mcp add ' . $slug . ' --url ' . $mcp_url . "\ncodex mcp login " . $slug,
 				'steps'  => array(
-					__( 'Run the two commands in a terminal.', 'tetherpress' ),
-					__( 'Your site opens in the browser. Press Allow.', 'tetherpress' ),
+					__( 'Run the two commands in a terminal.', 'cordwp' ),
+					__( 'Your site opens in the browser. Press Allow.', 'cordwp' ),
 				),
 				'auth'   => 'oauth',
 				'cloud'  => false,
@@ -115,9 +115,9 @@ final class Links {
 				'url'    => null,
 				'config' => (string) wp_json_encode( array( 'mcpServers' => array( $slug => array( 'httpUrl' => $mcp_url ) ) ), $json ),
 				'steps'  => array(
-					__( 'Add this to ~/.gemini/settings.json.', 'tetherpress' ),
-					__( 'Start Gemini CLI and run /mcp auth with your site’s name.', 'tetherpress' ),
-					__( 'Your site opens. Press Allow.', 'tetherpress' ),
+					__( 'Add this to ~/.gemini/settings.json.', 'cordwp' ),
+					__( 'Start Gemini CLI and run /mcp auth with your site’s name.', 'cordwp' ),
+					__( 'Your site opens. Press Allow.', 'cordwp' ),
 				),
 				'auth'   => 'oauth',
 				'cloud'  => false,
@@ -127,20 +127,20 @@ final class Links {
 				'url'    => null,
 				'config' => 'claude mcp add --transport http ' . $slug . ' ' . $mcp_url,
 				'steps'  => array(
-					__( 'Run the command in a terminal.', 'tetherpress' ),
-					__( 'In Claude Code, type /mcp and pick your site to sign in.', 'tetherpress' ),
-					__( 'Your site opens. Press Allow.', 'tetherpress' ),
+					__( 'Run the command in a terminal.', 'cordwp' ),
+					__( 'In Claude Code, type /mcp and pick your site to sign in.', 'cordwp' ),
+					__( 'Your site opens. Press Allow.', 'cordwp' ),
 				),
 				'auth'   => 'oauth',
 				'cloud'  => false,
 			),
 			'other'       => array(
-				'name'   => __( 'Another app', 'tetherpress' ),
+				'name'   => __( 'Another app', 'cordwp' ),
 				'url'    => null,
 				'config' => $mcp_url,
 				'steps'  => array(
-					__( 'If the app can add a remote MCP server by link, paste this link and press Allow when your site opens.', 'tetherpress' ),
-					__( 'If it can’t sign in, create an app key in TetherPress and use the app-key setup instead.', 'tetherpress' ),
+					__( 'If the app can add a remote MCP server by link, paste this link and press Allow when your site opens.', 'cordwp' ),
+					__( 'If it can’t sign in, create an app key in CordWP and use the app-key setup instead.', 'cordwp' ),
 				),
 				'auth'   => 'oauth',
 				'cloud'  => false,
@@ -152,7 +152,7 @@ final class Links {
 			$links[ $id ]['reachable']  = ! ( $local && $link['cloud'] );
 		}
 
-		return (array) apply_filters( 'tetherpress_connect_links', $links, $mcp_url, $site_name );
+		return (array) apply_filters( 'cordwp_connect_links', $links, $mcp_url, $site_name );
 	}
 
 	/** App-key fallback through the mcp-wordpress-remote proxy. */

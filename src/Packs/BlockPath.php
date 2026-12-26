@@ -4,19 +4,19 @@
  *
  * A path is the block's position among its siblings, level by level, joined with
  * dots: "0" is the first top-level block, "2.1" the second inner block of the third
- * top-level block. Like core's tetherpress/get-blocks, a run of non-blank classic
+ * top-level block. Like core's cordwp/get-blocks, a run of non-blank classic
  * HTML between top-level blocks counts as one (freeform) block, and whitespace does
  * not, so the same path means the same block in both abilities.
  *
  * Changing attributes replaces only the block's opening comment, so every other
  * byte of the content stays exactly as it was.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
 use WP_Error;
 
@@ -114,7 +114,7 @@ final class BlockPath {
 		$block = self::find( $content, $path );
 		if ( null === $block ) {
 			/* translators: %s: block path. */
-			return Support::error( 'tetherpress_block_not_found', sprintf( __( 'No block at path %s.', 'tetherpress' ), $path ), 404 );
+			return Support::error( 'cordwp_block_not_found', sprintf( __( 'No block at path %s.', 'cordwp' ), $path ), 404 );
 		}
 		$name   = strip_core_block_namespace( $block['name'] );
 		$opener = '<!-- wp:' . $name . ' ' . ( $attrs ? serialize_block_attributes( $attrs ) . ' ' : '' ) . ( $block['void'] ? '/-->' : '-->' );

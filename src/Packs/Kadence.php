@@ -5,15 +5,15 @@
  * Works on the saved block markup (kadence/* blocks). An update rewrites only the
  * block's opening comment, so the rest of the post content stays byte-identical.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
-use TetherPress\ChangeSet;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\Journal;
 use WP_Error;
 
 /**
@@ -32,7 +32,7 @@ final class Kadence extends BasePack {
 	}
 
 	public function description(): string {
-		return __( 'Find Kadence blocks in a page, read their settings and change them without touching the rest of the page.', 'tetherpress' );
+		return __( 'Find Kadence blocks in a page, read their settings and change them without touching the rest of the page.', 'cordwp' );
 	}
 
 	public function detect(): bool {
@@ -43,7 +43,7 @@ final class Kadence extends BasePack {
 		$path = array(
 			'type'        => 'string',
 			'pattern'     => '^\d+(\.\d+)*$',
-			'description' => 'Block path from tetherpress/kadence-list-blocks, like 0 or 2.1.',
+			'description' => 'Block path from cordwp/kadence-list-blocks, like 0 or 2.1.',
 		);
 		$read = array(
 			'readonly'   => true,
@@ -51,16 +51,16 @@ final class Kadence extends BasePack {
 		);
 		return array(
 			'list-blocks'  => array(
-				'label'       => __( 'List Kadence blocks', 'tetherpress' ),
-				'description' => __( 'Kadence blocks in a post, in page order, with their path, name, attributes and a short text preview.', 'tetherpress' ),
+				'label'       => __( 'List Kadence blocks', 'cordwp' ),
+				'description' => __( 'Kadence blocks in a post, in page order, with their path, name, attributes and a short text preview.', 'cordwp' ),
 				'input'       => Support::schema( array( 'id' => Support::id_property() ), array( 'id' ) ),
 				'execute'     => array( $this, 'list_blocks' ),
 				'permission'  => array( Support::class, 'can_edit_post' ),
 				'annotations' => $read,
 			),
 			'get-block'    => array(
-				'label'       => __( 'Get Kadence block', 'tetherpress' ),
-				'description' => __( 'One Kadence block by path: all attributes, its inner HTML and its inner blocks.', 'tetherpress' ),
+				'label'       => __( 'Get Kadence block', 'cordwp' ),
+				'description' => __( 'One Kadence block by path: all attributes, its inner HTML and its inner blocks.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'   => Support::id_property(),
@@ -73,8 +73,8 @@ final class Kadence extends BasePack {
 				'annotations' => $read,
 			),
 			'update-block' => array(
-				'label'       => __( 'Update Kadence block', 'tetherpress' ),
-				'description' => __( 'Change attributes of one Kadence block. Pass only the attributes to change; null removes one. The rest of the page stays exactly as it was. Returns a diff and a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Update Kadence block', 'cordwp' ),
+				'description' => __( 'Change attributes of one Kadence block. Pass only the attributes to change; null removes one. The rest of the page stays exactly as it was. Returns a diff and a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'         => Support::id_property(),
@@ -145,16 +145,16 @@ final class Kadence extends BasePack {
 		}
 		$path = (string) $input['path'];
 		if ( ! BlockPath::valid_path( $path ) ) {
-			return Support::error( 'tetherpress_bad_path', __( 'A block path looks like 0 or 2.1.', 'tetherpress' ) );
+			return Support::error( 'cordwp_bad_path', __( 'A block path looks like 0 or 2.1.', 'cordwp' ) );
 		}
 		$block = BlockPath::find( $post->post_content, $path );
 		if ( null === $block ) {
 			/* translators: %s: block path. */
-			return Support::error( 'tetherpress_block_not_found', sprintf( __( 'No block at path %s. tetherpress/kadence-list-blocks shows the paths.', 'tetherpress' ), $path ), 404 );
+			return Support::error( 'cordwp_block_not_found', sprintf( __( 'No block at path %s. cordwp/kadence-list-blocks shows the paths.', 'cordwp' ), $path ), 404 );
 		}
 		if ( ! self::is_kadence( $block['name'] ) ) {
 			/* translators: %s: block name. */
-			return Support::error( 'tetherpress_not_kadence', sprintf( __( 'The block at that path is %s, not a Kadence block.', 'tetherpress' ), $block['name'] ) );
+			return Support::error( 'cordwp_not_kadence', sprintf( __( 'The block at that path is %s, not a Kadence block.', 'cordwp' ), $block['name'] ) );
 		}
 		return array( $post, $block );
 	}
@@ -200,7 +200,7 @@ final class Kadence extends BasePack {
 		list( $post, $block ) = $found;
 		$changes              = is_array( $input['attributes'] ?? null ) ? $input['attributes'] : array();
 		if ( ! $changes ) {
-			return Support::error( 'tetherpress_nothing_to_change', __( 'Pass at least one attribute to change.', 'tetherpress' ) );
+			return Support::error( 'cordwp_nothing_to_change', __( 'Pass at least one attribute to change.', 'cordwp' ) );
 		}
 
 		$attrs = $block['attrs'];
@@ -236,7 +236,7 @@ final class Kadence extends BasePack {
 		}
 		$check = BlockPath::find( $content, $block['path'] );
 		if ( null === $check || $check['name'] !== $block['name'] || json_decode( (string) wp_json_encode( $attrs ), true ) !== $check['attrs'] ) {
-			return Support::error( 'tetherpress_block_mismatch', __( 'The new attributes could not be written into the block markup.', 'tetherpress' ), 500 );
+			return Support::error( 'cordwp_block_mismatch', __( 'The new attributes could not be written into the block markup.', 'cordwp' ), 500 );
 		}
 
 		if ( ! empty( $input['dry_run'] ) ) {

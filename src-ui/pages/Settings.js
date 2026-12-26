@@ -74,15 +74,15 @@ function SettingSwitch( { id, checked, onChange } ) {
 function historyLabel( days ) {
 	switch ( days ) {
 		case 30:
-			return __( '30 days', 'tetherpress' );
+			return __( '30 days', 'cordwp' );
 		case 90:
-			return __( '90 days', 'tetherpress' );
+			return __( '90 days', 'cordwp' );
 		case 180:
-			return __( '6 months', 'tetherpress' );
+			return __( '6 months', 'cordwp' );
 		case 365:
-			return __( '1 year', 'tetherpress' );
+			return __( '1 year', 'cordwp' );
 		default:
-			return __( '10 years', 'tetherpress' );
+			return __( '10 years', 'cordwp' );
 	}
 }
 
@@ -113,8 +113,8 @@ export default function Settings( { tab = 'general' } ) {
 
 	const head = (
 		<PageHead
-			title={ __( 'Settings', 'tetherpress' ) }
-			subtitle={ __( 'Saved as you go.', 'tetherpress' ) }
+			title={ __( 'Settings', 'cordwp' ) }
+			subtitle={ __( 'Saved as you go.', 'cordwp' ) }
 		/>
 	);
 
@@ -150,16 +150,16 @@ export default function Settings( { tab = 'general' } ) {
 	const tabs = [
 		{
 			id: 'general',
-			label: __( 'General', 'tetherpress' ),
+			label: __( 'General', 'cordwp' ),
 			Icon: SlidersHorizontal,
 		},
-		{ id: 'history', label: __( 'History', 'tetherpress' ), Icon: History },
+		{ id: 'history', label: __( 'History', 'cordwp' ), Icon: History },
 		{
 			id: 'plugins',
-			label: __( 'Plugin support', 'tetherpress' ),
+			label: __( 'Plugin support', 'cordwp' ),
 			Icon: Puzzle,
 		},
-		{ id: 'advanced', label: __( 'Advanced', 'tetherpress' ), Icon: Code },
+		{ id: 'advanced', label: __( 'Advanced', 'cordwp' ), Icon: Code },
 	];
 	const current = tabs.some( ( t ) => t.id === tab ) ? tab : 'general';
 
@@ -171,12 +171,12 @@ export default function Settings( { tab = 'general' } ) {
 				} );
 				const a = document.createElement( 'a' );
 				a.href = URL.createObjectURL( blob );
-				a.download = 'tetherpress-settings.json';
+				a.download = 'cordwp-settings.json';
 				document.body.appendChild( a );
 				a.click();
 				a.remove();
 				setTimeout( () => URL.revokeObjectURL( a.href ), 1000 );
-				notify.success( __( 'Settings downloaded.', 'tetherpress' ) );
+				notify.success( __( 'Settings downloaded.', 'cordwp' ) );
 			} )
 			.catch( ( e ) => notify.error( errorMessage( e ) ) );
 
@@ -192,8 +192,8 @@ export default function Settings( { tab = 'general' } ) {
 				} catch {
 					throw {
 						message: __(
-							'This file isn’t a TetherPress settings file.',
-							'tetherpress'
+							'This file isn’t a CordWP settings file.',
+							'cordwp'
 						),
 					};
 				}
@@ -206,7 +206,7 @@ export default function Settings( { tab = 'general' } ) {
 				setData( next );
 				setEnabled( next.settings.enabled );
 				notify.success(
-					__( 'Settings loaded from the file.', 'tetherpress' )
+					__( 'Settings loaded from the file.', 'cordwp' )
 				);
 			} )
 			.catch( ( e ) => notify.error( errorMessage( e ) ) )
@@ -228,7 +228,7 @@ export default function Settings( { tab = 'general' } ) {
 							'Deleted %s saved change.',
 							'Deleted %s saved changes.',
 							next.deleted,
-							'tetherpress'
+							'cordwp'
 						),
 						num( next.deleted )
 					)
@@ -257,7 +257,7 @@ export default function Settings( { tab = 'general' } ) {
 				className="flex items-start gap-8 max-md:flex-col max-md:gap-4"
 			>
 				<TabsList
-					aria-label={ __( 'Settings sections', 'tetherpress' ) }
+					aria-label={ __( 'Settings sections', 'cordwp' ) }
 					className="w-[200px] shrink-0 flex-col gap-0.5 max-md:w-full max-md:flex-row max-md:overflow-x-auto"
 				>
 					{ tabs.map( ( { id, label, Icon } ) => (
@@ -280,17 +280,17 @@ export default function Settings( { tab = 'general' } ) {
 						value="general"
 						className="flex flex-col gap-5"
 					>
-						<Section title={ __( 'Access', 'tetherpress' ) }>
+						<Section title={ __( 'Access', 'cordwp' ) }>
 							<Row
-								id="tp-enabled"
-								title={ __( 'AI access', 'tetherpress' ) }
+								id="cordwp-enabled"
+								title={ __( 'AI access', 'cordwp' ) }
 								help={ __(
 									'Pause every AI app at once. Connections stay saved.',
-									'tetherpress'
+									'cordwp'
 								) }
 								control={
 									<SettingSwitch
-										id="tp-enabled"
+										id="cordwp-enabled"
 										checked={ s.enabled }
 										onChange={ ( v ) =>
 											save(
@@ -298,11 +298,11 @@ export default function Settings( { tab = 'general' } ) {
 												v
 													? __(
 															'AI access is on.',
-															'tetherpress'
+															'cordwp'
 													  )
 													: __(
 															'AI access is paused. AI apps can’t do anything until you turn it back on.',
-															'tetherpress'
+															'cordwp'
 													  )
 											)
 										}
@@ -310,21 +310,21 @@ export default function Settings( { tab = 'general' } ) {
 								}
 							/>
 							<Row
-								id="tp-role"
+								id="cordwp-role"
 								title={ __(
 									'Who can connect AI apps',
-									'tetherpress'
+									'cordwp'
 								) }
 								help={ __(
 									'An app gets the same rights as the person who connects it.',
-									'tetherpress'
+									'cordwp'
 								) }
 								control={
 									<SelectBox
 										className="w-[300px] max-sm:w-full"
 										label={ __(
 											'Who can connect AI apps',
-											'tetherpress'
+											'cordwp'
 										) }
 										value={ s.connect_role }
 										onValueChange={ ( v ) =>
@@ -333,11 +333,11 @@ export default function Settings( { tab = 'general' } ) {
 												v === 'editor'
 													? __(
 															'Saved. Editors can now connect AI apps.',
-															'tetherpress'
+															'cordwp'
 													  )
 													: __(
 															'Saved. Only administrators can connect AI apps now.',
-															'tetherpress'
+															'cordwp'
 													  )
 											)
 										}
@@ -346,14 +346,14 @@ export default function Settings( { tab = 'general' } ) {
 												value: 'administrator',
 												label: __(
 													'Administrators only',
-													'tetherpress'
+													'cordwp'
 												),
 											},
 											{
 												value: 'editor',
 												label: __(
 													'Administrators and Editors',
-													'tetherpress'
+													'cordwp'
 												),
 											},
 										] }
@@ -369,15 +369,15 @@ export default function Settings( { tab = 'general' } ) {
 					>
 						<Section>
 							<Row
-								id="tp-days"
+								id="cordwp-days"
 								title={ __(
 									'Keep history for',
-									'tetherpress'
+									'cordwp'
 								) }
 								help={ sprintf(
 									/* translators: %s: size like "14 MB". */ __(
 										'Older changes can’t be undone after this. History uses %s now.',
-										'tetherpress'
+										'cordwp'
 									),
 									data.history.size
 								) }
@@ -386,7 +386,7 @@ export default function Settings( { tab = 'general' } ) {
 										className="w-[300px] max-sm:w-full"
 										label={ __(
 											'Keep history for',
-											'tetherpress'
+											'cordwp'
 										) }
 										value={ String( s.history_days ) }
 										onValueChange={ ( v ) =>
@@ -395,7 +395,7 @@ export default function Settings( { tab = 'general' } ) {
 												sprintf(
 													/* translators: %s: length like "90 days". */ __(
 														'Saved. History is kept for %s.',
-														'tetherpress'
+														'cordwp'
 													),
 													historyLabel( Number( v ) )
 												)
@@ -411,18 +411,18 @@ export default function Settings( { tab = 'general' } ) {
 								}
 							/>
 							<Row
-								id="tp-reads"
+								id="cordwp-reads"
 								title={ __(
 									'Show what AI apps only looked at',
-									'tetherpress'
+									'cordwp'
 								) }
 								help={ __(
 									'Adds reads to Activity, like “Claude read 20 posts”. Useful for checking, but makes the list long.',
-									'tetherpress'
+									'cordwp'
 								) }
 								control={
 									<SettingSwitch
-										id="tp-reads"
+										id="cordwp-reads"
 										checked={ s.show_reads }
 										onChange={ ( v ) =>
 											save(
@@ -430,11 +430,11 @@ export default function Settings( { tab = 'general' } ) {
 												v
 													? __(
 															'Saved. Activity now shows reads too.',
-															'tetherpress'
+															'cordwp'
 													  )
 													: __(
 															'Saved. Activity shows only changes.',
-															'tetherpress'
+															'cordwp'
 													  )
 											)
 										}
@@ -442,18 +442,18 @@ export default function Settings( { tab = 'general' } ) {
 								}
 							/>
 							<Row
-								id="tp-weekly"
+								id="cordwp-weekly"
 								title={ __(
 									'Email me a weekly summary',
-									'tetherpress'
+									'cordwp'
 								) }
 								help={ __(
 									'A short email to every administrator on Monday morning: what each app changed, anything that failed, and what needs you. No email in a quiet week.',
-									'tetherpress'
+									'cordwp'
 								) }
 								control={
 									<SettingSwitch
-										id="tp-weekly"
+										id="cordwp-weekly"
 										checked={ s.weekly_email }
 										onChange={ ( v ) =>
 											save(
@@ -461,11 +461,11 @@ export default function Settings( { tab = 'general' } ) {
 												v
 													? __(
 															'Saved. Administrators get a summary every Monday when AI apps were busy.',
-															'tetherpress'
+															'cordwp'
 													  )
 													: __(
 															'Saved. No more weekly emails.',
-															'tetherpress'
+															'cordwp'
 													  )
 											)
 										}
@@ -481,7 +481,7 @@ export default function Settings( { tab = 'general' } ) {
 								<h2 className="text-14 font-semibold text-ink">
 									{ __(
 										'Delete all history',
-										'tetherpress'
+										'cordwp'
 									) }
 								</h2>
 								<p className="text-13 leading-[1.5] text-ink3">
@@ -490,7 +490,7 @@ export default function Settings( { tab = 'general' } ) {
 											'Removes %s saved change. Nothing on your site changes, but you can’t undo it anymore.',
 											'Removes %s saved changes. Nothing on your site changes, but you can’t undo those changes anymore.',
 											data.history.count,
-											'tetherpress'
+											'cordwp'
 										),
 										num( data.history.count )
 									) }
@@ -501,7 +501,7 @@ export default function Settings( { tab = 'general' } ) {
 								disabled={ ! data.history.count }
 								onClick={ () => setConfirmDelete( true ) }
 							>
-								{ __( 'Delete history', 'tetherpress' ) }
+								{ __( 'Delete history', 'cordwp' ) }
 							</Button>
 						</Card>
 					</TabsContent>
@@ -512,8 +512,8 @@ export default function Settings( { tab = 'general' } ) {
 					>
 						<p className="text-14 leading-[1.5] text-ink2">
 							{ __(
-								'TetherPress adds extra tools for plugins it finds on your site, so AI apps can work with them properly. They turn on by themselves.',
-								'tetherpress'
+								'CordWP adds extra tools for plugins it finds on your site, so AI apps can work with them properly. They turn on by themselves.',
+								'cordwp'
 							) }
 						</p>
 						{ data.packs.length ? (
@@ -539,7 +539,7 @@ export default function Settings( { tab = 'general' } ) {
 										<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 											<div className="flex flex-wrap items-center gap-2">
 												<span
-													id={ `tp-pack-${ p.id }` }
+													id={ `cordwp-pack-${ p.id }` }
 													className={ cn(
 														'text-14 font-semibold',
 														p.plugin_active
@@ -553,7 +553,7 @@ export default function Settings( { tab = 'general' } ) {
 													<Badge tone="ok">
 														{ __(
 															'Found on your site',
-															'tetherpress'
+															'cordwp'
 														) }
 													</Badge>
 												) }
@@ -563,14 +563,14 @@ export default function Settings( { tab = 'general' } ) {
 													? p.description
 													: __(
 															'Not installed',
-															'tetherpress'
+															'cordwp'
 													  ) }
 											</span>
 										</div>
 										{ p.plugin_active && (
 											<Switch
 												checked={ p.enabled }
-												aria-labelledby={ `tp-pack-${ p.id }` }
+												aria-labelledby={ `cordwp-pack-${ p.id }` }
 												onCheckedChange={ ( v ) => {
 													const list = v
 														? s.packs_disabled.filter(
@@ -603,14 +603,14 @@ export default function Settings( { tab = 'general' } ) {
 															? sprintf(
 																	/* translators: %s: plugin. */ __(
 																		'%s support is on.',
-																		'tetherpress'
+																		'cordwp'
 																	),
 																	p.name
 															  )
 															: sprintf(
 																	/* translators: %s: plugin. */ __(
 																		'%s support is off.',
-																		'tetherpress'
+																		'cordwp'
 																	),
 																	p.name
 															  )
@@ -630,13 +630,13 @@ export default function Settings( { tab = 'general' } ) {
 								<h2 className="font-display text-17 font-bold text-ink">
 									{ __(
 										'No extra plugin support yet',
-										'tetherpress'
+										'cordwp'
 									) }
 								</h2>
 								<p className="max-w-[460px] text-14 leading-[1.5] text-ink2">
 									{ __(
-										'AI apps can still use any tools your plugins add. When TetherPress has extra support for one of your plugins, it shows up here.',
-										'tetherpress'
+										'AI apps can still use any tools your plugins add. When CordWP has extra support for one of your plugins, it shows up here.',
+										'cordwp'
 									) }
 								</p>
 							</Card>
@@ -649,14 +649,14 @@ export default function Settings( { tab = 'general' } ) {
 					>
 						<Section>
 							<Row
-								id="tp-link"
+								id="cordwp-link"
 								title={ __(
 									'Site link for AI apps',
-									'tetherpress'
+									'cordwp'
 								) }
 								help={ __(
 									'Paste this into any app that supports MCP.',
-									'tetherpress'
+									'cordwp'
 								) }
 								control={
 									<div className="flex min-w-0 max-w-full items-center gap-2">
@@ -676,34 +676,34 @@ export default function Settings( { tab = 'general' } ) {
 															notify.success(
 																__(
 																	'Link copied.',
-																	'tetherpress'
+																	'cordwp'
 																)
 															),
 														() =>
 															notify.error(
 																__(
 																	'Couldn’t copy. Select the link and copy it yourself.',
-																	'tetherpress'
+																	'cordwp'
 																)
 															)
 													)
 											}
 										>
-											{ __( 'Copy', 'tetherpress' ) }
+											{ __( 'Copy', 'cordwp' ) }
 										</Button>
 									</div>
 								}
 							/>
 							<Row
-								id="tp-devlog"
-								title={ __( 'Developer log', 'tetherpress' ) }
+								id="cordwp-devlog"
+								title={ __( 'Developer log', 'cordwp' ) }
 								help={ __(
 									'Writes one line to the PHP error log for every failed call (wp-content/debug.log when WP_DEBUG_LOG is on). Turn on only when someone is fixing a problem.',
-									'tetherpress'
+									'cordwp'
 								) }
 								control={
 									<SettingSwitch
-										id="tp-devlog"
+										id="cordwp-devlog"
 										checked={ s.dev_log }
 										onChange={ ( v ) =>
 											save(
@@ -711,11 +711,11 @@ export default function Settings( { tab = 'general' } ) {
 												v
 													? __(
 															'Developer log is on. Turn it off when you’re done.',
-															'tetherpress'
+															'cordwp'
 													  )
 													: __(
 															'Developer log is off.',
-															'tetherpress'
+															'cordwp'
 													  )
 											)
 										}
@@ -723,18 +723,18 @@ export default function Settings( { tab = 'general' } ) {
 								}
 							/>
 							<Row
-								id="tp-remove"
+								id="cordwp-remove"
 								title={ __(
-									'Remove all TetherPress data when I delete the plugin',
-									'tetherpress'
+									'Remove all CordWP data when I delete the plugin',
+									'cordwp'
 								) }
 								help={ __(
 									'History and settings are deleted with the plugin. Off means they stay, so reinstalling picks up where you left off. Sign-in connections always end when the plugin is deleted.',
-									'tetherpress'
+									'cordwp'
 								) }
 								control={
 									<SettingSwitch
-										id="tp-remove"
+										id="cordwp-remove"
 										checked={ s.remove_data }
 										onChange={ ( v ) =>
 											save(
@@ -742,11 +742,11 @@ export default function Settings( { tab = 'general' } ) {
 												v
 													? __(
 															'Saved. Deleting the plugin will remove all its data.',
-															'tetherpress'
+															'cordwp'
 													  )
 													: __(
 															'Saved. Your data stays if you delete the plugin.',
-															'tetherpress'
+															'cordwp'
 													  )
 											)
 										}
@@ -754,19 +754,19 @@ export default function Settings( { tab = 'general' } ) {
 								}
 							/>
 							<Row
-								id="tp-move"
+								id="cordwp-move"
 								title={ __(
 									'Move settings to another site',
-									'tetherpress'
+									'cordwp'
 								) }
 								help={ __(
 									'Download your settings as a file, or load a file from another site.',
-									'tetherpress'
+									'cordwp'
 								) }
 								control={
 									<div className="flex gap-2">
 										<Button size="sm" onClick={ download }>
-											{ __( 'Download', 'tetherpress' ) }
+											{ __( 'Download', 'cordwp' ) }
 										</Button>
 										<Button
 											size="sm"
@@ -774,7 +774,7 @@ export default function Settings( { tab = 'general' } ) {
 												fileRef.current?.click()
 											}
 										>
-											{ __( 'Load file', 'tetherpress' ) }
+											{ __( 'Load file', 'cordwp' ) }
 										</Button>
 										<input
 											ref={ fileRef }
@@ -798,8 +798,8 @@ export default function Settings( { tab = 'general' } ) {
 			<ConfirmDialog
 				open={ confirmDelete }
 				onOpenChange={ setConfirmDelete }
-				title={ __( 'Delete all history?', 'tetherpress' ) }
-				confirmLabel={ __( 'Delete history', 'tetherpress' ) }
+				title={ __( 'Delete all history?', 'cordwp' ) }
+				confirmLabel={ __( 'Delete history', 'cordwp' ) }
 				tone="danger"
 				busy={ deleting }
 				onConfirm={ deleteHistory }
@@ -809,7 +809,7 @@ export default function Settings( { tab = 'general' } ) {
 						'This removes %s saved change. Nothing on your site changes, but you won’t be able to undo it.',
 						'This removes %s saved changes. Nothing on your site changes, but you won’t be able to undo any of them.',
 						data.history.count,
-						'tetherpress'
+						'cordwp'
 					),
 					num( data.history.count )
 				) }

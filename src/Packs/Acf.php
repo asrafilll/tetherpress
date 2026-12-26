@@ -6,15 +6,15 @@
  * formatted) and written with update_field( $key, $value, $post_id ). Undo records
  * the field's meta row and its `_name` reference row.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
-use TetherPress\ChangeSet;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\Journal;
 use WP_Error;
 
 /**
@@ -39,7 +39,7 @@ final class Acf extends BasePack {
 	}
 
 	public function description(): string {
-		return __( 'See which custom fields a post has, read their values and change them with type checks.', 'tetherpress' );
+		return __( 'See which custom fields a post has, read their values and change them with type checks.', 'cordwp' );
 	}
 
 	public function detect(): bool {
@@ -59,8 +59,8 @@ final class Acf extends BasePack {
 		$id = Support::id_property();
 		return array(
 			'list-fields'   => array(
-				'label'       => __( 'List custom fields', 'tetherpress' ),
-				'description' => __( 'ACF field groups and fields (key, name, label, type, choices) for a post, or for a content type.', 'tetherpress' ),
+				'label'       => __( 'List custom fields', 'cordwp' ),
+				'description' => __( 'ACF field groups and fields (key, name, label, type, choices) for a post, or for a content type.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'        => $id,
@@ -81,8 +81,8 @@ final class Acf extends BasePack {
 				),
 			),
 			'get-fields'    => array(
-				'label'       => __( 'Get custom field values', 'tetherpress' ),
-				'description' => __( 'Stored ACF values of a post (images as ids, dates as Ymd). Repeater, group and flexible content come back with sub field names.', 'tetherpress' ),
+				'label'       => __( 'Get custom field values', 'cordwp' ),
+				'description' => __( 'Stored ACF values of a post (images as ids, dates as Ymd). Repeater, group and flexible content come back with sub field names.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'     => $id,
@@ -102,8 +102,8 @@ final class Acf extends BasePack {
 				),
 			),
 			'update-fields' => array(
-				'label'       => __( 'Update custom field values', 'tetherpress' ),
-				'description' => __( 'Change ACF values of a post: {"values": {"field_name": value}}. Checks types (text, number, select, true/false, image id, url, email, date YYYY-MM-DD and more). Returns a diff and a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Update custom field values', 'cordwp' ),
+				'description' => __( 'Change ACF values of a post: {"values": {"field_name": value}}. Checks types (text, number, select, true/false, image id, url, email, date YYYY-MM-DD and more). Returns a diff and a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'      => $id,
@@ -310,11 +310,11 @@ final class Acf extends BasePack {
 		} elseif ( ! empty( $input['post_type'] ) ) {
 			$type = get_post_type_object( (string) $input['post_type'] );
 			if ( ! $type || ! current_user_can( $type->cap->edit_posts ) ) {
-				return Support::error( 'tetherpress_bad_type', __( 'Unknown content type, or you cannot edit it.', 'tetherpress' ) );
+				return Support::error( 'cordwp_bad_type', __( 'Unknown content type, or you cannot edit it.', 'cordwp' ) );
 			}
 			$filter = array( 'post_type' => $type->name );
 		} else {
-			return Support::error( 'tetherpress_bad_value', __( 'Pass a post id or a post_type.', 'tetherpress' ) );
+			return Support::error( 'cordwp_bad_value', __( 'Pass a post id or a post_type.', 'cordwp' ) );
 		}
 		$groups = array();
 		foreach ( self::groups( $filter ) as $group ) {
@@ -347,7 +347,7 @@ final class Acf extends BasePack {
 				$field = self::find( $fields, $name );
 				if ( null === $field ) {
 					/* translators: %s: field name. */
-					return Support::error( 'tetherpress_unknown_field', sprintf( __( 'This post has no custom field "%s". tetherpress/acf-list-fields lists them.', 'tetherpress' ), $name ), 404 );
+					return Support::error( 'cordwp_unknown_field', sprintf( __( 'This post has no custom field "%s". cordwp/acf-list-fields lists them.', 'cordwp' ), $name ), 404 );
 				}
 				$pick[ (string) $field['name'] ] = $field;
 			}
@@ -398,14 +398,14 @@ final class Acf extends BasePack {
 		$type  = (string) ( $field['type'] ?? '' );
 		$name  = (string) ( $field['name'] ?? '' );
 		$empty = null === $value || '' === $value || array() === $value;
-		$bad   = static fn( string $message ): WP_Error => Support::error( 'tetherpress_bad_value', $name . ': ' . $message );
+		$bad   = static fn( string $message ): WP_Error => Support::error( 'cordwp_bad_value', $name . ': ' . $message );
 
 		if ( ! in_array( $type, self::WRITABLE, true ) ) {
 			/* translators: 1: field name. 2: field type. */
-			return Support::error( 'tetherpress_not_supported', sprintf( __( '%1$s is a %2$s field; writing that type is not supported yet. Edit it in wp-admin.', 'tetherpress' ), $name, $type ), 501 );
+			return Support::error( 'cordwp_not_supported', sprintf( __( '%1$s is a %2$s field; writing that type is not supported yet. Edit it in wp-admin.', 'cordwp' ), $name, $type ), 501 );
 		}
 		if ( $empty && ! empty( $field['required'] ) && 'true_false' !== $type ) {
-			return $bad( __( 'this field is required.', 'tetherpress' ) );
+			return $bad( __( 'this field is required.', 'cordwp' ) );
 		}
 
 		switch ( $type ) {
@@ -413,12 +413,12 @@ final class Acf extends BasePack {
 			case 'textarea':
 			case 'wysiwyg':
 				if ( ! is_scalar( $value ) && null !== $value ) {
-					return $bad( __( 'expected text.', 'tetherpress' ) );
+					return $bad( __( 'expected text.', 'cordwp' ) );
 				}
 				$value = (string) $value;
 				if ( ! empty( $field['maxlength'] ) && mb_strlen( $value ) > (int) $field['maxlength'] ) {
 					/* translators: %d: number of characters. */
-					return $bad( sprintf( __( 'at most %d characters.', 'tetherpress' ), (int) $field['maxlength'] ) );
+					return $bad( sprintf( __( 'at most %d characters.', 'cordwp' ), (int) $field['maxlength'] ) );
 				}
 				return $value;
 
@@ -428,15 +428,15 @@ final class Acf extends BasePack {
 					return '';
 				}
 				if ( ! is_numeric( $value ) ) {
-					return $bad( __( 'expected a number.', 'tetherpress' ) );
+					return $bad( __( 'expected a number.', 'cordwp' ) );
 				}
 				if ( isset( $field['min'] ) && '' !== $field['min'] && (float) $value < (float) $field['min'] ) {
 					/* translators: %s: minimum. */
-					return $bad( sprintf( __( 'must be at least %s.', 'tetherpress' ), (string) $field['min'] ) );
+					return $bad( sprintf( __( 'must be at least %s.', 'cordwp' ), (string) $field['min'] ) );
 				}
 				if ( isset( $field['max'] ) && '' !== $field['max'] && (float) $value > (float) $field['max'] ) {
 					/* translators: %s: maximum. */
-					return $bad( sprintf( __( 'must be at most %s.', 'tetherpress' ), (string) $field['max'] ) );
+					return $bad( sprintf( __( 'must be at most %s.', 'cordwp' ), (string) $field['max'] ) );
 				}
 				return (string) $value;
 
@@ -445,14 +445,14 @@ final class Acf extends BasePack {
 					return '';
 				}
 				$email = sanitize_email( (string) $value );
-				return is_email( $email ) ? $email : $bad( __( 'expected an email address.', 'tetherpress' ) );
+				return is_email( $email ) ? $email : $bad( __( 'expected an email address.', 'cordwp' ) );
 
 			case 'url':
 				return Support::url( $value, $name );
 
 			case 'true_false':
 				if ( ! is_bool( $value ) && ! in_array( $value, array( 0, 1, '0', '1' ), true ) ) {
-					return $bad( __( 'expected true or false.', 'tetherpress' ) );
+					return $bad( __( 'expected true or false.', 'cordwp' ) );
 				}
 				return $value ? 1 : 0;
 
@@ -469,7 +469,7 @@ final class Acf extends BasePack {
 				}
 				$raw = (string) $value;
 				if ( ! preg_match( '/^(\d{4})-?(\d{2})-?(\d{2})$/', $raw, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
-					return $bad( __( 'expected a date like 2026-12-31.', 'tetherpress' ) );
+					return $bad( __( 'expected a date like 2026-12-31.', 'cordwp' ) );
 				}
 				return $m[1] . $m[2] . $m[3];
 
@@ -482,7 +482,7 @@ final class Acf extends BasePack {
 				}
 				$list = is_array( $value ) ? $value : array( $value );
 				if ( ! $multiple && count( $list ) > 1 ) {
-					return $bad( __( 'pick one choice.', 'tetherpress' ) );
+					return $bad( __( 'pick one choice.', 'cordwp' ) );
 				}
 				$out = array();
 				foreach ( $list as $item ) {
@@ -494,7 +494,7 @@ final class Acf extends BasePack {
 					$by_label = array_search( $item, array_map( 'strval', $choices ), true );
 					if ( false === $by_label ) {
 						/* translators: %s: list of choices. */
-						return $bad( sprintf( __( 'not one of the choices: %s.', 'tetherpress' ), implode( ', ', array_map( 'strval', array_keys( $choices ) ) ) ) );
+						return $bad( sprintf( __( 'not one of the choices: %s.', 'cordwp' ), implode( ', ', array_map( 'strval', array_keys( $choices ) ) ) ) );
 					}
 					$out[] = (string) $by_label;
 				}
@@ -516,7 +516,7 @@ final class Acf extends BasePack {
 		}
 		$values = is_array( $input['values'] ?? null ) ? $input['values'] : array();
 		if ( ! $values ) {
-			return Support::error( 'tetherpress_nothing_to_change', __( 'Pass at least one field in values.', 'tetherpress' ) );
+			return Support::error( 'cordwp_nothing_to_change', __( 'Pass at least one field in values.', 'cordwp' ) );
 		}
 		$fields = self::post_fields( $post->ID );
 		$plan   = array();
@@ -525,7 +525,7 @@ final class Acf extends BasePack {
 			$field = self::find( $fields, (string) $name_or_key );
 			if ( null === $field ) {
 				/* translators: %s: field name. */
-				return Support::error( 'tetherpress_unknown_field', sprintf( __( 'This post has no custom field "%s". tetherpress/acf-list-fields lists them.', 'tetherpress' ), (string) $name_or_key ), 404 );
+				return Support::error( 'cordwp_unknown_field', sprintf( __( 'This post has no custom field "%s". cordwp/acf-list-fields lists them.', 'cordwp' ), (string) $name_or_key ), 404 );
 			}
 			$store = self::validate( $field, $value );
 			if ( is_wp_error( $store ) ) {

@@ -64,7 +64,7 @@ export const SelectItem = forwardRef( function SelectItem(
 			ref={ ref }
 			className={ cn(
 				'relative flex w-full cursor-pointer select-none items-center rounded-md py-2 pl-3 pr-8 text-14 text-ink outline-none',
-				'data-[highlighted]:bg-tp-bg data-[state=checked]:font-semibold data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+				'data-[highlighted]:bg-cordwp-bg data-[state=checked]:font-semibold data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
 				className
 			) }
 			{ ...props }

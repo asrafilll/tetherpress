@@ -1,6 +1,6 @@
-# TetherPress – MCP for WordPress
+# CordWP – MCP for WordPress
 
-TetherPress is an open-source MCP server for WordPress. It lets an AI agent work on your site with scoped access, a full change history and one-call undo.
+CordWP is an open-source MCP server for WordPress. It lets an AI agent work on your site with scoped access, a full change history and one-call undo.
 
 It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Code and others), on any WordPress 6.9+ site, on ordinary shared hosting. No account, no licence key, nothing sent home.
 
@@ -10,13 +10,13 @@ It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Cod
 
 - **Everything is allowed by default.** AI apps can use every ability on the site, including other plugins'. No permission tiers, no approval prompts.
 - **Off switches.** One switch pauses all AI access. Any single ability can be turned off. The switches apply on every path: MCP over HTTP, MCP over STDIO (`wp mcp-adapter serve`), the Abilities REST API and nested calls.
-- **Change history and undo.** Every write records the previous state first. Writes return a `change_id`; `tetherpress/undo` reverts it and returns a `redo_id`. If someone edited the same thing since, undo asks first instead of overwriting their work. Posts an AI app created go to the trash, never deleted.
+- **Change history and undo.** Every write records the previous state first. Writes return a `change_id`; `cordwp/undo` reverts it and returns a `redo_id`. If someone edited the same thing since, undo asks first instead of overwriting their work. Posts an AI app created go to the trash, never deleted.
 - **Dry run.** Every write accepts `dry_run: true` and returns a before/after diff without saving.
 - **Activity log.** Agent calls are logged with secrets redacted.
 
 ### Abilities
 
-Every write returns a `change_id` for `tetherpress/undo` and accepts `dry_run`. **Bold** ones are direct MCP tools; the rest are reachable through the standard discover / get-info / execute tools, like every other public ability on the site.
+Every write returns a `change_id` for `cordwp/undo` and accepts `dry_run`. **Bold** ones are direct MCP tools; the rest are reachable through the standard discover / get-info / execute tools, like every other public ability on the site.
 
 | Group | Abilities |
 |---|---|
@@ -29,15 +29,15 @@ Every write returns a `change_id` for `tetherpress/undo` and accepts `dry_run`. 
 | Site settings | `get-options`, `update-options` (allowlist of safe settings; site address, admin email, roles, keys and similar are always refused) |
 | Comments | `list-comments`, `moderate-comments` (approve, unapprove, spam, trash), `reply-to-comment`, `update-comment` |
 | Users | `list-users`, `get-user` (read only; emails only for people who can list users) |
-| Plugins and themes | `list-plugins`, `activate-plugin`, `deactivate-plugin` (never TetherPress itself), `list-themes`, `switch-theme` |
+| Plugins and themes | `list-plugins`, `activate-plugin`, `deactivate-plugin` (never CordWP itself), `list-themes`, `switch-theme` |
 
-All names start with `tetherpress/` (MCP tool names use `-`: `tetherpress-update-block`). Installing, updating or deleting plugins and themes is not part of 1.0. Block themes keep their menus in navigation posts; edit those with `get-blocks` and `update-block`.
+All names start with `cordwp/` (MCP tool names use `-`: `cordwp-update-block`). Installing, updating or deleting plugins and themes is not part of 1.0. Block themes keep their menus in navigation posts; edit those with `get-blocks` and `update-block`.
 
 ### Plugin packs
 
 A pack adds abilities for one popular plugin. It turns on by itself when that plugin is active, and an administrator can switch any pack off. Pack abilities are reached through discover / execute, and `site-info` lists the active packs. Every write records its before-state and can be undone.
 
-| Pack | Plugin | Abilities (`tetherpress/…`) |
+| Pack | Plugin | Abilities (`cordwp/…`) |
 |---|---|---|
 | `yoast` | Yoast SEO | `yoast-get-seo` (fields plus SEO and readability scores), `yoast-update-seo` (title, description, focus keyphrase, canonical, noindex, nofollow, Open Graph and Twitter/X title, description and image, primary category), `yoast-get-site-settings`, `yoast-update-site-settings` (title separator) |
 | `rankmath` | Rank Math SEO | `rankmath-get-seo` (with SEO score), `rankmath-update-seo` (title, description, focus keyword, robots, canonical, Open Graph, Twitter/X, primary category) |
@@ -47,7 +47,7 @@ A pack adds abilities for one popular plugin. It turns on by itself when that pl
 | `acf` | Advanced Custom Fields | `acf-list-fields`, `acf-get-fields` (repeater, group and flexible content come back with names), `acf-update-fields` (type checks for text, textarea, wysiwyg, number, range, select, radio, button group, checkbox, true/false, image, url, email, date) |
 | `kadence` | Kadence Blocks | `kadence-list-blocks`, `kadence-get-block`, `kadence-update-block` (attributes by path; the rest of the page stays byte for byte the same) |
 
-Other plugins can add their own pack with the `tetherpress_packs` filter; see [docs/architecture.md](docs/architecture.md#packs-srcpacks).
+Other plugins can add their own pack with the `cordwp_packs` filter; see [docs/architecture.md](docs/architecture.md#packs-srcpacks).
 
 ## Guides
 
@@ -61,16 +61,16 @@ Other plugins can add their own pack with the `tetherpress_packs` filter; see [d
 ## How it is built
 
 - WordPress core [Abilities API](https://developer.wordpress.org/apis/abilities-api/) (WordPress 6.9).
-- The official [MCP Adapter](https://github.com/WordPress/mcp-adapter). If the MCP Adapter plugin is installed, TetherPress uses it; otherwise it uses its bundled copy.
-- Endpoint: `POST /wp-json/mcp/tetherpress` (streamable HTTP).
+- The official [MCP Adapter](https://github.com/WordPress/mcp-adapter). If the MCP Adapter plugin is installed, CordWP uses it; otherwise it uses its bundled copy.
+- Endpoint: `POST /wp-json/mcp/cordwp` (streamable HTTP).
 
 See [docs/architecture.md](docs/architecture.md).
 
 ## Connect a client
 
-Your site's MCP link is `https://your-site.com/wp-json/mcp/tetherpress`.
+Your site's MCP link is `https://your-site.com/wp-json/mcp/cordwp`.
 
-- **Claude:** press **Add to Claude** in TetherPress › Connect an AI (or add a custom connector at claude.ai and paste the link). Your site opens; check it shows your name and press **Allow**.
+- **Claude:** press **Add to Claude** in CordWP › Connect an AI (or add a custom connector at claude.ai and paste the link). Your site opens; check it shows your name and press **Allow**.
 - **ChatGPT, Cursor, VS Code, Codex, Gemini CLI, Claude Code and other apps that add MCP servers by link:** paste the link, then press **Allow** when your site opens. Cursor and VS Code also get a one-click install link.
 
 There are no passwords or config files to copy. Behind the scenes this is standard OAuth 2.1 sign-in (discovery, dynamic client registration, PKCE), so any MCP client that follows the MCP authorization spec works.
@@ -78,14 +78,14 @@ There are no passwords or config files to copy. Behind the scenes this is standa
 Who can connect: editors and administrators by default. To allow administrators only:
 
 ```sh
-wp option update tetherpress_connect_role administrator
+wp option update cordwp_connect_role administrator
 ```
 
-Every connection shows up in TetherPress › Connected apps, where you can end it.
+Every connection shows up in CordWP › Connected apps, where you can end it.
 
 ### Fallback: app keys
 
-For apps that can't sign in with a link, or hosts that block it, use an application password (TetherPress can create one, or Users › Profile › Application Passwords) with the mcp-wordpress-remote proxy:
+For apps that can't sign in with a link, or hosts that block it, use an application password (CordWP can create one, or Users › Profile › Application Passwords) with the mcp-wordpress-remote proxy:
 
 ```json
 {
@@ -94,7 +94,7 @@ For apps that can't sign in with a link, or hosts that block it, use an applicat
       "command": "npx",
       "args": ["-y", "@automattic/mcp-wordpress-remote@0.5"],
       "env": {
-        "WP_API_URL": "https://example.com/wp-json/mcp/tetherpress",
+        "WP_API_URL": "https://example.com/wp-json/mcp/cordwp",
         "WP_API_USERNAME": "your-user",
         "WP_API_PASSWORD": "xxxx xxxx xxxx xxxx xxxx xxxx"
       }
@@ -107,7 +107,7 @@ If something doesn't connect, the health check (also in Tools › Site Health) f
 
 ## Admin screens
 
-TetherPress adds a menu to wp-admin:
+CordWP adds a menu to wp-admin:
 
 - **Home**: what needs you (failed calls, health problems, edits that undo would overwrite) and the latest 10 changes.
 - **Connect an AI**: one-click links where the app supports them, setup steps for the rest, and an app-key fallback.
@@ -119,8 +119,8 @@ TetherPress adds a menu to wp-admin:
 The same settings work from WP-CLI:
 
 ```sh
-wp option update tetherpress_enabled 0                                            # pause all AI access (1 = on)
-wp option update tetherpress_disabled_abilities '["some/ability"]' --format=json  # turn off single abilities
+wp option update cordwp_enabled 0                                            # pause all AI access (1 = on)
+wp option update cordwp_disabled_abilities '["some/ability"]' --format=json  # turn off single abilities
 ```
 
 ## Develop
@@ -140,8 +140,8 @@ bin/demo/seed.sh && node bin/screens.mjs   # seed demo data, then screenshot eve
 
 ```sh
 bin/bump-version.sh 1.2.0   # version strings + CHANGELOG.md
-bin/make-pot.sh             # languages/tetherpress.pot
-bin/build-zip.sh            # dist/tetherpress-<version>.zip
+bin/make-pot.sh             # languages/cordwp.pot
+bin/build-zip.sh            # dist/cordwp-<version>.zip
 bin/test-zip.sh             # install the zip into a throwaway WordPress and call initialize
 TP_KEEP=1 bin/test-zip.sh && TP_URL=http://localhost:8896 node bin/fresh-site.mjs   # first-run walkthrough + MCP sessions, screenshots in design/screens/fresh-*
 ```

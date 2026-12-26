@@ -2,19 +2,19 @@
 /**
  * Journal round trips, conflicts, partial undo, redo, claims and fault injection.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\ChangeSet;
-use TetherPress\Install;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\Install;
+use CordWP\Journal;
 
 /**
- * @covers \TetherPress\Journal
- * @covers \TetherPress\JournalTypes
- * @covers \TetherPress\ChangeSet
+ * @covers \CordWP\Journal
+ * @covers \CordWP\JournalTypes
+ * @covers \CordWP\ChangeSet
  */
 final class JournalTest extends TestCase {
 
@@ -76,7 +76,7 @@ final class JournalTest extends TestCase {
 		mt_srand( 42 );
 		for ( $i = 0; $i < self::ITERATIONS; $i++ ) {
 			$id  = self::factory()->post->create();
-			$key = 'tp_meta_' . $i;
+			$key = 'cordwp_meta_' . $i;
 
 			$shape = $i % 4;
 			if ( 1 === $shape ) {
@@ -126,7 +126,7 @@ final class JournalTest extends TestCase {
 			$wpdb->postmeta,
 			array(
 				'post_id'    => $id,
-				'meta_key'   => 'tp_raw',
+				'meta_key'   => 'cordwp_raw',
 				'meta_value' => $raw,
 			)
 		);
@@ -135,13 +135,13 @@ final class JournalTest extends TestCase {
 		$result = Journal::write(
 			'test/meta',
 			static function ( ChangeSet $cs ) use ( $id ) {
-				$cs->meta_before( 'post', $id, 'tp_raw' );
-				update_post_meta( $id, 'tp_raw', 'changed' );
+				$cs->meta_before( 'post', $id, 'cordwp_raw' );
+				update_post_meta( $id, 'cordwp_raw', 'changed' );
 				return array();
 			}
 		);
 		$this->assertIsArray( Journal::undo( $result['change_id'] ) );
-		$this->assertSame( array( $raw ), $this->raw_meta( $id, 'tp_raw' ) );
+		$this->assertSame( array( $raw ), $this->raw_meta( $id, 'cordwp_raw' ) );
 	}
 
 	/** Options: value and autoload come back; an added option is removed on undo. */
@@ -149,7 +149,7 @@ final class JournalTest extends TestCase {
 		global $wpdb;
 		mt_srand( 7 );
 		for ( $i = 0; $i < self::ITERATIONS; $i++ ) {
-			$name    = 'tp_opt_' . $i;
+			$name    = 'cordwp_opt_' . $i;
 			$existed = 0 !== $i % 3;
 			if ( $existed ) {
 				add_option( $name, 0 === $i % 2 ? self::pick() : array( self::pick(), array( 'k' => self::pick() ) ), '', 0 === $i % 4 );
@@ -314,7 +314,7 @@ final class JournalTest extends TestCase {
 		);
 		$result = $this->update_post_journaled( $id, 'B', 'Body B' );
 
-		// Someone edits the title afterwards, outside TetherPress.
+		// Someone edits the title afterwards, outside CordWP.
 		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
 		wp_set_current_user( $editor );
 		wp_update_post(
@@ -333,7 +333,7 @@ final class JournalTest extends TestCase {
 
 		$refused = Journal::undo( $result['change_id'] );
 		$this->assertWPError( $refused );
-		$this->assertSame( 'tetherpress_conflict', $refused->get_error_code() );
+		$this->assertSame( 'cordwp_conflict', $refused->get_error_code() );
 		$this->assertNotEmpty( $refused->get_error_data()['conflicts'] );
 		$this->assertSame( 'Edited by a person', get_post( $id )->post_title, 'refused undo changed nothing' );
 
@@ -425,7 +425,7 @@ final class JournalTest extends TestCase {
 		$this->assertIsArray( Journal::undo( $result['change_id'] ) );
 		$again = Journal::undo( $result['change_id'] );
 		$this->assertWPError( $again );
-		$this->assertSame( 'tetherpress_already_undone', $again->get_error_code() );
+		$this->assertSame( 'cordwp_already_undone', $again->get_error_code() );
 		$this->assertWPError( Journal::undo( wp_generate_uuid4() ) );
 	}
 
@@ -443,13 +443,13 @@ final class JournalTest extends TestCase {
 			$ran   = true;
 			$inner = Journal::undo( $change_id ); // The "other request" wins the claim.
 		};
-		add_action( 'tetherpress_before_undo_claim', $race );
+		add_action( 'cordwp_before_undo_claim', $race );
 		$outer = Journal::undo( $result['change_id'] );
-		remove_action( 'tetherpress_before_undo_claim', $race );
+		remove_action( 'cordwp_before_undo_claim', $race );
 
 		$this->assertIsArray( $inner );
 		$this->assertWPError( $outer );
-		$this->assertSame( 'tetherpress_already_undone', $outer->get_error_code() );
+		$this->assertSame( 'cordwp_already_undone', $outer->get_error_code() );
 		$this->assertSame( 'Start', get_post( $id )->post_title );
 
 		global $wpdb;
@@ -463,7 +463,7 @@ final class JournalTest extends TestCase {
 		$id    = self::factory()->post->create( array( 'post_title' => 'Safe' ) );
 		$table = Install::table( 'changes' );
 		$break = static function ( string $query ) use ( $table ): string {
-			return str_starts_with( $query, "INSERT INTO `{$table}`" ) ? 'INSERT INTO `tetherpress_no_such_table` (x) VALUES (1)' : $query;
+			return str_starts_with( $query, "INSERT INTO `{$table}`" ) ? 'INSERT INTO `cordwp_no_such_table` (x) VALUES (1)' : $query;
 		};
 
 		global $wpdb;
@@ -474,7 +474,7 @@ final class JournalTest extends TestCase {
 		$wpdb->suppress_errors( false );
 
 		$this->assertWPError( $result );
-		$this->assertSame( 'tetherpress_journal_failed', $result->get_error_code() );
+		$this->assertSame( 'cordwp_journal_failed', $result->get_error_code() );
 		clean_post_cache( $id );
 		$this->assertSame( 'Safe', get_post( $id )->post_title, 'post write rolled back' );
 		$recent = Journal::recent( array( 'ability' => 'test/update' ) );
@@ -521,7 +521,7 @@ final class JournalTest extends TestCase {
 
 		$unjournaled = Journal::write( 'test/fail', static fn() => array( 'ok' => true ) );
 		$this->assertWPError( $unjournaled );
-		$this->assertSame( 'tetherpress_not_journaled', $unjournaled->get_error_code() );
+		$this->assertSame( 'cordwp_not_journaled', $unjournaled->get_error_code() );
 
 		$unknown = Journal::write(
 			'test/fail',
@@ -578,7 +578,7 @@ final class JournalTest extends TestCase {
 	/** Undoing a created post trashes it (never deletes); retrying counts as done. */
 	public function test_created_post_goes_to_trash(): void {
 		$result = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'title'  => 'Made by AI',
 				'status' => 'publish',
@@ -599,7 +599,7 @@ final class JournalTest extends TestCase {
 
 		$all = Journal::recent();
 		$this->assertGreaterThanOrEqual( 3, $all['total'] );
-		$this->assertSame( 'tetherpress/undo', $all['items'][0]['ability'] );
+		$this->assertSame( 'cordwp/undo', $all['items'][0]['ability'] );
 
 		$search = Journal::recent( array( 'search' => 'Findable' ) );
 		$this->assertSame( 1, $search['total'] );

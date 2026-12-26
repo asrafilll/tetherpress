@@ -23,7 +23,7 @@ step "autoloader (new classes need a fresh classmap)"
 
 step "php -l"
 "${PHP[@]}" -r '
-	$files = array_merge( array( "tetherpress.php", "uninstall.php" ), glob( "src/*.php" ), glob( "src/*/*.php" ), glob( "tests/*.php" ) );
+	$files = array_merge( array( "cordwp.php", "uninstall.php" ), glob( "src/*.php" ), glob( "src/*/*.php" ), glob( "tests/*.php" ) );
 	$bad = 0;
 	foreach ( $files as $f ) {
 		exec( "php -l " . escapeshellarg( $f ) . " 2>&1", $out, $code );
@@ -47,4 +47,4 @@ step "phpunit (wp-env tests environment)"
 $WPENV run tests-cli --env-cwd="wp-content/plugins/$(basename "$PWD")" vendor/bin/phpunit
 
 step "phpunit without the pack plugins (packs must degrade gracefully)"
-$WPENV run tests-cli --env-cwd="wp-content/plugins/$(basename "$PWD")" -- env TETHERPRESS_TESTS_NO_PACK_PLUGINS=1 vendor/bin/phpunit
+$WPENV run tests-cli --env-cwd="wp-content/plugins/$(basename "$PWD")" -- env CORDWP_TESTS_NO_PACK_PLUGINS=1 vendor/bin/phpunit

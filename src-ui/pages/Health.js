@@ -21,7 +21,7 @@ function Ring( { passed, total, color } ) {
 			aria-label={ sprintf(
 				/* translators: 1: passed, 2: total. */ __(
 					'%1$s of %2$s checks passed',
-					'tetherpress'
+					'cordwp'
 				),
 				passed,
 				total
@@ -72,8 +72,8 @@ export default function Health() {
 				setData( next );
 				notify.success(
 					__(
-						'Removed the line TetherPress added to .htaccess.',
-						'tetherpress'
+						'Removed the line CordWP added to .htaccess.',
+						'cordwp'
 					)
 				);
 			} )
@@ -93,9 +93,9 @@ export default function Health() {
 					next.passed === next.total
 						? __(
 								'Checked again. Everything works.',
-								'tetherpress'
+								'cordwp'
 						  )
-						: __( 'Checked again.', 'tetherpress' )
+						: __( 'Checked again.', 'cordwp' )
 				);
 			} )
 			.catch( ( e ) => notify.error( errorMessage( e ) ) )
@@ -109,7 +109,7 @@ export default function Health() {
 				setData( next );
 				notify.success(
 					/* translators: %s: problem title. */
-					sprintf( __( 'Fixed: %s', 'tetherpress' ), check.title )
+					sprintf( __( 'Fixed: %s', 'cordwp' ), check.title )
 				);
 			} )
 			.catch( ( e ) => notify.error( errorMessage( e ) ) )
@@ -118,10 +118,10 @@ export default function Health() {
 
 	const head = (
 		<PageHead
-			title={ __( 'Health check', 'tetherpress' ) }
+			title={ __( 'Health check', 'cordwp' ) }
 			subtitle={ __(
 				'Makes sure AI apps can reach your site and every change is saved.',
-				'tetherpress'
+				'cordwp'
 			) }
 			actions={
 				<Button
@@ -130,7 +130,7 @@ export default function Health() {
 					onClick={ runAgain }
 					disabled={ ! data }
 				>
-					{ __( 'Run again', 'tetherpress' ) }
+					{ __( 'Run again', 'cordwp' ) }
 				</Button>
 			}
 		/>
@@ -181,27 +181,27 @@ export default function Health() {
 										'%s thing needs a look',
 										'%s things need a look',
 										issues.length,
-										'tetherpress'
+										'cordwp'
 									),
 									num( issues.length )
 							  )
-							: __( 'Everything works', 'tetherpress' ) }
+							: __( 'Everything works', 'cordwp' ) }
 					</h2>
 					<p className="text-14 leading-[1.5] text-ink2">
 						{ issues.length
 							? __(
 									'Some AI apps may not connect until these are fixed.',
-									'tetherpress'
+									'cordwp'
 							  )
 							: __(
 									'AI apps can reach your site and every change is saved.',
-									'tetherpress'
+									'cordwp'
 							  ) }
 					</p>
 					<p className="text-12 text-ink3">
 						{
 							/* translators: %s: when, e.g. "today at 14:45". */ sprintf(
-								__( 'Checked %s', 'tetherpress' ),
+								__( 'Checked %s', 'cordwp' ),
 								data.checked_at.charAt( 0 ).toLowerCase() +
 									data.checked_at.slice( 1 )
 							)
@@ -257,7 +257,7 @@ export default function Health() {
 										loading={ fixing === c.id }
 										onClick={ () => fix( c ) }
 									>
-										{ __( 'Fix it for me', 'tetherpress' ) }
+										{ __( 'Fix it for me', 'cordwp' ) }
 									</Button>
 								</div>
 							) }
@@ -286,7 +286,7 @@ export default function Health() {
 									className="rounded text-13 font-medium text-ink3 hover:text-ink"
 									onClick={ () => setUnfix( c ) }
 								>
-									{ __( 'Remove the fix', 'tetherpress' ) }
+									{ __( 'Remove the fix', 'cordwp' ) }
 								</button>
 							) }
 						</li>
@@ -296,14 +296,14 @@ export default function Health() {
 			<ConfirmDialog
 				open={ !! unfix }
 				onOpenChange={ ( v ) => ! v && setUnfix( null ) }
-				title={ __( 'Remove the fix?', 'tetherpress' ) }
-				confirmLabel={ __( 'Remove the fix', 'tetherpress' ) }
+				title={ __( 'Remove the fix?', 'cordwp' ) }
+				confirmLabel={ __( 'Remove the fix', 'cordwp' ) }
 				busy={ unfixing }
 				onConfirm={ removeFix }
 			>
 				{ __(
-					'TetherPress takes its line out of .htaccess again. Apps that use a key may stop signing in on this host.',
-					'tetherpress'
+					'CordWP takes its line out of .htaccess again. Apps that use a key may stop signing in on this host.',
+					'cordwp'
 				) }
 			</ConfirmDialog>
 		</Page>

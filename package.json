@@ -1,8 +1,8 @@
 {
-	"name": "tetherpress",
+	"name": "cordwp",
 	"version": "1.0.1",
 	"private": true,
-	"description": "TetherPress wp-admin app.",
+	"description": "CordWP wp-admin app.",
 	"license": "GPL-2.0-or-later",
 	"scripts": {
 		"build": "wp-scripts build src-ui/index.js --output-path=build",

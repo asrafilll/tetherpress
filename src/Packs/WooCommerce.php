@@ -6,15 +6,15 @@
  * the user can manage WooCommerce. Undo covers product field edits, created
  * products, order status changes and order notes added here.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
-use TetherPress\ChangeSet;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\Journal;
 use WP_Error;
 
 /**
@@ -22,9 +22,9 @@ use WP_Error;
  */
 final class WooCommerce extends BasePack {
 
-	public const TYPE_PRODUCT      = 'tetherpress-wc-product';
-	public const TYPE_ORDER_STATUS = 'tetherpress-wc-order-status';
-	public const TYPE_ORDER_NOTE   = 'tetherpress-wc-order-note';
+	public const TYPE_PRODUCT      = 'cordwp-wc-product';
+	public const TYPE_ORDER_STATUS = 'cordwp-wc-order-status';
+	public const TYPE_ORDER_NOTE   = 'cordwp-wc-order-note';
 
 	private const PRODUCT_STATUSES = array( 'draft', 'pending', 'private', 'publish' );
 	private const STOCK_STATUSES   = array( 'instock', 'outofstock', 'onbackorder' );
@@ -41,7 +41,7 @@ final class WooCommerce extends BasePack {
 	}
 
 	public function description(): string {
-		return __( 'List, create and edit simple products, read orders, change order status and add order notes.', 'tetherpress' );
+		return __( 'List, create and edit simple products, read orders, change order status and add order notes.', 'cordwp' );
 	}
 
 	public function detect(): bool {
@@ -117,8 +117,8 @@ final class WooCommerce extends BasePack {
 
 		return array(
 			'list-products'       => array(
-				'label'       => __( 'List products', 'tetherpress' ),
-				'description' => __( 'WooCommerce products, newest first, with price and stock. Returns ids for tetherpress/woocommerce-get-product.', 'tetherpress' ),
+				'label'       => __( 'List products', 'cordwp' ),
+				'description' => __( 'WooCommerce products, newest first, with price and stock. Returns ids for cordwp/woocommerce-get-product.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'search'      => array( 'type' => 'string' ),
@@ -149,32 +149,32 @@ final class WooCommerce extends BasePack {
 				'annotations' => $read,
 			),
 			'get-product'         => array(
-				'label'       => __( 'Get product', 'tetherpress' ),
-				'description' => __( 'One WooCommerce product with prices, stock, descriptions, categories and images.', 'tetherpress' ),
+				'label'       => __( 'Get product', 'cordwp' ),
+				'description' => __( 'One WooCommerce product with prices, stock, descriptions, categories and images.', 'cordwp' ),
 				'input'       => Support::schema( array( 'id' => Support::id_property( 'Product id.' ) ), array( 'id' ) ),
 				'execute'     => array( $this, 'get_product' ),
 				'permission'  => array( Support::class, 'can_edit_post' ),
 				'annotations' => $read,
 			),
 			'create-product'      => array(
-				'label'       => __( 'Create product', 'tetherpress' ),
-				'description' => __( 'Create a simple WooCommerce product. Saved as a draft unless status says otherwise. Returns the new id and a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Create product', 'cordwp' ),
+				'description' => __( 'Create a simple WooCommerce product. Saved as a draft unless status says otherwise. Returns the new id and a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema( $create, array( 'name' ) ),
 				'execute'     => array( $this, 'create_product' ),
 				'permission'  => static fn(): bool => current_user_can( 'edit_products' ),
 				'annotations' => array(),
 			),
 			'update-product'      => array(
-				'label'       => __( 'Update product', 'tetherpress' ),
-				'description' => __( 'Change fields of a WooCommerce product. Only fields you pass change; prices and stock only on simple products. Returns a diff and a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Update product', 'cordwp' ),
+				'description' => __( 'Change fields of a WooCommerce product. Only fields you pass change; prices and stock only on simple products. Returns a diff and a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema( array( 'id' => Support::id_property( 'Product id.' ) ) + $product_fields, array( 'id' ) ),
 				'execute'     => array( $this, 'update_product' ),
 				'permission'  => array( Support::class, 'can_edit_post' ),
 				'annotations' => array( 'idempotent' => true ),
 			),
 			'list-orders'         => array(
-				'label'       => __( 'List orders', 'tetherpress' ),
-				'description' => __( 'WooCommerce orders, newest first: number, status, total, customer name. No payment data.', 'tetherpress' ),
+				'label'       => __( 'List orders', 'cordwp' ),
+				'description' => __( 'WooCommerce orders, newest first: number, status, total, customer name. No payment data.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'status'   => array(
@@ -199,16 +199,16 @@ final class WooCommerce extends BasePack {
 				'annotations' => $read,
 			),
 			'get-order'           => array(
-				'label'       => __( 'Get order', 'tetherpress' ),
-				'description' => __( 'One WooCommerce order: items, totals, addresses and notes. No payment data; email and phone are masked unless you can manage WooCommerce.', 'tetherpress' ),
+				'label'       => __( 'Get order', 'cordwp' ),
+				'description' => __( 'One WooCommerce order: items, totals, addresses and notes. No payment data; email and phone are masked unless you can manage WooCommerce.', 'cordwp' ),
 				'input'       => Support::schema( array( 'id' => Support::id_property( 'Order id.' ) ), array( 'id' ) ),
 				'execute'     => array( $this, 'get_order' ),
 				'permission'  => static fn(): bool => current_user_can( 'edit_shop_orders' ),
 				'annotations' => $read,
 			),
 			'update-order-status' => array(
-				'label'       => __( 'Update order status', 'tetherpress' ),
-				'description' => __( 'Change an order\'s status, with an optional note. WooCommerce may email the customer about the new status; undo cannot take an email back. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Update order status', 'cordwp' ),
+				'description' => __( 'Change an order\'s status, with an optional note. WooCommerce may email the customer about the new status; undo cannot take an email back. Returns a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'      => Support::id_property( 'Order id.' ),
@@ -229,8 +229,8 @@ final class WooCommerce extends BasePack {
 				'annotations' => array( 'idempotent' => true ),
 			),
 			'add-order-note'      => array(
-				'label'       => __( 'Add order note', 'tetherpress' ),
-				'description' => __( 'Add a note to an order. Private by default; customer_note=true also emails it to the customer, which undo cannot take back. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Add order note', 'cordwp' ),
+				'description' => __( 'Add a note to an order. Private by default; customer_note=true also emails it to the customer, which undo cannot take back. Returns a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'            => Support::id_property( 'Order id.' ),
@@ -359,7 +359,7 @@ final class WooCommerce extends BasePack {
 		if ( ! empty( $input['category_id'] ) ) {
 			$term = get_term( (int) $input['category_id'], 'product_cat' );
 			if ( ! $term instanceof \WP_Term ) {
-				return Support::error( 'tetherpress_bad_term', __( 'Unknown product category.', 'tetherpress' ) );
+				return Support::error( 'cordwp_bad_term', __( 'Unknown product category.', 'cordwp' ) );
 			}
 			$args['category'] = array( $term->slug );
 		}
@@ -388,7 +388,7 @@ final class WooCommerce extends BasePack {
 		}
 		$product = wc_get_product( (int) $input['id'] );
 		if ( ! $product instanceof \WC_Product ) {
-			return Support::error( 'tetherpress_not_found', __( 'Product not found.', 'tetherpress' ), 404 );
+			return Support::error( 'cordwp_not_found', __( 'Product not found.', 'cordwp' ), 404 );
 		}
 		$state      = (array) self::product_state( $product->get_id() );
 		$categories = array();
@@ -428,21 +428,21 @@ final class WooCommerce extends BasePack {
 			}
 		}
 		if ( array_key_exists( 'name', $set ) && '' === trim( $set['name'] ) ) {
-			return Support::error( 'tetherpress_empty', __( 'A product needs a name.', 'tetherpress' ) );
+			return Support::error( 'cordwp_empty', __( 'A product needs a name.', 'cordwp' ) );
 		}
 
 		if ( array_key_exists( 'status', $input ) ) {
 			$set['status'] = (string) $input['status'];
 		}
 		if ( in_array( $set['status'] ?? '', array( 'publish', 'private' ), true ) && ! current_user_can( 'publish_products' ) ) {
-			return Support::forbidden( __( 'You cannot publish products. Save it as a draft or pending instead.', 'tetherpress' ) );
+			return Support::forbidden( __( 'You cannot publish products. Save it as a draft or pending instead.', 'cordwp' ) );
 		}
 
 		if ( 'simple' !== $type ) {
 			$blocked = array_intersect( self::SIMPLE_ONLY, array_keys( $input ) );
 			if ( $blocked ) {
 				/* translators: 1: product type. 2: field names. */
-				return Support::error( 'tetherpress_not_supported', sprintf( __( 'This is a %1$s product; change %2$s on its variations in wp-admin. Only simple products are supported here.', 'tetherpress' ), $type, implode( ', ', $blocked ) ), 501 );
+				return Support::error( 'cordwp_not_supported', sprintf( __( 'This is a %1$s product; change %2$s on its variations in wp-admin. Only simple products are supported here.', 'cordwp' ), $type, implode( ', ', $blocked ) ), 501 );
 			}
 		}
 
@@ -453,20 +453,20 @@ final class WooCommerce extends BasePack {
 			$raw = trim( (string) $input[ $field ] );
 			if ( '' !== $raw && ( ! is_numeric( $raw ) || (float) $raw < 0 ) ) {
 				/* translators: %s: field name. */
-				return Support::error( 'tetherpress_bad_price', sprintf( __( '%s must be a number like 19.90, or empty.', 'tetherpress' ), $field ) );
+				return Support::error( 'cordwp_bad_price', sprintf( __( '%s must be a number like 19.90, or empty.', 'cordwp' ), $field ) );
 			}
 			$set[ $field ] = '' === $raw ? '' : (string) wc_format_decimal( $raw );
 		}
 		$regular = $set['regular_price'] ?? ( $current['regular_price'] ?? '' );
 		$sale    = $set['sale_price'] ?? ( $current['sale_price'] ?? '' );
 		if ( '' !== $sale && ( '' === $regular || (float) $sale >= (float) $regular ) ) {
-			return Support::error( 'tetherpress_bad_price', __( 'The sale price must be lower than the regular price.', 'tetherpress' ) );
+			return Support::error( 'cordwp_bad_price', __( 'The sale price must be lower than the regular price.', 'cordwp' ) );
 		}
 
 		if ( array_key_exists( 'sku', $input ) ) {
 			$sku = trim( (string) $input['sku'] );
 			if ( '' !== $sku && function_exists( 'wc_product_has_unique_sku' ) && ! wc_product_has_unique_sku( $id, $sku ) ) {
-				return Support::error( 'tetherpress_sku_taken', __( 'Another product already uses that SKU.', 'tetherpress' ), 409 );
+				return Support::error( 'cordwp_sku_taken', __( 'Another product already uses that SKU.', 'cordwp' ), 409 );
 			}
 			$set['sku'] = $sku;
 		}
@@ -476,7 +476,7 @@ final class WooCommerce extends BasePack {
 		}
 		if ( array_key_exists( 'stock_quantity', $input ) ) {
 			if ( array_key_exists( 'manage_stock', $set ) && ! $set['manage_stock'] ) {
-				return Support::error( 'tetherpress_bad_value', __( 'stock_quantity needs manage_stock on.', 'tetherpress' ) );
+				return Support::error( 'cordwp_bad_value', __( 'stock_quantity needs manage_stock on.', 'cordwp' ) );
 			}
 			$set['manage_stock']   = true;
 			$set['stock_quantity'] = (int) $input['stock_quantity'];
@@ -490,7 +490,7 @@ final class WooCommerce extends BasePack {
 			foreach ( $ids as $term_id ) {
 				if ( ! get_term( $term_id, 'product_cat' ) instanceof \WP_Term ) {
 					/* translators: %d: term id. */
-					return Support::error( 'tetherpress_bad_term', sprintf( __( 'Product category %d does not exist.', 'tetherpress' ), $term_id ) );
+					return Support::error( 'cordwp_bad_term', sprintf( __( 'Product category %d does not exist.', 'cordwp' ), $term_id ) );
 				}
 			}
 			sort( $ids );
@@ -544,7 +544,7 @@ final class WooCommerce extends BasePack {
 				self::apply( $product, $set );
 				$id = (int) $product->save();
 				if ( ! $id ) {
-					return Support::error( 'tetherpress_write_failed', __( 'WooCommerce did not create the product.', 'tetherpress' ), 500 );
+					return Support::error( 'cordwp_write_failed', __( 'WooCommerce did not create the product.', 'cordwp' ), 500 );
 				}
 				$cs->post_created( $id );
 				return array( 'dry_run' => false ) + self::saved( $id, $set );
@@ -563,7 +563,7 @@ final class WooCommerce extends BasePack {
 		$id      = (int) $input['id'];
 		$product = wc_get_product( $id );
 		if ( ! $product instanceof \WC_Product ) {
-			return Support::error( 'tetherpress_not_found', __( 'Product not found.', 'tetherpress' ), 404 );
+			return Support::error( 'cordwp_not_found', __( 'Product not found.', 'cordwp' ), 404 );
 		}
 		$current = (array) self::product_state( $id );
 		$set     = self::prepare_product( $input, $current, $id, $product->get_type() );
@@ -602,7 +602,7 @@ final class WooCommerce extends BasePack {
 				$cs->capture( self::TYPE_PRODUCT, (string) $id );
 				$product = wc_get_product( $id );
 				if ( ! $product instanceof \WC_Product ) {
-					return Support::error( 'tetherpress_not_found', __( 'Product not found.', 'tetherpress' ), 404 );
+					return Support::error( 'cordwp_not_found', __( 'Product not found.', 'cordwp' ), 404 );
 				}
 				self::apply( $product, $set );
 				$product->save();
@@ -740,7 +740,7 @@ final class WooCommerce extends BasePack {
 	private static function order( int $id ) {
 		$order = wc_get_order( $id );
 		if ( ! $order instanceof \WC_Order ) {
-			return Support::error( 'tetherpress_not_found', __( 'Order not found.', 'tetherpress' ), 404 );
+			return Support::error( 'cordwp_not_found', __( 'Order not found.', 'cordwp' ), 404 );
 		}
 		return $order;
 	}
@@ -765,7 +765,7 @@ final class WooCommerce extends BasePack {
 			$status = preg_replace( '/^wc-/', '', (string) $input['status'] );
 			if ( ! isset( self::order_statuses()[ $status ] ) ) {
 				/* translators: %s: list of statuses. */
-				return Support::error( 'tetherpress_bad_status', sprintf( __( 'Unknown order status. Use one of: %s.', 'tetherpress' ), implode( ', ', array_keys( self::order_statuses() ) ) ) );
+				return Support::error( 'cordwp_bad_status', sprintf( __( 'Unknown order status. Use one of: %s.', 'cordwp' ), implode( ', ', array_keys( self::order_statuses() ) ) ) );
 			}
 			$args['status'] = array( $status );
 		}
@@ -881,7 +881,7 @@ final class WooCommerce extends BasePack {
 		$statuses = self::order_statuses();
 		if ( ! isset( $statuses[ $status ] ) ) {
 			/* translators: %s: list of statuses. */
-			return Support::error( 'tetherpress_bad_status', sprintf( __( 'Unknown order status. Use one of: %s.', 'tetherpress' ), implode( ', ', array_keys( $statuses ) ) ) );
+			return Support::error( 'cordwp_bad_status', sprintf( __( 'Unknown order status. Use one of: %s.', 'cordwp' ), implode( ', ', array_keys( $statuses ) ) ) );
 		}
 		$old = $order->get_status();
 		if ( $old === $status ) {
@@ -914,7 +914,7 @@ final class WooCommerce extends BasePack {
 				$before = self::note_ids( $id );
 				$order  = wc_get_order( $id );
 				if ( ! $order instanceof \WC_Order ) {
-					return Support::error( 'tetherpress_not_found', __( 'Order not found.', 'tetherpress' ), 404 );
+					return Support::error( 'cordwp_not_found', __( 'Order not found.', 'cordwp' ), 404 );
 				}
 				$order->set_status( $status, $note, true );
 				$order->save();
@@ -926,7 +926,7 @@ final class WooCommerce extends BasePack {
 				$now   = $saved instanceof \WC_Order ? $saved->get_status() : '';
 				if ( $now !== $status ) {
 					/* translators: %s: status. */
-					return Support::error( 'tetherpress_write_failed', sprintf( __( 'WooCommerce kept the status "%s".', 'tetherpress' ), $now ), 500 );
+					return Support::error( 'cordwp_write_failed', sprintf( __( 'WooCommerce kept the status "%s".', 'cordwp' ), $now ), 500 );
 				}
 				return array(
 					'dry_run'     => false,
@@ -953,7 +953,7 @@ final class WooCommerce extends BasePack {
 		}
 		$note = trim( (string) $input['note'] );
 		if ( '' === $note ) {
-			return Support::error( 'tetherpress_empty', __( 'The note is empty.', 'tetherpress' ) );
+			return Support::error( 'cordwp_empty', __( 'The note is empty.', 'cordwp' ) );
 		}
 		$customer = ! empty( $input['customer_note'] );
 		if ( ! empty( $input['dry_run'] ) ) {
@@ -972,11 +972,11 @@ final class WooCommerce extends BasePack {
 			static function ( ChangeSet $cs ) use ( $id, $note, $customer ) {
 				$order = wc_get_order( $id );
 				if ( ! $order instanceof \WC_Order ) {
-					return Support::error( 'tetherpress_not_found', __( 'Order not found.', 'tetherpress' ), 404 );
+					return Support::error( 'cordwp_not_found', __( 'Order not found.', 'cordwp' ), 404 );
 				}
 				$note_id = (int) $order->add_order_note( $note, $customer ? 1 : 0, true );
 				if ( ! $note_id ) {
-					return Support::error( 'tetherpress_write_failed', __( 'WooCommerce did not add the note.', 'tetherpress' ), 500 );
+					return Support::error( 'cordwp_write_failed', __( 'WooCommerce did not add the note.', 'cordwp' ), 500 );
 				}
 				$cs->object_created( self::TYPE_ORDER_NOTE, (string) $note_id );
 				return array(
@@ -1017,23 +1017,23 @@ final class WooCommerce extends BasePack {
 					$product = wc_get_product( (int) $key );
 					if ( ! $product instanceof \WC_Product || ! is_array( $before ) ) {
 						/* translators: %d: product id. */
-						return Support::error( 'tetherpress_missing_post', sprintf( __( 'Product %d no longer exists, so this change cannot be undone.', 'tetherpress' ), (int) $key ) );
+						return Support::error( 'cordwp_missing_post', sprintf( __( 'Product %d no longer exists, so this change cannot be undone.', 'cordwp' ), (int) $key ) );
 					}
 					try {
 						self::apply( $product, $before );
 						$product->save();
 					} catch ( \Exception $e ) {
-						return Support::error( 'tetherpress_restore_failed', $e->getMessage(), 500 );
+						return Support::error( 'cordwp_restore_failed', $e->getMessage(), 500 );
 					}
 					return true;
 				},
 				'remove'  => static function ( string $key ) {
-					return \TetherPress\JournalTypes::post_remove( $key );
+					return \CordWP\JournalTypes::post_remove( $key );
 				},
 				'label'   => static function ( string $key ): string {
 					$product = function_exists( 'wc_get_product' ) ? wc_get_product( (int) $key ) : null;
 					/* translators: %s: product name. */
-					return $product instanceof \WC_Product ? sprintf( __( 'Product “%s”', 'tetherpress' ), $product->get_name() ) : sprintf( 'Product #%d', (int) $key );
+					return $product instanceof \WC_Product ? sprintf( __( 'Product “%s”', 'cordwp' ), $product->get_name() ) : sprintf( 'Product #%d', (int) $key );
 				},
 				'can'     => static function ( string $key ) {
 					if ( ! self::available() ) {
@@ -1062,15 +1062,15 @@ final class WooCommerce extends BasePack {
 					$order = wc_get_order( (int) $key );
 					if ( ! $order instanceof \WC_Order ) {
 						/* translators: %d: order id. */
-						return Support::error( 'tetherpress_missing_order', sprintf( __( 'Order %d no longer exists, so this change cannot be undone.', 'tetherpress' ), (int) $key ) );
+						return Support::error( 'cordwp_missing_order', sprintf( __( 'Order %d no longer exists, so this change cannot be undone.', 'cordwp' ), (int) $key ) );
 					}
-					$order->set_status( (string) $before, __( 'Status restored by TetherPress undo.', 'tetherpress' ), true );
+					$order->set_status( (string) $before, __( 'Status restored by CordWP undo.', 'cordwp' ), true );
 					$order->save();
 					return true;
 				},
 				'remove'  => static fn(): bool => true,
 				/* translators: %d: order id. */
-				'label'   => static fn( string $key ): string => sprintf( __( 'Status of order #%d', 'tetherpress' ), (int) $key ),
+				'label'   => static fn( string $key ): string => sprintf( __( 'Status of order #%d', 'cordwp' ), (int) $key ),
 				'can'     => $can_orders,
 			)
 		);
@@ -1090,7 +1090,7 @@ final class WooCommerce extends BasePack {
 					);
 				},
 				'restore' => static function () {
-					return Support::error( 'tetherpress_restore_failed', __( 'A deleted order note cannot be brought back.', 'tetherpress' ), 501 );
+					return Support::error( 'cordwp_restore_failed', __( 'A deleted order note cannot be brought back.', 'cordwp' ), 501 );
 				},
 				'remove'  => static function ( string $key ) {
 					$id = (int) $key;
@@ -1098,11 +1098,11 @@ final class WooCommerce extends BasePack {
 						return true;
 					}
 					$done = function_exists( 'wc_delete_order_note' ) ? wc_delete_order_note( $id ) : wp_delete_comment( $id, true );
-					return $done ? true : Support::error( 'tetherpress_restore_failed', __( 'Could not remove the order note.', 'tetherpress' ), 500 );
+					return $done ? true : Support::error( 'cordwp_restore_failed', __( 'Could not remove the order note.', 'cordwp' ), 500 );
 				},
 				'removed' => static fn( string $key ): bool => ! get_comment( (int) $key ),
 				/* translators: %d: note id. */
-				'label'   => static fn( string $key ): string => sprintf( __( 'Order note #%d', 'tetherpress' ), (int) $key ),
+				'label'   => static fn( string $key ): string => sprintf( __( 'Order note #%d', 'cordwp' ), (int) $key ),
 				'can'     => $can_orders,
 				'flush'   => static function ( string $key ): void {
 					clean_comment_cache( (int) $key );

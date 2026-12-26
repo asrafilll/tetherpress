@@ -10,12 +10,12 @@
  * They are registered through Journal::register_type(), the same way any other
  * plugin adds a type, so undo, redo and conflict detection work unchanged.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress;
+namespace CordWP;
 
 use WP_Error;
 
@@ -69,7 +69,7 @@ final class CoreTypes {
 				list( $post_id, $taxonomy ) = self::split( $key );
 				if ( ! get_post( $post_id ) || ! taxonomy_exists( $taxonomy ) ) {
 					/* translators: %d: post id. */
-					return new WP_Error( 'tetherpress_restore_failed', sprintf( __( 'Post %d or its taxonomy no longer exists.', 'tetherpress' ), $post_id ) );
+					return new WP_Error( 'cordwp_restore_failed', sprintf( __( 'Post %d or its taxonomy no longer exists.', 'cordwp' ), $post_id ) );
 				}
 				$ids    = array_map( 'intval', is_array( $before ) ? $before : array() );
 				$result = wp_set_object_terms( $post_id, $ids, $taxonomy, false );
@@ -84,13 +84,13 @@ final class CoreTypes {
 				list( $post_id, $taxonomy ) = self::split( $key );
 				$tax                        = get_taxonomy( $taxonomy );
 				/* translators: 1: taxonomy name, like Categories. 2: post label. */
-				return sprintf( __( '%1$s of %2$s', 'tetherpress' ), $tax ? (string) $tax->labels->name : $taxonomy, JournalTypes::post_label( (string) $post_id ) );
+				return sprintf( __( '%1$s of %2$s', 'cordwp' ), $tax ? (string) $tax->labels->name : $taxonomy, JournalTypes::post_label( (string) $post_id ) );
 			},
 			'can'     => static function ( string $key ) {
 				list( $post_id, $taxonomy ) = self::split( $key );
 				$tax                        = get_taxonomy( $taxonomy );
 				$ok                         = $tax && current_user_can( 'edit_post', $post_id ) && current_user_can( $tax->cap->assign_terms );
-				return $ok ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change the terms of this post. Ask an administrator to do it.', 'tetherpress' ) );
+				return $ok ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot change the terms of this post. Ask an administrator to do it.', 'cordwp' ) );
 			},
 			'flush'   => static function ( string $key ): void {
 				list( $post_id, $taxonomy ) = self::split( $key );
@@ -148,11 +148,11 @@ final class CoreTypes {
 				$row = self::comment_current( $key );
 				if ( null === $row ) {
 					/* translators: %d: comment id. */
-					return sprintf( __( 'Comment #%d', 'tetherpress' ), (int) $key );
+					return sprintf( __( 'Comment #%d', 'cordwp' ), (int) $key );
 				}
-				$author = '' !== $row['comment_author'] ? $row['comment_author'] : __( 'Anonymous', 'tetherpress' );
+				$author = '' !== $row['comment_author'] ? $row['comment_author'] : __( 'Anonymous', 'cordwp' );
 				/* translators: 1: comment author. 2: post label. */
-				return sprintf( __( 'Comment by %1$s on %2$s', 'tetherpress' ), wp_html_excerpt( $author, 60, '…' ), JournalTypes::post_label( $row['comment_post_ID'] ) );
+				return sprintf( __( 'Comment by %1$s on %2$s', 'cordwp' ), wp_html_excerpt( $author, 60, '…' ), JournalTypes::post_label( $row['comment_post_ID'] ) );
 			},
 			'can'     => static function ( string $key, string $action ) {
 				if ( null === self::comment_current( $key ) ) {
@@ -160,9 +160,9 @@ final class CoreTypes {
 						return true;
 					}
 					/* translators: %d: comment id. */
-					return new WP_Error( 'tetherpress_missing_comment', sprintf( __( 'Comment %d no longer exists, so this change cannot be undone.', 'tetherpress' ), (int) $key ) );
+					return new WP_Error( 'cordwp_missing_comment', sprintf( __( 'Comment %d no longer exists, so this change cannot be undone.', 'cordwp' ), (int) $key ) );
 				}
-				return current_user_can( 'edit_comment', (int) $key ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change this comment. Ask an administrator to do it.', 'tetherpress' ) );
+				return current_user_can( 'edit_comment', (int) $key ) ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot change this comment. Ask an administrator to do it.', 'cordwp' ) );
 			},
 			'flush'   => static function ( string $key ): void {
 				clean_comment_cache( (int) $key );
@@ -198,12 +198,12 @@ final class CoreTypes {
 		global $wpdb;
 		$id = (int) $key;
 		if ( ! is_array( $before ) ) {
-			return new WP_Error( 'tetherpress_restore_failed', __( 'The saved comment is unreadable.', 'tetherpress' ) );
+			return new WP_Error( 'cordwp_restore_failed', __( 'The saved comment is unreadable.', 'cordwp' ) );
 		}
 		$current = self::comment_current( $key );
 		if ( null === $current ) {
 			/* translators: %d: comment id. */
-			return new WP_Error( 'tetherpress_missing_comment', sprintf( __( 'Comment %d no longer exists, so this change cannot be undone.', 'tetherpress' ), $id ) );
+			return new WP_Error( 'cordwp_missing_comment', sprintf( __( 'Comment %d no longer exists, so this change cannot be undone.', 'cordwp' ), $id ) );
 		}
 		$target = array_intersect_key( $before, array_flip( self::COMMENT_FIELDS ) );
 		if ( array_intersect_key( $current, $target ) === $target ) {
@@ -226,7 +226,7 @@ final class CoreTypes {
 		}
 		if ( $fix ) {
 			if ( false === $wpdb->update( $wpdb->comments, $fix, array( 'comment_ID' => $id ) ) ) {
-				return new WP_Error( 'tetherpress_restore_failed', __( 'Could not write the comment back.', 'tetherpress' ) );
+				return new WP_Error( 'cordwp_restore_failed', __( 'Could not write the comment back.', 'cordwp' ) );
 			}
 			clean_comment_cache( $id );
 		}
@@ -249,7 +249,7 @@ final class CoreTypes {
 			return true;
 		}
 		if ( EMPTY_TRASH_DAYS ) {
-			return wp_trash_comment( $id ) ? true : new WP_Error( 'tetherpress_write_failed', __( 'Could not move the comment to the trash.', 'tetherpress' ) );
+			return wp_trash_comment( $id ) ? true : new WP_Error( 'cordwp_write_failed', __( 'Could not move the comment to the trash.', 'cordwp' ) );
 		}
 		// wp_trash_comment() would delete for good here. Mark it trashed instead.
 		add_comment_meta( $id, '_wp_trash_meta_status', $row['comment_approved'] );
@@ -272,10 +272,10 @@ final class CoreTypes {
 				$plugins = self::plugins();
 				$name    = isset( $plugins[ $file ] ) ? (string) $plugins[ $file ]['Name'] : $file;
 				/* translators: %s: plugin name. */
-				return sprintf( __( 'Plugin “%s”', 'tetherpress' ), $name );
+				return sprintf( __( 'Plugin “%s”', 'cordwp' ), $name );
 			},
 			'can'     => static function ( string $file ) {
-				return current_user_can( 'activate_plugin', $file ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot turn plugins on or off. Ask an administrator to do it.', 'tetherpress' ) );
+				return current_user_can( 'activate_plugin', $file ) ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot turn plugins on or off. Ask an administrator to do it.', 'cordwp' ) );
 			},
 			'flush'   => static function (): void {
 				JournalTypes::option_flush( 'active_plugins' );
@@ -301,11 +301,11 @@ final class CoreTypes {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 		if ( self::is_self( $file ) ) {
-			return new WP_Error( 'tetherpress_forbidden', __( 'TetherPress cannot turn itself off.', 'tetherpress' ) );
+			return new WP_Error( 'cordwp_forbidden', __( 'CordWP cannot turn itself off.', 'cordwp' ) );
 		}
 		if ( null === self::plugin_current( $file ) ) {
 			/* translators: %s: plugin file. */
-			return new WP_Error( 'tetherpress_missing_plugin', sprintf( __( 'Plugin %s is not installed.', 'tetherpress' ), $file ) );
+			return new WP_Error( 'cordwp_missing_plugin', sprintf( __( 'Plugin %s is not installed.', 'cordwp' ), $file ) );
 		}
 		if ( $active ) {
 			$result = activate_plugin( $file, '', false, false );
@@ -317,12 +317,12 @@ final class CoreTypes {
 		}
 		JournalTypes::option_flush( 'active_plugins' );
 		$now = self::plugin_current( $file );
-		return ( $active ? 'active' : 'inactive' ) === $now ? true : new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not change the plugin state. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
+		return ( $active ? 'active' : 'inactive' ) === $now ? true : new WP_Error( 'cordwp_write_failed', __( 'WordPress did not change the plugin state. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ) );
 	}
 
-	/** Whether a plugin file is TetherPress itself. */
+	/** Whether a plugin file is CordWP itself. */
 	public static function is_self( string $file ): bool {
-		return defined( 'TETHERPRESS_FILE' ) && plugin_basename( TETHERPRESS_FILE ) === $file;
+		return defined( 'CORDWP_FILE' ) && plugin_basename( CORDWP_FILE ) === $file;
 	}
 
 	/**
@@ -350,9 +350,9 @@ final class CoreTypes {
 				unset( $key );
 				return self::switch_theme( (string) $before );
 			},
-			'remove'  => static fn() => new WP_Error( 'tetherpress_restore_failed', __( 'The active theme cannot be removed.', 'tetherpress' ) ),
-			'label'   => static fn(): string => __( 'Active theme', 'tetherpress' ),
-			'can'     => static fn() => current_user_can( 'switch_themes' ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot switch themes. Ask an administrator to do it.', 'tetherpress' ) ),
+			'remove'  => static fn() => new WP_Error( 'cordwp_restore_failed', __( 'The active theme cannot be removed.', 'cordwp' ) ),
+			'label'   => static fn(): string => __( 'Active theme', 'cordwp' ),
+			'can'     => static fn() => current_user_can( 'switch_themes' ) ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot switch themes. Ask an administrator to do it.', 'cordwp' ) ),
 			'flush'   => static function (): void {
 				foreach ( array( 'stylesheet', 'template', 'current_theme' ) as $name ) {
 					JournalTypes::option_flush( $name );
@@ -370,12 +370,12 @@ final class CoreTypes {
 		$theme = wp_get_theme( $stylesheet );
 		if ( ! $theme->exists() || $theme->errors() ) {
 			/* translators: %s: theme folder. */
-			return new WP_Error( 'tetherpress_missing_theme', sprintf( __( 'Theme %s is not installed or is broken.', 'tetherpress' ), $stylesheet ) );
+			return new WP_Error( 'cordwp_missing_theme', sprintf( __( 'Theme %s is not installed or is broken.', 'cordwp' ), $stylesheet ) );
 		}
 		switch_theme( $theme->get_stylesheet() );
 		foreach ( array( 'stylesheet', 'template', 'current_theme' ) as $name ) {
 			JournalTypes::option_flush( $name );
 		}
-		return get_option( 'stylesheet' ) === $theme->get_stylesheet() ? true : new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not switch the theme. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
+		return get_option( 'stylesheet' ) === $theme->get_stylesheet() ? true : new WP_Error( 'cordwp_write_failed', __( 'WordPress did not switch the theme. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ) );
 	}
 }

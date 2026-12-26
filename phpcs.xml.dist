@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<ruleset name="TetherPress">
-	<description>WordPress coding standards for TetherPress.</description>
+<ruleset name="CordWP">
+	<description>WordPress coding standards for CordWP.</description>
 
-	<file>tetherpress.php</file>
+	<file>cordwp.php</file>
 	<file>uninstall.php</file>
 	<file>src</file>
 	<file>tests</file>
@@ -50,7 +50,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="tetherpress"/>
+				<element value="cordwp"/>
 			</property>
 		</properties>
 	</rule>
@@ -58,8 +58,8 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="tetherpress"/>
-				<element value="TetherPress"/>
+				<element value="cordwp"/>
+				<element value="CordWP"/>
 			</property>
 		</properties>
 	</rule>

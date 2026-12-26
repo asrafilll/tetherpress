@@ -1,16 +1,16 @@
 /**
- * Tailwind for the TetherPress admin app.
- * Preflight is off and every rule is scoped under #tetherpress-root so nothing leaks into wp-admin.
+ * Tailwind for the CordWP admin app.
+ * Preflight is off and every rule is scoped under #cordwp-root so nothing leaks into wp-admin.
  * Tokens come from design/tetherpress.lembar (variables at the top of the file).
  */
 module.exports = {
 	content: [ './src-ui/**/*.js' ],
-	important: '#tetherpress-root',
+	important: '#cordwp-root',
 	corePlugins: { preflight: false },
 	theme: {
 		extend: {
 			colors: {
-				'tp-bg': '#F6F7F9',
+				'cordwp-bg': '#F6F7F9',
 				line: '#E6E8EC',
 				'line-soft': '#F0F1F3',
 				ink: '#14161A',
@@ -104,8 +104,8 @@ module.exports = {
 				pop: '0 8px 24px rgba(20, 22, 26, 0.12)',
 			},
 			keyframes: {
-				'tp-fade-in': { from: { opacity: 0 }, to: { opacity: 1 } },
-				'tp-pop-in': {
+				'cordwp-fade-in': { from: { opacity: 0 }, to: { opacity: 1 } },
+				'cordwp-pop-in': {
 					from: {
 						opacity: 0,
 						transform: 'translate(-50%, -48%) scale(0.97)',
@@ -115,20 +115,20 @@ module.exports = {
 						transform: 'translate(-50%, -50%) scale(1)',
 					},
 				},
-				'tp-drop': {
+				'cordwp-drop': {
 					from: { opacity: 0, transform: 'translateY(-4px)' },
 					to: { opacity: 1, transform: 'translateY(0)' },
 				},
-				'tp-pulse': {
+				'cordwp-pulse': {
 					'0%, 100%': { opacity: 1 },
 					'50%': { opacity: 0.55 },
 				},
 			},
 			animation: {
-				'fade-in': 'tp-fade-in 150ms ease-out',
-				'pop-in': 'tp-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1)',
-				drop: 'tp-drop 140ms ease-out',
-				skeleton: 'tp-pulse 1.4s ease-in-out infinite',
+				'fade-in': 'cordwp-fade-in 150ms ease-out',
+				'pop-in': 'cordwp-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1)',
+				drop: 'cordwp-drop 140ms ease-out',
+				skeleton: 'cordwp-pulse 1.4s ease-in-out infinite',
 			},
 		},
 	},

@@ -2,12 +2,12 @@
 /**
  * Dates for people, in the site's time zone. Journal and log times are stored in UTC.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Admin;
+namespace CordWP\Admin;
 
 final class Time {
 
@@ -49,9 +49,9 @@ final class Time {
 			return self::time( $utc );
 		}
 		if ( wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ) === $day ) {
-			return __( 'Yesterday', 'tetherpress' );
+			return __( 'Yesterday', 'cordwp' );
 		}
-		return (string) wp_date( _x( 'j M', 'short date in lists', 'tetherpress' ), $ts );
+		return (string) wp_date( _x( 'j M', 'short date in lists', 'cordwp' ), $ts );
 	}
 
 	/**
@@ -63,17 +63,17 @@ final class Time {
 		$ts  = self::ts( $utc );
 		$key = $ts ? self::day_key( $ts ) : '';
 		if ( wp_date( 'Y-m-d' ) === $key ) {
-			$label = __( 'Today', 'tetherpress' );
+			$label = __( 'Today', 'cordwp' );
 			/* translators: %s: time. */
-			$long = sprintf( __( 'Today at %s', 'tetherpress' ), self::time( $utc ) );
+			$long = sprintf( __( 'Today at %s', 'cordwp' ), self::time( $utc ) );
 		} elseif ( wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ) === $key ) {
-			$label = __( 'Yesterday', 'tetherpress' );
+			$label = __( 'Yesterday', 'cordwp' );
 			/* translators: %s: time. */
-			$long = sprintf( __( 'Yesterday at %s', 'tetherpress' ), self::time( $utc ) );
+			$long = sprintf( __( 'Yesterday at %s', 'cordwp' ), self::time( $utc ) );
 		} else {
 			$label = $ts ? (string) wp_date( (string) get_option( 'date_format', 'F j, Y' ), $ts ) : '';
 			/* translators: 1: date, 2: time. */
-			$long = $ts ? sprintf( __( '%1$s at %2$s', 'tetherpress' ), $label, self::time( $utc ) ) : '';
+			$long = $ts ? sprintf( __( '%1$s at %2$s', 'cordwp' ), $label, self::time( $utc ) ) : '';
 		}
 		return array(
 			'key'   => $key,
@@ -89,25 +89,25 @@ final class Time {
 	/** "Active now", "14 min ago", "Yesterday", "41 days ago". */
 	public static function ago( ?int $ts ): string {
 		if ( ! $ts ) {
-			return __( 'Not used yet', 'tetherpress' );
+			return __( 'Not used yet', 'cordwp' );
 		}
 		$diff = time() - $ts;
 		if ( $diff < 10 * MINUTE_IN_SECONDS ) {
-			return __( 'Active now', 'tetherpress' );
+			return __( 'Active now', 'cordwp' );
 		}
 		if ( $diff < HOUR_IN_SECONDS ) {
 			/* translators: %d: minutes. */
-			return sprintf( __( '%d min ago', 'tetherpress' ), (int) floor( $diff / MINUTE_IN_SECONDS ) );
+			return sprintf( __( '%d min ago', 'cordwp' ), (int) floor( $diff / MINUTE_IN_SECONDS ) );
 		}
 		if ( wp_date( 'Y-m-d', $ts ) === wp_date( 'Y-m-d' ) ) {
 			/* translators: %d: hours. */
-			return sprintf( _n( '%d hour ago', '%d hours ago', (int) floor( $diff / HOUR_IN_SECONDS ), 'tetherpress' ), (int) floor( $diff / HOUR_IN_SECONDS ) );
+			return sprintf( _n( '%d hour ago', '%d hours ago', (int) floor( $diff / HOUR_IN_SECONDS ), 'cordwp' ), (int) floor( $diff / HOUR_IN_SECONDS ) );
 		}
 		if ( wp_date( 'Y-m-d', $ts ) === wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ) ) {
-			return __( 'Yesterday', 'tetherpress' );
+			return __( 'Yesterday', 'cordwp' );
 		}
 		$days = max( 2, (int) floor( $diff / DAY_IN_SECONDS ) );
 		/* translators: %d: days. */
-		return sprintf( _n( '%d day ago', '%d days ago', $days, 'tetherpress' ), $days );
+		return sprintf( _n( '%d day ago', '%d days ago', $days, 'cordwp' ), $days );
 	}
 }

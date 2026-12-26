@@ -13,11 +13,11 @@ import { Button } from './ui/button';
  * @param supportsRedo
  */
 export function undoSentence( item, supportsRedo ) {
-	const app = item.app?.name || __( 'the AI app', 'tetherpress' );
+	const app = item.app?.name || __( 'the AI app', 'cordwp' );
 	if ( item.is_undo ) {
 		return __(
 			'The change that was undone is made again, the way the AI app first made it.',
-			'tetherpress'
+			'cordwp'
 		);
 	}
 	const obj = item.object;
@@ -26,7 +26,7 @@ export function undoSentence( item, supportsRedo ) {
 		text = sprintf(
 			/* translators: 1: post type, 2: title. */ __(
 				'The %1$s “%2$s” moves to the trash. You can restore it from the trash later.',
-				'tetherpress'
+				'cordwp'
 			),
 			obj.type,
 			obj.title
@@ -35,7 +35,7 @@ export function undoSentence( item, supportsRedo ) {
 		text = sprintf(
 			/* translators: 1: post type, 2: title, 3: app name, 4: time. */ __(
 				'The %1$s “%2$s” goes back to how it was before %3$s edited it at %4$s.',
-				'tetherpress'
+				'cordwp'
 			),
 			obj.type,
 			obj.title,
@@ -46,7 +46,7 @@ export function undoSentence( item, supportsRedo ) {
 		text = sprintf(
 			/* translators: 1: app name, 2: time. */ __(
 				'This goes back to how it was before %1$s changed it at %2$s.',
-				'tetherpress'
+				'cordwp'
 			),
 			app,
 			item.when
@@ -54,7 +54,7 @@ export function undoSentence( item, supportsRedo ) {
 	}
 	if ( supportsRedo ) {
 		text +=
-			' ' + __( 'You can redo it later from Activity.', 'tetherpress' );
+			' ' + __( 'You can redo it later from Activity.', 'cordwp' );
 	}
 	return text;
 }
@@ -77,7 +77,7 @@ export function useUndo( { onChanged, supportsRedo } ) {
 			data: { redo_id: redoId },
 		} )
 			.then( () => {
-				notify.success( __( 'Change redone.', 'tetherpress' ) );
+				notify.success( __( 'Change redone.', 'cordwp' ) );
 				onChanged?.();
 			} )
 			.catch( ( e ) => notify.error( errorMessage( e ) ) );
@@ -91,21 +91,21 @@ export function useUndo( { onChanged, supportsRedo } ) {
 			.then( ( res ) => {
 				const title = res?.title || target.object?.title;
 				const message = target.is_undo
-					? __( 'Change redone.', 'tetherpress' )
+					? __( 'Change redone.', 'cordwp' )
 					: title
 					? /* translators: %s: title. */ sprintf(
 							__(
 								'Change undone. “%s” is restored.',
-								'tetherpress'
+								'cordwp'
 							),
 							title
 					  )
-					: __( 'Change undone.', 'tetherpress' );
+					: __( 'Change undone.', 'cordwp' );
 				notify.success(
 					message,
 					res?.redo_id && ! target.is_undo
 						? {
-								label: __( 'Redo', 'tetherpress' ),
+								label: __( 'Redo', 'cordwp' ),
 								onClick: () => redo( target.id, res.redo_id ),
 						  }
 						: undefined
@@ -116,11 +116,11 @@ export function useUndo( { onChanged, supportsRedo } ) {
 			} )
 			.catch( ( e ) => {
 				setItem( null );
-				if ( e?.code === 'tetherpress_conflict' ) {
+				if ( e?.code === 'cordwp_conflict' ) {
 					notify.error(
 						__(
 							'Someone edited this after the AI app. Check what changed before you undo.',
-							'tetherpress'
+							'cordwp'
 						)
 					);
 					navigate( `/activity/${ target.id }` );
@@ -137,13 +137,13 @@ export function useUndo( { onChanged, supportsRedo } ) {
 			onOpenChange={ ( v ) => ! v && setItem( null ) }
 			title={
 				item?.is_undo
-					? __( 'Redo this change?', 'tetherpress' )
-					: __( 'Undo this change?', 'tetherpress' )
+					? __( 'Redo this change?', 'cordwp' )
+					: __( 'Undo this change?', 'cordwp' )
 			}
 			confirmLabel={
 				item?.is_undo
-					? __( 'Redo change', 'tetherpress' )
-					: __( 'Undo change', 'tetherpress' )
+					? __( 'Redo change', 'cordwp' )
+					: __( 'Undo change', 'cordwp' )
 			}
 			busy={ busy }
 			onConfirm={ () => run( item ) }
@@ -165,21 +165,21 @@ export function useUndo( { onChanged, supportsRedo } ) {
 export function RowAction( { item, onUndo, failedTone = 'neutral' } ) {
 	if ( item.kind === 'failed' ) {
 		return (
-			<Badge tone={ failedTone }>{ __( 'Failed', 'tetherpress' ) }</Badge>
+			<Badge tone={ failedTone }>{ __( 'Failed', 'cordwp' ) }</Badge>
 		);
 	}
 	if ( item.kind === 'no_undo' ) {
-		return <Badge>{ __( 'No undo', 'tetherpress' ) }</Badge>;
+		return <Badge>{ __( 'No undo', 'cordwp' ) }</Badge>;
 	}
 	if ( item.kind === 'read' ) {
-		return <Badge>{ __( 'Read', 'tetherpress' ) }</Badge>;
+		return <Badge>{ __( 'Read', 'cordwp' ) }</Badge>;
 	}
 	if ( item.undone ) {
 		return (
 			<Badge>
 				{ item.is_undo
-					? __( 'Redone', 'tetherpress' )
-					: __( 'Undone', 'tetherpress' ) }
+					? __( 'Redone', 'cordwp' )
+					: __( 'Undone', 'cordwp' ) }
 			</Badge>
 		);
 	}
@@ -200,22 +200,22 @@ export function RowAction( { item, onUndo, failedTone = 'neutral' } ) {
 					? sprintf(
 							/* translators: %s: change title. */ __(
 								'Redo: %s',
-								'tetherpress'
+								'cordwp'
 							),
 							item.title
 					  )
 					: sprintf(
 							/* translators: %s: change title. */ __(
 								'Undo: %s',
-								'tetherpress'
+								'cordwp'
 							),
 							item.title
 					  )
 			}
 		>
 			{ item.is_undo
-				? __( 'Redo', 'tetherpress' )
-				: __( 'Undo', 'tetherpress' ) }
+				? __( 'Redo', 'cordwp' )
+				: __( 'Undo', 'cordwp' ) }
 		</Button>
 	);
 }

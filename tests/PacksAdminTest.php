@@ -2,18 +2,18 @@
 /**
  * Packs on the admin screens: Settings › Plugin support and the Abilities list.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Packs\Packs;
+use CordWP\Packs\Packs;
 use WP_REST_Request;
 
 /**
  * @group packs
- * @covers \TetherPress\Admin\SiteSettings
- * @covers \TetherPress\Admin\AbilityList
+ * @covers \CordWP\Admin\SiteSettings
+ * @covers \CordWP\Admin\AbilityList
  */
 final class PacksAdminTest extends PackTestCase {
 
@@ -28,21 +28,21 @@ final class PacksAdminTest extends PackTestCase {
 	}
 
 	public function tear_down(): void {
-		update_option( 'tetherpress_packs_disabled', array() );
+		update_option( 'cordwp_packs_disabled', array() );
 		Packs::reset();
 		parent::tear_down();
 	}
 
 	/** Runs an admin route as a person in wp-admin. */
 	private function call( string $method, string $path, array $body = array() ): \WP_REST_Response {
-		remove_filter( 'tetherpress_is_agent_request', '__return_true' );
-		$req = new WP_REST_Request( $method, '/tetherpress/v1/admin' . $path );
+		remove_filter( 'cordwp_is_agent_request', '__return_true' );
+		$req = new WP_REST_Request( $method, '/cordwp/v1/admin' . $path );
 		if ( 'POST' === $method ) {
 			$req->set_header( 'Content-Type', 'application/json' );
 			$req->set_body( (string) wp_json_encode( $body ) );
 		}
 		$res = rest_do_request( $req );
-		add_filter( 'tetherpress_is_agent_request', '__return_true' );
+		add_filter( 'cordwp_is_agent_request', '__return_true' );
 		return $res;
 	}
 
@@ -59,7 +59,7 @@ final class PacksAdminTest extends PackTestCase {
 		$this->assertSame( 'Yoast SEO', $packs['yoast']['name'] );
 		$this->assertNotEmpty( $packs['woocommerce']['abilities'] );
 
-		if ( ! TETHERPRESS_TESTS_PACK_PLUGINS ) {
+		if ( ! CORDWP_TESTS_PACK_PLUGINS ) {
 			$this->assertFalse( $packs['yoast']['plugin_active'] );
 			$this->assertFalse( $packs['yoast']['enabled'] );
 			$this->assertSame( Packs::STATUS_NOT_INSTALLED, $packs['yoast']['status'] );
@@ -77,23 +77,23 @@ final class PacksAdminTest extends PackTestCase {
 		$this->assertFalse( $packs['yoast']['enabled'] );
 		$this->assertSame( Packs::STATUS_OFF, $packs['yoast']['status'] );
 		$this->reload_pack_abilities();
-		$this->assertFalse( wp_has_ability( 'tetherpress/yoast-update-seo' ) );
+		$this->assertFalse( wp_has_ability( 'cordwp/yoast-update-seo' ) );
 
 		$this->call( 'POST', '/settings', array( 'packs_disabled' => array() ) );
 		$this->assertSame( Packs::STATUS_ACTIVE, $this->tab()['yoast']['status'] );
 		$this->reload_pack_abilities();
-		$this->assertTrue( wp_has_ability( 'tetherpress/yoast-update-seo' ) );
+		$this->assertTrue( wp_has_ability( 'cordwp/yoast-update-seo' ) );
 	}
 
 	public function test_abilities_screen_groups_pack_abilities_under_the_plugin_name(): void {
 		$this->need_plugin();
 		$this->login( 'administrator' );
 		$groups = array_column( $this->call( 'GET', '/abilities' )->get_data()['groups'], null, 'id' );
-		$group  = $groups['tetherpress-pack-woocommerce'];
+		$group  = $groups['cordwp-pack-woocommerce'];
 		$this->assertSame( 'WooCommerce', $group['name'] );
 		$this->assertSame( 'woocommerce', $group['pack'] );
 		$this->assertNotSame( '', $group['description'] );
-		$this->assertContains( 'tetherpress/woocommerce-update-order-status', array_column( $group['abilities'], 'name' ) );
+		$this->assertContains( 'cordwp/woocommerce-update-order-status', array_column( $group['abilities'], 'name' ) );
 		$this->assertSame( 8, $group['total'] );
 	}
 }

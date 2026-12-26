@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Calls one TetherPress MCP tool as a user with an application password.
+// Calls one CordWP MCP tool as a user with an application password.
 // Usage: TP_URL=http://localhost:8894 TP_USER=dewi TP_PASS="xxxx" node bin/demo/mcp.mjs <tool> '<json args>'
 const base = ( process.env.TP_URL || 'http://localhost:8894' ).replace( /\/$/, '' );
 const auth = 'Basic ' + Buffer.from( `${ process.env.TP_USER }:${ process.env.TP_PASS }` ).toString( 'base64' );
-const endpoint = `${ base }/wp-json/mcp/tetherpress`;
+const endpoint = `${ base }/wp-json/mcp/cordwp`;
 let session = null;
 let id = 1;
 
@@ -20,7 +20,7 @@ async function rpc( method, params = {} ) {
 }
 
 const [ tool, args = '{}' ] = process.argv.slice( 2 );
-await rpc( 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'tetherpress-demo', version: '0' } } );
+await rpc( 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'cordwp-demo', version: '0' } } );
 const out = await rpc( 'tools/call', { name: tool, arguments: JSON.parse( args ) } );
 const r = out.result || {};
 const data = r.structuredContent ?? ( r.content || [] ).map( ( c ) => c.text || '' ).join( '' );

@@ -1,15 +1,15 @@
 <?php
 /**
- * Boots TetherPress.
+ * Boots CordWP.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress;
+namespace CordWP;
 
-use TetherPress\Abilities\Registry;
+use CordWP\Abilities\Registry;
 
 /**
  * Wires every part of the plugin into WordPress.
@@ -61,7 +61,7 @@ final class Plugin {
 
 	/**
 	 * mcp-adapter calls _deprecated_function( McpAdapter::class, ... ) when it is bundled.
-	 * Shipping it bundled is how TetherPress works on sites without the MCP Adapter plugin,
+	 * Shipping it bundled is how CordWP works on sites without the MCP Adapter plugin,
 	 * so hide that one notice. The filter has no function name, so the action that fires
 	 * just before it tells us which call it is. Every other deprecation notice still shows.
 	 */
@@ -97,6 +97,6 @@ final class Plugin {
 
 	/** Shown on WordPress older than 6.9. */
 	public static function notice_needs_wp_69(): void {
-		echo '<div class="notice notice-error"><p>' . esc_html__( 'TetherPress needs WordPress 6.9 or newer (the Abilities API).', 'tetherpress' ) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'CordWP needs WordPress 6.9 or newer (the Abilities API).', 'cordwp' ) . '</p></div>';
 	}
 }

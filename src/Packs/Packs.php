@@ -1,27 +1,27 @@
 <?php
 /**
- * Loads packs: built-in ones plus any added with the `tetherpress_packs` filter.
+ * Loads packs: built-in ones plus any added with the `cordwp_packs` filter.
  *
  * A pack's abilities are registered only when its plugin is detected and an
  * administrator has not turned the pack off (Settings::packs_disabled()). Each
- * active pack gets its own ability category, `tetherpress-pack-<id>`, so the
+ * active pack gets its own ability category, `cordwp-pack-<id>`, so the
  * admin screen and MCP discovery can group abilities by plugin.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
-use TetherPress\Settings;
+use CordWP\Settings;
 
 /**
  * Pack registry and loader.
  */
 final class Packs {
 
-	public const CATEGORY_PREFIX = 'tetherpress-pack-';
+	public const CATEGORY_PREFIX = 'cordwp-pack-';
 
 	public const STATUS_ACTIVE        = 'active';
 	public const STATUS_NOT_INSTALLED = 'not_installed';
@@ -65,16 +65,16 @@ final class Packs {
 
 		/**
 		 * Filters the list of packs. Add your own with `$packs['my-pack'] = new My_Pack();`.
-		 * Each value must implement TetherPress\Packs\Pack and its key should be its id.
+		 * Each value must implement CordWP\Packs\Pack and its key should be its id.
 		 *
 		 * @param array<string, Pack> $packs Packs by id.
 		 */
-		$list = apply_filters( 'tetherpress_packs', self::builtin() );
+		$list = apply_filters( 'cordwp_packs', self::builtin() );
 
 		$packs = array();
 		foreach ( is_array( $list ) ? $list : array() as $key => $pack ) {
 			if ( ! $pack instanceof Pack ) {
-				self::$errors[ (string) $key ] = 'Not a TetherPress\Packs\Pack.';
+				self::$errors[ (string) $key ] = 'Not a CordWP\Packs\Pack.';
 				continue;
 			}
 			try {
@@ -170,7 +170,7 @@ final class Packs {
 				self::category( $id ),
 				array(
 					/* translators: %s: plugin name, like Yoast SEO. */
-					'label'       => sprintf( __( '%s (TetherPress pack)', 'tetherpress' ), $pack->label() ),
+					'label'       => sprintf( __( '%s (CordWP pack)', 'cordwp' ), $pack->label() ),
 					'description' => $pack->description(),
 				)
 			);
@@ -216,7 +216,7 @@ final class Packs {
 					'public' => true,
 					'type'   => 'tool',
 				),
-				'tetherpress'  => array( 'pack' => $pack->id() ),
+				'cordwp'       => array( 'pack' => $pack->id() ),
 			)
 		);
 		$args['category'] = self::category( $pack->id() );

@@ -2,14 +2,14 @@
 /**
  * Comment abilities: list, moderate, reply, edit, with undo.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
 /**
- * @covers \TetherPress\Abilities\Comments
- * @covers \TetherPress\CoreTypes
+ * @covers \CordWP\Abilities\Comments
+ * @covers \CordWP\CoreTypes
  */
 final class CommentsTest extends TestCase {
 
@@ -36,14 +36,14 @@ final class CommentsTest extends TestCase {
 	public function test_list_filters_by_status(): void {
 		$pending  = $this->comment( '0' );
 		$approved = $this->comment( '1' );
-		$list     = $this->run_ability( 'tetherpress/list-comments', array( 'status' => 'pending' ) );
+		$list     = $this->run_ability( 'cordwp/list-comments', array( 'status' => 'pending' ) );
 		$this->assertIsArray( $list, is_wp_error( $list ) ? $list->get_error_message() : '' );
 		$ids = array_column( $list['items'], 'id' );
 		$this->assertContains( $pending, $ids );
 		$this->assertNotContains( $approved, $ids );
 		$this->assertSame( 'pending', $list['items'][0]['status'] );
 
-		$bad = $this->run_ability( 'tetherpress/list-comments', array( 'status' => 'deleted' ) );
+		$bad = $this->run_ability( 'cordwp/list-comments', array( 'status' => 'deleted' ) );
 		$this->assertWPError( $bad );
 	}
 
@@ -52,10 +52,10 @@ final class CommentsTest extends TestCase {
 		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$id = $this->comment();
 		$this->login( 'author' );
-		$this->assertWPError( $this->run_ability( 'tetherpress/list-comments' ) );
+		$this->assertWPError( $this->run_ability( 'cordwp/list-comments' ) );
 		$this->assertWPError(
 			$this->run_ability(
-				'tetherpress/moderate-comments',
+				'cordwp/moderate-comments',
 				array(
 					'ids'    => array( $id ),
 					'action' => 'approve',
@@ -64,7 +64,7 @@ final class CommentsTest extends TestCase {
 		);
 		$this->assertWPError(
 			$this->run_ability(
-				'tetherpress/update-comment',
+				'cordwp/update-comment',
 				array(
 					'id'      => $id,
 					'content' => 'x',
@@ -77,7 +77,7 @@ final class CommentsTest extends TestCase {
 		foreach ( array( 'approve', 'spam', 'trash' ) as $action ) {
 			$id     = $this->comment( '0' );
 			$result = $this->run_ability(
-				'tetherpress/moderate-comments',
+				'cordwp/moderate-comments',
 				array(
 					'ids'    => array( $id ),
 					'action' => $action,
@@ -91,7 +91,7 @@ final class CommentsTest extends TestCase {
 			)[ $action ];
 			$this->assertSame( $expected, get_comment( $id )->comment_approved, $action );
 
-			$undo = $this->run_ability( 'tetherpress/undo', array( 'change_id' => $result['change_id'] ) );
+			$undo = $this->run_ability( 'cordwp/undo', array( 'change_id' => $result['change_id'] ) );
 			$this->assertIsArray( $undo, $action . ' undo: ' . ( is_wp_error( $undo ) ? $undo->get_error_message() : '' ) );
 			clean_comment_cache( $id );
 			$this->assertSame( '0', get_comment( $id )->comment_approved, $action . ' undone' );
@@ -99,7 +99,7 @@ final class CommentsTest extends TestCase {
 		}
 
 		$unapprove = $this->run_ability(
-			'tetherpress/moderate-comments',
+			'cordwp/moderate-comments',
 			array(
 				'ids'    => array( $this->comment( '1' ) ),
 				'action' => 'unapprove',
@@ -108,7 +108,7 @@ final class CommentsTest extends TestCase {
 		$this->assertSame( 'pending', $unapprove['comments'][0]['status'] );
 
 		$bad = $this->run_ability(
-			'tetherpress/moderate-comments',
+			'cordwp/moderate-comments',
 			array(
 				'ids'    => array( $this->comment() ),
 				'action' => 'delete',
@@ -121,7 +121,7 @@ final class CommentsTest extends TestCase {
 	public function test_reply_and_undo_trashes_it(): void {
 		$parent = $this->comment( '1' );
 		$reply  = $this->run_ability(
-			'tetherpress/reply-to-comment',
+			'cordwp/reply-to-comment',
 			array(
 				'id'      => $parent,
 				'content' => 'Thank you!',
@@ -131,13 +131,13 @@ final class CommentsTest extends TestCase {
 		$this->assertSame( $parent, $reply['parent'] );
 		$this->assertSame( 'approved', $reply['status'] );
 
-		$undo = $this->run_ability( 'tetherpress/undo', array( 'change_id' => $reply['change_id'] ) );
+		$undo = $this->run_ability( 'cordwp/undo', array( 'change_id' => $reply['change_id'] ) );
 		$this->assertIsArray( $undo, is_wp_error( $undo ) ? $undo->get_error_message() : '' );
 		clean_comment_cache( $reply['id'] );
 		$this->assertSame( 'trash', get_comment( $reply['id'] )->comment_approved );
 
 		$empty = $this->run_ability(
-			'tetherpress/reply-to-comment',
+			'cordwp/reply-to-comment',
 			array(
 				'id'      => $parent,
 				'content' => '   ',
@@ -149,7 +149,7 @@ final class CommentsTest extends TestCase {
 	public function test_edit_round_trip_and_conflict(): void {
 		$id     = $this->comment( '1', 'Original text' );
 		$result = $this->run_ability(
-			'tetherpress/update-comment',
+			'cordwp/update-comment',
 			array(
 				'id'      => $id,
 				'content' => 'Edited text',
@@ -158,13 +158,13 @@ final class CommentsTest extends TestCase {
 		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
 		$this->assertSame( 'Edited text', get_comment( $id )->comment_content );
 
-		$undo = $this->run_ability( 'tetherpress/undo', array( 'change_id' => $result['change_id'] ) );
+		$undo = $this->run_ability( 'cordwp/undo', array( 'change_id' => $result['change_id'] ) );
 		$this->assertIsArray( $undo, is_wp_error( $undo ) ? $undo->get_error_message() : '' );
 		clean_comment_cache( $id );
 		$this->assertSame( 'Original text', get_comment( $id )->comment_content );
 
 		$again = $this->run_ability(
-			'tetherpress/update-comment',
+			'cordwp/update-comment',
 			array(
 				'id'      => $id,
 				'content' => 'Agent text',
@@ -176,12 +176,12 @@ final class CommentsTest extends TestCase {
 				'comment_content' => 'Human text',
 			)
 		);
-		$conflict = $this->run_ability( 'tetherpress/undo', array( 'change_id' => $again['change_id'] ) );
+		$conflict = $this->run_ability( 'cordwp/undo', array( 'change_id' => $again['change_id'] ) );
 		$this->assertWPError( $conflict );
-		$this->assertSame( 'tetherpress_conflict', $conflict->get_error_code() );
+		$this->assertSame( 'cordwp_conflict', $conflict->get_error_code() );
 
 		$blank = $this->run_ability(
-			'tetherpress/update-comment',
+			'cordwp/update-comment',
 			array(
 				'id'      => $id,
 				'content' => '',

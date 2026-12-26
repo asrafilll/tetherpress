@@ -35,22 +35,22 @@ function Tier( { tier } ) {
 		read: {
 			Icon: Eye,
 			cls: 'bg-chip text-ink2',
-			label: __( 'Reads', 'tetherpress' ),
+			label: __( 'Reads', 'cordwp' ),
 		},
 		write: {
 			Icon: Pencil,
 			cls: 'bg-t-blue text-accent',
-			label: __( 'Changes', 'tetherpress' ),
+			label: __( 'Changes', 'cordwp' ),
 		},
 		manage: {
 			Icon: Trash2,
 			cls: 'bg-t-amber text-amber-ink',
-			label: __( 'Deletes', 'tetherpress' ),
+			label: __( 'Deletes', 'cordwp' ),
 		},
 	}[ tier ] || {
 		Icon: Pencil,
 		cls: 'bg-t-blue text-accent',
-		label: __( 'Changes', 'tetherpress' ),
+		label: __( 'Changes', 'cordwp' ),
 	};
 	const { Icon } = spec;
 	return (
@@ -73,7 +73,7 @@ function Count( { on, total } ) {
 				{ sprintf(
 					/* translators: %s: number. */ __(
 						'All %s on',
-						'tetherpress'
+						'cordwp'
 					),
 					num( total )
 				) }
@@ -86,7 +86,7 @@ function Count( { on, total } ) {
 				{ sprintf(
 					/* translators: %s: number. */ __(
 						'All %s off',
-						'tetherpress'
+						'cordwp'
 					),
 					num( total )
 				) }
@@ -98,7 +98,7 @@ function Count( { on, total } ) {
 			{ sprintf(
 				/* translators: 1: on, 2: total. */ __(
 					'%1$s of %2$s on',
-					'tetherpress'
+					'cordwp'
 				),
 				num( on ),
 				num( total )
@@ -116,7 +116,7 @@ function Group( {
 	onToggle,
 	onToggleGroup,
 } ) {
-	const listId = `tp-group-list-${ group.id }`;
+	const listId = `cordwp-group-list-${ group.id }`;
 	const Chevron = open ? ChevronUp : ChevronDown;
 	const heading = (
 		<>
@@ -146,11 +146,11 @@ function Group( {
 		<Card
 			as="section"
 			className="overflow-hidden"
-			aria-labelledby={ `tp-group-${ group.id }` }
+			aria-labelledby={ `cordwp-group-${ group.id }` }
 		>
 			<div className="flex items-center gap-3.5 px-5 py-4 max-sm:gap-2.5 max-sm:px-4">
 				<h2
-					id={ `tp-group-${ group.id }` }
+					id={ `cordwp-group-${ group.id }` }
 					className="m-0 flex min-w-0 flex-1"
 				>
 					{ locked ? (
@@ -172,8 +172,8 @@ function Group( {
 							/>
 							<span className="sr-only">
 								{ open
-									? __( 'Hide the list', 'tetherpress' )
-									: __( 'Show the list', 'tetherpress' ) }
+									? __( 'Hide the list', 'cordwp' )
+									: __( 'Show the list', 'cordwp' ) }
 							</span>
 						</button>
 					) }
@@ -187,7 +187,7 @@ function Group( {
 					onCheckedChange={ ( v ) => onToggleGroup( group, v ) }
 					aria-label={
 						/* translators: %s: group or plugin name. */ sprintf(
-							__( 'Everything in %s', 'tetherpress' ),
+							__( 'Everything in %s', 'cordwp' ),
 							group.name
 						)
 					}
@@ -231,7 +231,7 @@ function AbilitiesSkeleton() {
 		<div
 			className="flex flex-col gap-[18px]"
 			aria-busy="true"
-			aria-label={ __( 'Loading', 'tetherpress' ) }
+			aria-label={ __( 'Loading', 'cordwp' ) }
 		>
 			<Card className="flex items-center gap-6 px-5 py-4">
 				<Skeleton className="h-5 w-48" />
@@ -327,14 +327,14 @@ export default function Abilities() {
 				? sprintf(
 						/* translators: %s: ability. */ __(
 							'“%s” is on.',
-							'tetherpress'
+							'cordwp'
 						),
 						a.label
 				  )
 				: sprintf(
 						/* translators: %s: ability. */ __(
 							'“%s” is off. AI apps can’t use it now.',
-							'tetherpress'
+							'cordwp'
 						),
 						a.label
 				  )
@@ -349,14 +349,14 @@ export default function Abilities() {
 				? sprintf(
 						/* translators: %s: plugin. */ __(
 							'Everything in %s is on.',
-							'tetherpress'
+							'cordwp'
 						),
 						g.name
 				  )
 				: sprintf(
 						/* translators: %s: plugin. */ __(
 							'Everything in %s is off. AI apps can’t use it now.',
-							'tetherpress'
+							'cordwp'
 						),
 						g.name
 				  )
@@ -368,10 +368,10 @@ export default function Abilities() {
 		return save(
 			{ all: true, enabled: value },
 			value
-				? __( 'Everything is on again.', 'tetherpress' )
+				? __( 'Everything is on again.', 'cordwp' )
 				: __(
 						'Everything is off. AI apps can still connect, but can’t do anything.',
-						'tetherpress'
+						'cordwp'
 				  )
 		).finally( () => {
 			setBusy( false );
@@ -383,7 +383,7 @@ export default function Abilities() {
 		api( '/settings', { method: 'POST', data: { enabled: true } } )
 			.then( () => {
 				setEnabled( true );
-				notify.success( __( 'AI access is back on.', 'tetherpress' ) );
+				notify.success( __( 'AI access is back on.', 'cordwp' ) );
 			} )
 			.catch( ( e ) => notify.error( errorMessage( e ) ) );
 
@@ -399,10 +399,10 @@ export default function Abilities() {
 		groups.length > 0 && groups.every( ( g ) => expanded[ g.group.id ] );
 	const head = (
 		<PageHead
-			title={ __( 'Abilities', 'tetherpress' ) }
+			title={ __( 'Abilities', 'cordwp' ) }
 			subtitle={ __(
 				'What AI apps can do on your site. Everything starts on. Switch off anything you’d rather they didn’t touch.',
-				'tetherpress'
+				'cordwp'
 			) }
 			actions={
 				data &&
@@ -414,11 +414,11 @@ export default function Abilities() {
 						loading={ busy }
 						onClick={ () => setAll( true ) }
 					>
-						{ __( 'Turn all on', 'tetherpress' ) }
+						{ __( 'Turn all on', 'cordwp' ) }
 					</Button>
 				) : (
 					<Button size="lg" onClick={ () => setConfirmOff( true ) }>
-						{ __( 'Turn all off', 'tetherpress' ) }
+						{ __( 'Turn all off', 'cordwp' ) }
 					</Button>
 				) )
 			}
@@ -470,15 +470,15 @@ export default function Abilities() {
 					/>
 					<p className="flex-1 text-13 leading-[1.5] text-text">
 						<strong className="font-semibold">
-							{ __( 'AI access is paused.', 'tetherpress' ) }
+							{ __( 'AI access is paused.', 'cordwp' ) }
 						</strong>{ ' ' }
 						{ __(
 							'AI apps can’t do anything right now. These switches apply when you turn access back on.',
-							'tetherpress'
+							'cordwp'
 						) }
 					</p>
 					<Button size="sm" variant="primary" onClick={ resume }>
-						{ __( 'Turn back on', 'tetherpress' ) }
+						{ __( 'Turn back on', 'cordwp' ) }
 					</Button>
 				</div>
 			) }
@@ -499,7 +499,7 @@ export default function Abilities() {
 									'%1$s added %2$s new thing AI apps can do',
 									'%1$s added %2$s new things AI apps can do',
 									n.count,
-									'tetherpress'
+									'cordwp'
 								),
 								n.name,
 								num( n.count )
@@ -508,7 +508,7 @@ export default function Abilities() {
 						<p className="text-13 leading-[1.5] text-muted">
 							{ __(
 								'They’re on, like everything else. Turn off any you’d rather AI apps didn’t use.',
-								'tetherpress'
+								'cordwp'
 							) }
 						</p>
 					</div>
@@ -527,7 +527,7 @@ export default function Abilities() {
 								() =>
 									document
 										.getElementById(
-											`tp-group-${ ids[ 0 ] }`
+											`cordwp-group-${ ids[ 0 ] }`
 										)
 										?.scrollIntoView( {
 											behavior: 'smooth',
@@ -537,14 +537,14 @@ export default function Abilities() {
 							);
 						} }
 					>
-						{ __( 'Review them', 'tetherpress' ) }
+						{ __( 'Review them', 'cordwp' ) }
 					</Button>
 					<button
 						type="button"
 						className="rounded text-13 font-medium text-muted hover:text-text"
 						onClick={ dismissNew }
 					>
-						{ __( 'Dismiss', 'tetherpress' ) }
+						{ __( 'Dismiss', 'cordwp' ) }
 					</button>
 				</div>
 			) ) }
@@ -552,11 +552,11 @@ export default function Abilities() {
 			{ allOff ? (
 				<EmptyState
 					icon={ ToggleLeft }
-					title={ __( 'All abilities are off', 'tetherpress' ) }
+					title={ __( 'All abilities are off', 'cordwp' ) }
 				>
 					{ __(
 						'AI apps can still connect, but they can’t read or change anything. Turn things back on one by one, or all at once.',
-						'tetherpress'
+						'cordwp'
 					) }
 				</EmptyState>
 			) : (
@@ -567,7 +567,7 @@ export default function Abilities() {
 								'%1$s of %2$s ability is on',
 								'%1$s of %2$s abilities are on',
 								total,
-								'tetherpress'
+								'cordwp'
 							),
 							num( data.on ),
 							num( total )
@@ -579,7 +579,7 @@ export default function Abilities() {
 						aria-label={ sprintf(
 							/* translators: 1: on, 2: total. */ __(
 								'%1$s of %2$s on',
-								'tetherpress'
+								'cordwp'
 							),
 							num( data.on ),
 							num( total )
@@ -605,7 +605,7 @@ export default function Abilities() {
 								sprintf(
 									/* translators: %s: number. */ __(
 										'%s read',
-										'tetherpress'
+										'cordwp'
 									),
 									num( data.tiers.read )
 								),
@@ -615,7 +615,7 @@ export default function Abilities() {
 								sprintf(
 									/* translators: %s: number. */ __(
 										'%s change',
-										'tetherpress'
+										'cordwp'
 									),
 									num( data.tiers.write )
 								),
@@ -625,7 +625,7 @@ export default function Abilities() {
 								sprintf(
 									/* translators: %s: number. */ __(
 										'%s delete',
-										'tetherpress'
+										'cordwp'
 									),
 									num( data.tiers.manage )
 								),
@@ -650,20 +650,20 @@ export default function Abilities() {
 			<div className="flex flex-wrap items-center gap-2.5" role="search">
 				<SearchInput
 					className="w-[320px] max-md:w-full"
-					label={ __( 'Search abilities', 'tetherpress' ) }
-					placeholder={ __( 'Search abilities', 'tetherpress' ) }
+					label={ __( 'Search abilities', 'cordwp' ) }
+					placeholder={ __( 'Search abilities', 'cordwp' ) }
 					value={ search }
 					onChange={ ( e ) => setSearch( e.target.value ) }
 				/>
 				<SelectBox
 					className="w-[180px] max-sm:flex-1"
-					label={ __( 'Plugin', 'tetherpress' ) }
+					label={ __( 'Plugin', 'cordwp' ) }
 					value={ plugin }
 					onValueChange={ setPlugin }
 					options={ [
 						{
 							value: 'all',
-							label: __( 'All plugins', 'tetherpress' ),
+							label: __( 'All plugins', 'cordwp' ),
 						},
 						...data.groups.map( ( g ) => ( {
 							value: g.id,
@@ -673,18 +673,18 @@ export default function Abilities() {
 				/>
 				<SelectBox
 					className="w-[180px] max-sm:flex-1"
-					label={ __( 'On or off', 'tetherpress' ) }
+					label={ __( 'On or off', 'cordwp' ) }
 					value={ state }
 					onValueChange={ setState }
 					options={ [
 						{
 							value: 'any',
-							label: __( 'On and off', 'tetherpress' ),
+							label: __( 'On and off', 'cordwp' ),
 						},
-						{ value: 'on', label: __( 'Only on', 'tetherpress' ) },
+						{ value: 'on', label: __( 'Only on', 'cordwp' ) },
 						{
 							value: 'off',
-							label: __( 'Only off', 'tetherpress' ),
+							label: __( 'Only off', 'cordwp' ),
 						},
 					] }
 				/>
@@ -706,8 +706,8 @@ export default function Abilities() {
 						}
 					>
 						{ allOpen
-							? __( 'Close all groups', 'tetherpress' )
-							: __( 'Open all groups', 'tetherpress' ) }
+							? __( 'Close all groups', 'cordwp' )
+							: __( 'Open all groups', 'cordwp' ) }
 					</button>
 				) }
 			</div>
@@ -742,13 +742,13 @@ export default function Abilities() {
 							? sprintf(
 									/* translators: %s: search text. */ __(
 										'Nothing matches “%s”',
-										'tetherpress'
+										'cordwp'
 									),
 									search.trim()
 							  )
 							: __(
 									'Nothing matches these filters',
-									'tetherpress'
+									'cordwp'
 							  )
 					}
 					action={
@@ -760,14 +760,14 @@ export default function Abilities() {
 							} }
 						>
 							{ q
-								? __( 'Clear search', 'tetherpress' )
-								: __( 'Clear filters', 'tetherpress' ) }
+								? __( 'Clear search', 'cordwp' )
+								: __( 'Clear filters', 'cordwp' ) }
 						</Button>
 					}
 				>
 					{ __(
 						'Try one word, like “order” or “delete”.',
-						'tetherpress'
+						'cordwp'
 					) }
 				</EmptyState>
 			) }
@@ -775,15 +775,15 @@ export default function Abilities() {
 			<ConfirmDialog
 				open={ confirmOff }
 				onOpenChange={ setConfirmOff }
-				title={ __( 'Turn everything off?', 'tetherpress' ) }
-				confirmLabel={ __( 'Turn all off', 'tetherpress' ) }
+				title={ __( 'Turn everything off?', 'cordwp' ) }
+				confirmLabel={ __( 'Turn all off', 'cordwp' ) }
 				tone="danger"
 				busy={ busy }
 				onConfirm={ () => setAll( false ) }
 			>
 				{ __(
 					'AI apps stay connected, but they can’t read or change anything until you turn things back on here. To stop everything for a while, you can also pause AI access in Settings.',
-					'tetherpress'
+					'cordwp'
 				) }
 			</ConfirmDialog>
 		</Page>

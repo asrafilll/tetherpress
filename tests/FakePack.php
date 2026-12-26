@@ -2,13 +2,13 @@
 /**
  * A third-party pack used by PacksTest.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Packs\BasePack;
-use TetherPress\Packs\Support;
+use CordWP\Packs\BasePack;
+use CordWP\Packs\Support;
 
 /**
  * A minimal third-party pack, as documented in docs/architecture.md.

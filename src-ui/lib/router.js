@@ -59,7 +59,7 @@ export function section( path ) {
  */
 function syncSubmenu( path ) {
 	const pages = boot().pages || {};
-	const menu = document.getElementById( 'toplevel_page_tetherpress' );
+	const menu = document.getElementById( 'toplevel_page_cordwp' );
 	if ( ! menu ) {
 		return;
 	}
@@ -95,7 +95,7 @@ export function RouterProvider( { children } ) {
 		window.addEventListener( 'hashchange', onChange );
 
 		// Clicking our own submenu items switches route in place.
-		const menu = document.getElementById( 'toplevel_page_tetherpress' );
+		const menu = document.getElementById( 'toplevel_page_cordwp' );
 		const routes = Object.fromEntries(
 			Object.entries( boot().pages || {} ).map( ( [ r, slug ] ) => [
 				slug,

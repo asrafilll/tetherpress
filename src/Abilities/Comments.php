@@ -2,16 +2,16 @@
 /**
  * Comments: list, moderate (approve, unapprove, spam, trash), reply, edit.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
-use TetherPress\ChangeSet;
-use TetherPress\CoreTypes;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\CoreTypes;
+use CordWP\Journal;
 use WP_Comment;
 use WP_Error;
 
@@ -33,9 +33,9 @@ final class Comments {
 		$item = self::item_schema();
 
 		Registry::add(
-			'tetherpress/list-comments',
-			__( 'List comments', 'tetherpress' ),
-			__( 'List comments, newest first. Filter by status (pending comments wait for approval) or by post.', 'tetherpress' ),
+			'cordwp/list-comments',
+			__( 'List comments', 'cordwp' ),
+			__( 'List comments, newest first. Filter by status (pending comments wait for approval) or by post.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'status'   => array(
@@ -60,9 +60,9 @@ final class Comments {
 		);
 
 		Registry::add(
-			'tetherpress/moderate-comments',
-			__( 'Moderate comments', 'tetherpress' ),
-			__( 'Approve, unapprove, mark as spam or move to trash one or more comments. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/moderate-comments',
+			__( 'Moderate comments', 'cordwp' ),
+			__( 'Approve, unapprove, mark as spam or move to trash one or more comments. Returns a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'ids'     => array(
@@ -110,9 +110,9 @@ final class Comments {
 		);
 
 		Registry::add(
-			'tetherpress/reply-to-comment',
-			__( 'Reply to comment', 'tetherpress' ),
-			__( 'Post a reply to a comment as the connected user. Returns the reply and a change_id for tetherpress/undo (undo moves the reply to the trash).', 'tetherpress' ),
+			'cordwp/reply-to-comment',
+			__( 'Reply to comment', 'cordwp' ),
+			__( 'Post a reply to a comment as the connected user. Returns the reply and a change_id for cordwp/undo (undo moves the reply to the trash).', 'cordwp' ),
 			Registry::schema(
 				array(
 					'id'      => Shape::id( 'Comment to reply to.' ),
@@ -137,9 +137,9 @@ final class Comments {
 		);
 
 		Registry::add(
-			'tetherpress/update-comment',
-			__( 'Edit comment', 'tetherpress' ),
-			__( 'Change the text, author name or author website of a comment. Only fields you pass change. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/update-comment',
+			__( 'Edit comment', 'cordwp' ),
+			__( 'Change the text, author name or author website of a comment. Only fields you pass change. Returns a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'id'         => Shape::id( 'Comment id.' ),
@@ -241,7 +241,7 @@ final class Comments {
 			$comment = get_comment( $id );
 			if ( ! $comment instanceof WP_Comment ) {
 				/* translators: %d: comment id. */
-				return Shape::not_found( sprintf( __( 'No comment with id %d. Call tetherpress/list-comments to find the right one.', 'tetherpress' ), $id ) );
+				return Shape::not_found( sprintf( __( 'No comment with id %d. Call cordwp/list-comments to find the right one.', 'cordwp' ), $id ) );
 			}
 			$plan[] = array(
 				'id'     => $id,
@@ -260,7 +260,7 @@ final class Comments {
 		}
 
 		return Journal::write(
-			'tetherpress/moderate-comments',
+			'cordwp/moderate-comments',
 			static function ( ChangeSet $cs ) use ( $todo, $plan, $action ) {
 				foreach ( $todo as $step ) {
 					$id = (int) $step['id'];
@@ -299,14 +299,14 @@ final class Comments {
 	public static function reply( array $input ) {
 		$parent = get_comment( (int) $input['id'] );
 		if ( ! $parent instanceof WP_Comment ) {
-			return Shape::not_found( __( 'No comment with that id. Call tetherpress/list-comments to find the right one.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No comment with that id. Call cordwp/list-comments to find the right one.', 'cordwp' ) );
 		}
 		$content = trim( (string) $input['content'] );
 		if ( '' === $content ) {
-			return Shape::bad( 'tetherpress_empty', __( 'Write something to reply.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_empty', __( 'Write something to reply.', 'cordwp' ) );
 		}
 		if ( in_array( $parent->comment_approved, array( 'spam', 'trash' ), true ) ) {
-			return Shape::bad( 'tetherpress_bad_parent', __( 'You cannot reply to a comment in spam or trash. Approve it first with tetherpress/moderate-comments, or reply to another comment.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_bad_parent', __( 'You cannot reply to a comment in spam or trash. Approve it first with cordwp/moderate-comments, or reply to another comment.', 'cordwp' ) );
 		}
 		$user = wp_get_current_user();
 		$data = array(
@@ -333,14 +333,14 @@ final class Comments {
 		}
 
 		return Journal::write(
-			'tetherpress/reply-to-comment',
+			'cordwp/reply-to-comment',
 			static function ( ChangeSet $cs ) use ( $data ) {
 				$id = wp_new_comment( wp_slash( $data ), true );
 				if ( is_wp_error( $id ) ) {
 					return $id;
 				}
 				if ( ! $id ) {
-					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not save the reply. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
+					return new WP_Error( 'cordwp_write_failed', __( 'WordPress did not save the reply. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ) );
 				}
 				$cs->object_created( 'comment', (string) $id );
 				$comment = get_comment( (int) $id );
@@ -360,7 +360,7 @@ final class Comments {
 	public static function update( array $input ) {
 		$comment = get_comment( (int) $input['id'] );
 		if ( ! $comment instanceof WP_Comment ) {
-			return Shape::not_found( __( 'No comment with that id. Call tetherpress/list-comments to find the right one.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No comment with that id. Call cordwp/list-comments to find the right one.', 'cordwp' ) );
 		}
 		$fields = array(
 			'content'    => 'comment_content',
@@ -377,7 +377,7 @@ final class Comments {
 			if ( 'author_url' === $in && '' !== $new ) {
 				$new = esc_url_raw( $new );
 				if ( '' === $new ) {
-					return Shape::bad( 'tetherpress_bad_url', __( 'That website address is not valid.', 'tetherpress' ) );
+					return Shape::bad( 'cordwp_bad_url', __( 'That website address is not valid.', 'cordwp' ) );
 				}
 			}
 			if ( $new !== (string) $comment->{$field} ) {
@@ -389,7 +389,7 @@ final class Comments {
 			}
 		}
 		if ( isset( $data['comment_content'] ) && '' === trim( $data['comment_content'] ) ) {
-			return Shape::bad( 'tetherpress_empty', __( 'A comment needs some text. To remove it, use tetherpress/moderate-comments with action trash.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_empty', __( 'A comment needs some text. To remove it, use cordwp/moderate-comments with action trash.', 'cordwp' ) );
 		}
 		if ( ! $data ) {
 			return array(
@@ -407,7 +407,7 @@ final class Comments {
 		}
 		$id = (int) $comment->comment_ID;
 		return Journal::write(
-			'tetherpress/update-comment',
+			'cordwp/update-comment',
 			static function ( ChangeSet $cs ) use ( $id, $data, $diff ) {
 				$cs->capture( 'comment', (string) $id );
 				$result = wp_update_comment( wp_slash( $data + array( 'comment_ID' => $id ) ), true );
@@ -438,7 +438,7 @@ final class Comments {
 			return CoreTypes::comment_trash( (string) $id );
 		}
 		if ( 'spam' === $status ) {
-			return wp_spam_comment( $id ) ? true : new WP_Error( 'tetherpress_write_failed', __( 'Could not mark the comment as spam.', 'tetherpress' ) );
+			return wp_spam_comment( $id ) ? true : new WP_Error( 'cordwp_write_failed', __( 'Could not mark the comment as spam.', 'cordwp' ) );
 		}
 		$current = get_comment( $id );
 		if ( $current instanceof WP_Comment && in_array( $current->comment_approved, array( 'trash', 'spam' ), true ) ) {

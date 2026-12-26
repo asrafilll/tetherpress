@@ -5,12 +5,12 @@
  *
  * No external fonts, scripts or CDNs; everything is inline and escaped.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\OAuth;
+namespace CordWP\OAuth;
 
 use WP_REST_Response;
 
@@ -53,9 +53,9 @@ final class ConsentPage {
 		$fields .= '<input type="hidden" name="' . esc_attr( $a['nonce_field'] ) . '" value="' . esc_attr( $a['nonce'] ) . '">';
 
 		$items = array(
-			array( 'file', 'blue', __( 'Read and change posts, pages and media', 'tetherpress' ) ),
-			array( 'sliders', 'amber', __( 'Change settings and run plugin tools', 'tetherpress' ) ),
-			array( 'undo', 'green', __( 'Every change is saved, and you can undo it', 'tetherpress' ) ),
+			array( 'file', 'blue', __( 'Read and change posts, pages and media', 'cordwp' ) ),
+			array( 'sliders', 'amber', __( 'Change settings and run plugin tools', 'cordwp' ) ),
+			array( 'undo', 'green', __( 'Every change is saved, and you can undo it', 'cordwp' ) ),
 		);
 		$list  = '';
 		foreach ( $items as $item ) {
@@ -66,20 +66,20 @@ final class ConsentPage {
 			. '<div class="conn">' . self::avatar( $app, self::app_color( $app ) ) . '<span class="dots"><i></i><i></i><i></i><span class="link">' . self::icon( 'link', 14 ) . '</span><i></i><i></i><i></i></span>' . self::site_avatar() . '</div>'
 			. '<div class="head"><h1>'
 			/* translators: 1: app name, 2: site name. */
-			. esc_html( sprintf( __( '%1$s wants to work on %2$s', 'tetherpress' ), $app, $site ) ) . '</h1>'
+			. esc_html( sprintf( __( '%1$s wants to work on %2$s', 'cordwp' ), $app, $site ) ) . '</h1>'
 			/* translators: 1: user display name, 2: role name. */
-			. '<p class="muted">' . esc_html( sprintf( __( 'Signed in as %1$s · %2$s', 'tetherpress' ), $a['user'], $a['role'] ) ) . '</p></div>'
+			. '<p class="muted">' . esc_html( sprintf( __( 'Signed in as %1$s · %2$s', 'cordwp' ), $a['user'], $a['role'] ) ) . '</p></div>'
 			. '<ul class="cando">' . $list . '</ul>'
 			. '<form method="post" action="' . esc_url( $a['action'] ) . '" class="buttons">' . $fields
-			. '<button type="submit" name="decision" value="cancel" class="btn">' . esc_html__( 'Cancel', 'tetherpress' ) . '</button>'
-			. '<button type="submit" name="decision" value="allow" class="btn primary">' . esc_html__( 'Allow', 'tetherpress' ) . '</button>'
+			. '<button type="submit" name="decision" value="cancel" class="btn">' . esc_html__( 'Cancel', 'cordwp' ) . '</button>'
+			. '<button type="submit" name="decision" value="allow" class="btn primary">' . esc_html__( 'Allow', 'cordwp' ) . '</button>'
 			. '</form>'
 			/* translators: %s: app name. */
-			. '<p class="note">' . esc_html( sprintf( __( '%s acts as you, with your rights. Disconnect it any time in TetherPress.', 'tetherpress' ), $app ) ) . '</p>'
+			. '<p class="note">' . esc_html( sprintf( __( '%s acts as you, with your rights. Disconnect it any time in CordWP.', 'cordwp' ), $app ) ) . '</p>'
 			. '</main>';
 
 		/* translators: %s: app name. */
-		return self::page( sprintf( __( 'Connect %s', 'tetherpress' ), $app ), $body );
+		return self::page( sprintf( __( 'Connect %s', 'cordwp' ), $app ), $body );
 	}
 
 	/** Shown after Allow when the app opens through its own scheme (cursor://, vscode://). */
@@ -90,40 +90,40 @@ final class ConsentPage {
 			'check',
 			'ok',
 			/* translators: %s: app name. */
-			sprintf( __( '%s is connected', 'tetherpress' ), $app ),
+			sprintf( __( '%s is connected', 'cordwp' ), $app ),
 			/* translators: %s: app name. */
-			sprintf( __( 'You can close this tab and go back to %s.', 'tetherpress' ), $app ),
+			sprintf( __( 'You can close this tab and go back to %s.', 'cordwp' ), $app ),
 			/* translators: %s: app name. */
-			'<a class="quiet" href="' . $url . '">' . esc_html( sprintf( __( 'Didn’t open? Open %s', 'tetherpress' ), $app ) ) . '</a>'
+			'<a class="quiet" href="' . $url . '">' . esc_html( sprintf( __( 'Didn’t open? Open %s', 'cordwp' ), $app ) ) . '</a>'
 		);
 		$head = '<meta http-equiv="refresh" content="0;url=' . $url . '">';
 		/* translators: %s: app name. */
-		return self::page( sprintf( __( '%s is connected', 'tetherpress' ), $app ), $body, 200, $head );
+		return self::page( sprintf( __( '%s is connected', 'cordwp' ), $app ), $body, 200, $head );
 	}
 
 	public static function paused(): WP_REST_Response {
-		$button = '<a class="btn" href="' . esc_url( admin_url( 'admin.php?page=tetherpress' ) ) . '">' . esc_html__( 'Open TetherPress', 'tetherpress' ) . '</a>';
+		$button = '<a class="btn" href="' . esc_url( admin_url( 'admin.php?page=cordwp' ) ) . '">' . esc_html__( 'Open CordWP', 'cordwp' ) . '</a>';
 		$body   = self::state_card(
 			'pause',
 			'grey',
-			__( 'AI access is paused on this site', 'tetherpress' ),
-			__( 'An administrator paused AI access. Turn it back on in TetherPress › Home, then try connecting again.', 'tetherpress' ),
+			__( 'AI access is paused on this site', 'cordwp' ),
+			__( 'An administrator paused AI access. Turn it back on in CordWP › Home, then try connecting again.', 'cordwp' ),
 			$button
 		);
-		return self::page( __( 'AI access is paused', 'tetherpress' ), $body, 403 );
+		return self::page( __( 'AI access is paused', 'cordwp' ), $body, 403 );
 	}
 
 	public static function no_rights( string $user, string $role, string $needed_role, string $switch_url ): WP_REST_Response {
-		$button = '<a class="btn" href="' . esc_url( $switch_url ) . '">' . esc_html__( 'Sign in as someone else', 'tetherpress' ) . '</a>';
+		$button = '<a class="btn" href="' . esc_url( $switch_url ) . '">' . esc_html__( 'Sign in as someone else', 'cordwp' ) . '</a>';
 		$body   = self::state_card(
 			'lock',
 			'warn',
-			__( 'Your account can’t connect AI apps', 'tetherpress' ),
+			__( 'Your account can’t connect AI apps', 'cordwp' ),
 			/* translators: 1: user name, 2: their role, 3: role needed. */
-			sprintf( __( 'You’re signed in as %1$s (%2$s). Ask a site administrator to give you the %3$s role, or to connect the app for you.', 'tetherpress' ), $user, $role, $needed_role ),
+			sprintf( __( 'You’re signed in as %1$s (%2$s). Ask a site administrator to give you the %3$s role, or to connect the app for you.', 'cordwp' ), $user, $role, $needed_role ),
 			$button
 		);
-		return self::page( __( 'Can’t connect', 'tetherpress' ), $body, 403 );
+		return self::page( __( 'Can’t connect', 'cordwp' ), $body, 403 );
 	}
 
 	/** A request we cannot verify. Never redirects anywhere. */
@@ -131,11 +131,11 @@ final class ConsentPage {
 		$body = self::state_card(
 			'alert',
 			'bad',
-			__( 'This sign-in link can’t be used', 'tetherpress' ),
-			__( 'Go back to the app and try connecting again.', 'tetherpress' ),
+			__( 'This sign-in link can’t be used', 'cordwp' ),
+			__( 'Go back to the app and try connecting again.', 'cordwp' ),
 			'<p class="detail">' . esc_html( $detail ) . '</p>'
 		);
-		return self::page( __( 'Sign-in problem', 'tetherpress' ), $body, 400 );
+		return self::page( __( 'Sign-in problem', 'cordwp' ), $body, 400 );
 	}
 
 	private static function state_card( string $icon, string $tone, string $title, string $text, string $extra_html ): string {
@@ -154,12 +154,12 @@ final class ConsentPage {
 			. '<title>' . esc_html( $title . ' · ' . self::site_name() ) . '</title>' . $head_extra
 			. '<style>' . self::css() . '</style></head><body>'
 			. $body
-			. '<footer><span class="brand">' . self::icon( 'link', 12 ) . '</span>' . esc_html__( 'Secured by TetherPress · open source', 'tetherpress' ) . '</footer>'
+			. '<footer><span class="brand">' . self::icon( 'link', 12 ) . '</span>' . esc_html__( 'Secured by CordWP · open source', 'cordwp' ) . '</footer>'
 			. '</body></html>';
 
 		$response = new WP_REST_Response( $html, $status );
 		$response->header( 'Content-Type', 'text/html; charset=utf-8' );
-		$response->header( 'X-TetherPress-Html', '1' );
+		$response->header( 'X-CordWP-Html', '1' );
 		$response->header( 'Cache-Control', 'no-store, private' );
 		$response->header( 'X-Frame-Options', 'DENY' );
 		$response->header( 'X-Content-Type-Options', 'nosniff' );

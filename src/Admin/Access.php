@@ -2,14 +2,14 @@
 /**
  * Who may see and do what in the admin screens.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Admin;
+namespace CordWP\Admin;
 
-use TetherPress\Settings;
+use CordWP\Settings;
 
 /**
  * Capability checks for the admin screens.

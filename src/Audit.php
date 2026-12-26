@@ -8,12 +8,12 @@
  * the MCP / REST result hooks, or at shutdown. Denials are noted in memory by the
  * Gate (permission callbacks stay side-effect free) and written here once per request.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress;
+namespace CordWP;
 
 use WP_Error;
 
@@ -108,7 +108,7 @@ final class Audit {
 			if ( self::$open[ $i ]['name'] !== $name ) {
 				continue;
 			}
-			self::close_from( $i + 1, __( 'Ended without a result.', 'tetherpress' ) );
+			self::close_from( $i + 1, __( 'Ended without a result.', 'cordwp' ) );
 			self::finish( self::$open[ $i ]['token'], 'done', '' );
 			return;
 		}
@@ -198,7 +198,7 @@ final class Audit {
 			$error  = error_get_last();
 			$reason = is_array( $error ) && in_array( $error['type'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR ), true )
 				? $error['message']
-				: __( 'The request ended before the call finished.', 'tetherpress' );
+				: __( 'The request ended before the call finished.', 'cordwp' );
 			self::close_from( 0, $reason );
 		}
 		self::flush_denials();
@@ -211,7 +211,7 @@ final class Audit {
 	 * @param string $reason Error text.
 	 */
 	private static function close_from( int $mark, string $reason ): void {
-		$reason = '' !== $reason ? $reason : __( 'Ended without a result.', 'tetherpress' );
+		$reason = '' !== $reason ? $reason : __( 'Ended without a result.', 'cordwp' );
 		foreach ( array_reverse( array_slice( self::$open, $mark ) ) as $entry ) {
 			self::finish( $entry['token'], 'error', $reason );
 		}
@@ -280,7 +280,7 @@ final class Audit {
 	 * "Developer log" setting is on. With WP_DEBUG_LOG the line lands in
 	 * wp-content/debug.log; otherwise wherever PHP's error_log setting points.
 	 *
-	 * Example: [TetherPress] failed tetherpress/update-post | user 3 (dewi) | app Claude | No post with that id. … | input {"id":999}
+	 * Example: [CordWP] failed cordwp/update-post | user 3 (dewi) | app Claude | No post with that id. … | input {"id":999}
 	 *
 	 * @param string $what   "failed" or "refused".
 	 * @param string $name   Ability name.
@@ -293,7 +293,7 @@ final class Audit {
 		}
 		$user  = wp_get_current_user();
 		$parts = array(
-			'[TetherPress] ' . $what . ' ' . $name,
+			'[CordWP] ' . $what . ' ' . $name,
 			$user->ID ? sprintf( 'user %d (%s)', $user->ID, $user->user_login ) : 'no user',
 			'app ' . ( '' !== self::client() ? self::client() : 'unknown' ),
 			'' !== $detail ? self::scrub( $detail ) : 'no reason given',
@@ -306,12 +306,12 @@ final class Audit {
 	}
 
 	/**
-	 * Masks secrets that appear in free text: bearer tokens, TetherPress tokens and
+	 * Masks secrets that appear in free text: bearer tokens, CordWP tokens and
 	 * application passwords. For error messages and summaries; inputs go through redact().
 	 */
 	public static function scrub( string $text ): string {
 		$text = (string) preg_replace( '/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/i', '$1 [redacted]', $text );
-		$text = (string) preg_replace( '/\btp[acr]_[a-f0-9]{16,}\b/', '[redacted]', $text );
+		$text = (string) preg_replace( '/\bcordwp_[acr]_[a-f0-9]{16,}\b/', '[redacted]', $text );
 		return (string) preg_replace( '/\b[A-Za-z0-9]{4}(?: [A-Za-z0-9]{4}){5}\b/', '[redacted]', $text );
 	}
 
@@ -346,7 +346,7 @@ final class Audit {
 	 * Name of the AI app making this request, or ''.
 	 *
 	 * Reads the MCP client name that mcp-adapter stored for the session. The OAuth
-	 * sign-in can supply a better name through the `tetherpress_audit_client` filter.
+	 * sign-in can supply a better name through the `cordwp_audit_client` filter.
 	 */
 	public static function client(): string {
 		if ( null === self::$detected_client ) {
@@ -357,7 +357,7 @@ final class Audit {
 		 *
 		 * @param string $client Detected MCP client name, or ''.
 		 */
-		return (string) apply_filters( 'tetherpress_audit_client', self::$detected_client );
+		return (string) apply_filters( 'cordwp_audit_client', self::$detected_client );
 	}
 
 	/** MCP clientInfo.name from the mcp-adapter session, or ''. */

@@ -7,24 +7,24 @@
  * in a week without AI activity. The job is scheduled only while the "Email me a weekly
  * summary" setting is on.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress;
+namespace CordWP;
 
-use TetherPress\Admin\Apps;
-use TetherPress\Admin\ChangeLog;
-use TetherPress\Admin\Menu;
-use TetherPress\Admin\Todos;
+use CordWP\Admin\Apps;
+use CordWP\Admin\ChangeLog;
+use CordWP\Admin\Menu;
+use CordWP\Admin\Todos;
 
 /**
  * Schedules, builds and sends the weekly summary.
  */
 final class WeeklyEmail {
 
-	public const HOOK = 'tetherpress_weekly_email';
+	public const HOOK = 'cordwp_weekly_email';
 
 	/** Failed calls listed by name; the rest are counted. */
 	private const MAX_FAILURES = 5;
@@ -33,9 +33,9 @@ final class WeeklyEmail {
 	public static function register(): void {
 		add_action( self::HOOK, array( self::class, 'cron' ) );
 		add_action( 'init', array( self::class, 'sync' ) );
-		add_action( 'add_option_tetherpress_weekly_email', array( self::class, 'sync' ), 10, 0 );
-		add_action( 'update_option_tetherpress_weekly_email', array( self::class, 'sync' ), 10, 0 );
-		add_action( 'delete_option_tetherpress_weekly_email', array( self::class, 'unschedule' ), 10, 0 );
+		add_action( 'add_option_cordwp_weekly_email', array( self::class, 'sync' ), 10, 0 );
+		add_action( 'update_option_cordwp_weekly_email', array( self::class, 'sync' ), 10, 0 );
+		add_action( 'delete_option_cordwp_weekly_email', array( self::class, 'unschedule' ), 10, 0 );
 	}
 
 	/** Schedules the job when the setting is on, removes it when it is off. */
@@ -118,7 +118,7 @@ final class WeeklyEmail {
 		 *
 		 * @param \WP_User[] $users Administrators with a valid email address.
 		 */
-		$users = apply_filters( 'tetherpress_weekly_email_recipients', $users );
+		$users = apply_filters( 'cordwp_weekly_email_recipients', $users );
 		return array_values( array_filter( (array) $users, static fn( $u ) => $u instanceof \WP_User ) );
 	}
 
@@ -157,7 +157,7 @@ final class WeeklyEmail {
 			$failed[] = Audit::scrub(
 				sprintf(
 					/* translators: 1: app name, 2: what it tried, e.g. "Tried to update post “About”", 3: why it failed. */
-					__( '%1$s: %2$s. %3$s', 'tetherpress' ),
+					__( '%1$s: %2$s. %3$s', 'cordwp' ),
 					$item['app']['name'],
 					rtrim( (string) $item['title'], '. ' ),
 					(string) $item['detail']
@@ -207,7 +207,7 @@ final class WeeklyEmail {
 		$site    = '' !== trim( $site ) ? $site : (string) wp_parse_url( home_url(), PHP_URL_HOST );
 		$subject = sprintf(
 			/* translators: %s: site name. */
-			__( '[%s] What AI apps did this week', 'tetherpress' ),
+			__( '[%s] What AI apps did this week', 'cordwp' ),
 			$site
 		);
 		$text = self::text( $user, $summary, $site );
@@ -224,7 +224,7 @@ final class WeeklyEmail {
 		return (bool) $ok;
 	}
 
-	/** Link to the TetherPress Home screen. */
+	/** Link to the CordWP Home screen. */
 	public static function home_url(): string {
 		return admin_url( 'admin.php?page=' . Menu::SLUG );
 	}
@@ -242,22 +242,22 @@ final class WeeklyEmail {
 		foreach ( $summary['apps'] as $app ) {
 			$line = sprintf(
 				/* translators: 1: app name, 2: number of changes. */
-				_n( '%1$s made %2$s change', '%1$s made %2$s changes', $app['changes'], 'tetherpress' ),
+				_n( '%1$s made %2$s change', '%1$s made %2$s changes', $app['changes'], 'cordwp' ),
 				$app['name'],
 				number_format_i18n( $app['changes'] )
 			);
 			if ( $app['undone'] ) {
 				$line .= ' ' . sprintf(
 					/* translators: %s: number of changes. */
-					_n( '(%s was undone)', '(%s were undone)', $app['undone'], 'tetherpress' ),
+					_n( '(%s was undone)', '(%s were undone)', $app['undone'], 'cordwp' ),
 					number_format_i18n( $app['undone'] )
 				);
 			}
 			$items[] = $line;
 		}
 		$sections[] = array(
-			'heading' => __( 'Changes by app', 'tetherpress' ),
-			'items'   => $items ? $items : array( __( 'No changes this week.', 'tetherpress' ) ),
+			'heading' => __( 'Changes by app', 'cordwp' ),
+			'items'   => $items ? $items : array( __( 'No changes this week.', 'cordwp' ) ),
 		);
 
 		if ( $summary['failures'] ) {
@@ -266,14 +266,14 @@ final class WeeklyEmail {
 			if ( $more > 0 ) {
 				$items[] = sprintf(
 					/* translators: %s: number. */
-					_n( 'And %s more. Activity lists them all.', 'And %s more. Activity lists them all.', $more, 'tetherpress' ),
+					_n( 'And %s more. Activity lists them all.', 'And %s more. Activity lists them all.', $more, 'cordwp' ),
 					number_format_i18n( $more )
 				);
 			}
 			$sections[] = array(
 				'heading' => sprintf(
 					/* translators: %s: number. */
-					_n( '%s call failed', '%s calls failed', $summary['failures'], 'tetherpress' ),
+					_n( '%s call failed', '%s calls failed', $summary['failures'], 'cordwp' ),
 					number_format_i18n( $summary['failures'] )
 				),
 				'items'   => $items,
@@ -282,7 +282,7 @@ final class WeeklyEmail {
 
 		if ( ! empty( $summary['needs_you'] ) ) {
 			$sections[] = array(
-				'heading' => __( 'Needs you', 'tetherpress' ),
+				'heading' => __( 'Needs you', 'cordwp' ),
 				'items'   => array_map( static fn( $t ) => trim( $t['title'] . '. ' . $t['body'] ), $summary['needs_you'] ),
 			);
 		}
@@ -297,7 +297,7 @@ final class WeeklyEmail {
 	private static function intro( array $summary, string $site ): string {
 		return sprintf(
 			/* translators: 1: site name, 2: start date, 3: end date. */
-			__( 'Here is what AI apps did on %1$s from %2$s to %3$s.', 'tetherpress' ),
+			__( 'Here is what AI apps did on %1$s from %2$s to %3$s.', 'cordwp' ),
 			$site,
 			wp_date( 'j F', (int) $summary['since'] ),
 			wp_date( 'j F Y', (int) $summary['until'] )
@@ -306,7 +306,7 @@ final class WeeklyEmail {
 
 	/** Why they get this and how to stop it. */
 	private static function footer(): string {
-		return __( 'You get this email because “Email me a weekly summary” is on in TetherPress › Settings › History. Turn it off there to stop these emails.', 'tetherpress' );
+		return __( 'You get this email because “Email me a weekly summary” is on in CordWP › Settings › History. Turn it off there to stop these emails.', 'cordwp' );
 	}
 
 	/**
@@ -318,7 +318,7 @@ final class WeeklyEmail {
 	 */
 	public static function text( \WP_User $user, array $summary, string $site ): string {
 		/* translators: %s: person's name. */
-		$lines = array( sprintf( __( 'Hi %s,', 'tetherpress' ), $user->display_name ), '', self::intro( $summary, $site ), '' );
+		$lines = array( sprintf( __( 'Hi %s,', 'cordwp' ), $user->display_name ), '', self::intro( $summary, $site ), '' );
 		foreach ( self::sections( $summary ) as $section ) {
 			$lines[] = $section['heading'];
 			foreach ( $section['items'] as $item ) {
@@ -326,8 +326,8 @@ final class WeeklyEmail {
 			}
 			$lines[] = '';
 		}
-		/* translators: %s: link to the TetherPress Home screen. */
-		$lines[] = sprintf( __( 'See everything and undo changes on the TetherPress Home screen: %s', 'tetherpress' ), self::home_url() );
+		/* translators: %s: link to the CordWP Home screen. */
+		$lines[] = sprintf( __( 'See everything and undo changes on the CordWP Home screen: %s', 'cordwp' ), self::home_url() );
 		$lines[] = '';
 		$lines[] = self::footer();
 		return implode( "\n", $lines ) . "\n";
@@ -345,7 +345,7 @@ final class WeeklyEmail {
 		$html = '<!doctype html><html><body style="margin:0;padding:24px;background:#F6F7F7;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif">'
 			. '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E2E4E7;border-radius:12px;padding:28px">'
 			/* translators: %s: person's name. */
-			. '<p style="' . $p . '">' . esc_html( sprintf( __( 'Hi %s,', 'tetherpress' ), $user->display_name ) ) . '</p>'
+			. '<p style="' . $p . '">' . esc_html( sprintf( __( 'Hi %s,', 'cordwp' ), $user->display_name ) ) . '</p>'
 			. '<p style="' . $p . '">' . esc_html( self::intro( $summary, $site ) ) . '</p>';
 		foreach ( self::sections( $summary ) as $section ) {
 			$html .= '<h2 style="margin:24px 0 8px;font-size:16px;color:#1E1E1E">' . esc_html( $section['heading'] ) . '</h2><ul style="margin:0 0 16px;padding-left:20px">';
@@ -354,7 +354,7 @@ final class WeeklyEmail {
 			}
 			$html .= '</ul>';
 		}
-		$html .= '<p style="margin:24px 0"><a href="' . esc_url( self::home_url() ) . '" style="display:inline-block;background:#3858E9;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:10px 18px;border-radius:8px">' . esc_html__( 'Open TetherPress', 'tetherpress' ) . '</a></p>'
+		$html .= '<p style="margin:24px 0"><a href="' . esc_url( self::home_url() ) . '" style="display:inline-block;background:#3858E9;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:10px 18px;border-radius:8px">' . esc_html__( 'Open CordWP', 'cordwp' ) . '</a></p>'
 			. '<p style="margin:0;font-size:13px;line-height:1.5;color:#646970">' . esc_html( self::footer() ) . '</p>'
 			. '</div></body></html>';
 		return $html;

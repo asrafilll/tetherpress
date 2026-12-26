@@ -17,6 +17,6 @@
 - [ ] Permission callbacks have no side effects.
 - [ ] Results are honest: nothing reports success for work that did not happen.
 - [ ] New screens match the latest version in `design/tetherpress.lembar`.
-- [ ] User-facing text is plain language and translatable (`tetherpress` text domain).
+- [ ] User-facing text is plain language and translatable (`cordwp` text domain).
 - [ ] No code, prompts or text copied from other MCP plugins (clean-room rule).
 - [ ] `CHANGELOG.md` has a line under Unreleased, if users will notice the change.

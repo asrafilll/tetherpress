@@ -3,7 +3,7 @@ import App from './App';
 import './styles.css';
 
 function mount() {
-	const root = document.getElementById( 'tetherpress-root' );
+	const root = document.getElementById( 'cordwp-root' );
 	if ( ! root ) {
 		return;
 	}

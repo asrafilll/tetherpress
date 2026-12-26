@@ -5,7 +5,7 @@
  * Each pack checks that these exist before calling them (function_exists / class_exists),
  * so a missing or changed plugin never fatals. WooCommerce comes from php-stubs/woocommerce-stubs.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 // phpcs:ignoreFile -- Signatures copied from the plugins' public API docs; not loaded at runtime.

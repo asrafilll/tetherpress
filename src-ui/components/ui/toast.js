@@ -48,7 +48,7 @@ function Card( { id, tone, message, action } ) {
 			<button
 				type="button"
 				className="rounded p-0.5 text-[#A7AAAD] hover:text-white"
-				aria-label={ __( 'Close', 'tetherpress' ) }
+				aria-label={ __( 'Close', 'cordwp' ) }
 				onClick={ () => sonner.dismiss( id ) }
 			>
 				<X className="h-3.5 w-3.5" aria-hidden="true" />

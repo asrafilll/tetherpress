@@ -6,10 +6,10 @@ ChatGPT connects to your site by its address and you sign in with your WordPress
 
 ChatGPT calls these connections **apps** or **connectors**, and the menu names change from time to time. The steps below describe the general path.
 
-1. In WordPress, go to **TetherPress → Connect an AI → ChatGPT** and copy your site's MCP address. It looks like this:
+1. In WordPress, go to **CordWP → Connect an AI → ChatGPT** and copy your site's MCP address. It looks like this:
 
    ```
-   https://example.com/wp-json/mcp/tetherpress
+   https://example.com/wp-json/mcp/cordwp
    ```
 
 2. In ChatGPT on the web, open **Settings** and find the section for apps or connectors.
@@ -27,7 +27,7 @@ Start a new chat, choose your site's app or connector from the tools menu in the
 
 ## About keys
 
-ChatGPT cannot use the application password setup, because it only connects to servers by address. If sign-in does not work, run the Health check from the TetherPress Home screen; it finds most problems that block sign-in. If you want to work on a site that only runs on your computer, use [Codex](codex.md) or another app that runs locally.
+ChatGPT cannot use the application password setup, because it only connects to servers by address. If sign-in does not work, run the Health check from the CordWP Home screen; it finds most problems that block sign-in. If you want to work on a site that only runs on your computer, use [Codex](codex.md) or another app that runs locally.
 
 ## Not working?
 

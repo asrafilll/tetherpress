@@ -2,30 +2,30 @@
 /**
  * Settings screen values, stored as plain options so WP-CLI can manage them too.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Admin;
+namespace CordWP\Admin;
 
-use TetherPress\Install;
-use TetherPress\Packs\Packs;
-use TetherPress\Settings;
+use CordWP\Install;
+use CordWP\Packs\Packs;
+use CordWP\Settings;
 use WP_Error;
 
 final class SiteSettings {
 
 	/** Screen field => option name. Values are cleaned by Settings::sanitize() on save. */
 	private const FIELDS = array(
-		'enabled'        => 'tetherpress_enabled',
-		'connect_role'   => 'tetherpress_connect_role',
-		'history_days'   => 'tetherpress_history_days',
-		'show_reads'     => 'tetherpress_show_reads',
-		'weekly_email'   => 'tetherpress_weekly_email',
-		'dev_log'        => 'tetherpress_dev_log',
-		'remove_data'    => 'tetherpress_remove_data',
-		'packs_disabled' => 'tetherpress_packs_disabled',
+		'enabled'        => 'cordwp_enabled',
+		'connect_role'   => 'cordwp_connect_role',
+		'history_days'   => 'cordwp_history_days',
+		'show_reads'     => 'cordwp_show_reads',
+		'weekly_email'   => 'cordwp_weekly_email',
+		'dev_log'        => 'cordwp_dev_log',
+		'remove_data'    => 'cordwp_remove_data',
+		'packs_disabled' => 'cordwp_packs_disabled',
 	);
 
 	/** History lengths offered on the History tab, in days. */
@@ -55,7 +55,7 @@ final class SiteSettings {
 				'size'  => size_format( max( 0, $storage['bytes'] ), 0 ),
 			),
 			'packs'    => self::packs(),
-			'mcp_url'  => rest_url( 'mcp/tetherpress' ),
+			'mcp_url'  => rest_url( 'mcp/cordwp' ),
 		);
 	}
 
@@ -67,10 +67,10 @@ final class SiteSettings {
 	 */
 	public static function update( array $values ) {
 		if ( isset( $values['connect_role'] ) && ! in_array( $values['connect_role'], Settings::CONNECT_ROLES, true ) ) {
-			return new WP_Error( 'tetherpress_bad_value', __( 'Pick Administrators, or Administrators and Editors.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_bad_value', __( 'Pick Administrators, or Administrators and Editors.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		if ( isset( $values['history_days'] ) && ! in_array( (int) $values['history_days'], self::HISTORY_DAYS, true ) ) {
-			return new WP_Error( 'tetherpress_bad_value', __( 'Pick one of the history lengths in the list.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_bad_value', __( 'Pick one of the history lengths in the list.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		foreach ( $values as $field => $value ) {
 			if ( ! isset( self::FIELDS[ $field ] ) ) {
@@ -123,8 +123,8 @@ final class SiteSettings {
 		$settings = self::get();
 		unset( $settings['remove_data'] );
 		return array(
-			'plugin'      => 'tetherpress',
-			'version'     => defined( 'TETHERPRESS_VERSION' ) ? TETHERPRESS_VERSION : '',
+			'plugin'      => 'cordwp',
+			'version'     => defined( 'CORDWP_VERSION' ) ? CORDWP_VERSION : '',
 			'exported_at' => gmdate( 'c' ),
 			'settings'    => $settings + array( 'disabled_abilities' => Settings::disabled_abilities() ),
 		);
@@ -135,8 +135,8 @@ final class SiteSettings {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	public static function import( array $data ) {
-		if ( 'tetherpress' !== ( $data['plugin'] ?? '' ) || ! is_array( $data['settings'] ?? null ) ) {
-			return new WP_Error( 'tetherpress_bad_file', __( 'This isn’t a TetherPress settings file.', 'tetherpress' ), array( 'status' => 400 ) );
+		if ( 'cordwp' !== ( $data['plugin'] ?? '' ) || ! is_array( $data['settings'] ?? null ) ) {
+			return new WP_Error( 'cordwp_bad_file', __( 'This isn’t a CordWP settings file.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		$settings = $data['settings'];
 		unset( $settings['remove_data'] );
@@ -145,7 +145,7 @@ final class SiteSettings {
 			return $result;
 		}
 		if ( isset( $settings['disabled_abilities'] ) && is_array( $settings['disabled_abilities'] ) ) {
-			update_option( 'tetherpress_disabled_abilities', array_values( array_map( 'strval', $settings['disabled_abilities'] ) ) );
+			update_option( 'cordwp_disabled_abilities', array_values( array_map( 'strval', $settings['disabled_abilities'] ) ) );
 		}
 		return self::get();
 	}

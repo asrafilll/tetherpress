@@ -2,26 +2,26 @@
 /**
  * The admin REST API: who may use it, the activity list, undo/redo, settings and abilities.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Admin\Apps;
-use TetherPress\Admin\ChangeLog;
-use TetherPress\Admin\Describe;
-use TetherPress\Admin\RestController;
-use TetherPress\Install;
-use TetherPress\Journal;
+use CordWP\Admin\Apps;
+use CordWP\Admin\ChangeLog;
+use CordWP\Admin\Describe;
+use CordWP\Admin\RestController;
+use CordWP\Install;
+use CordWP\Journal;
 use WP_REST_Request;
 
 /**
- * @covers \TetherPress\Admin\RestController
- * @covers \TetherPress\Admin\ChangeLog
- * @covers \TetherPress\Admin\Describe
- * @covers \TetherPress\Admin\Apps
- * @covers \TetherPress\Admin\SiteSettings
- * @covers \TetherPress\Admin\AbilityList
+ * @covers \CordWP\Admin\RestController
+ * @covers \CordWP\Admin\ChangeLog
+ * @covers \CordWP\Admin\Describe
+ * @covers \CordWP\Admin\Apps
+ * @covers \CordWP\Admin\SiteSettings
+ * @covers \CordWP\Admin\AbilityList
  */
 final class AdminTest extends TestCase {
 
@@ -36,8 +36,8 @@ final class AdminTest extends TestCase {
 
 	/** Runs an admin route as a person in wp-admin (not an agent). */
 	private function call( string $method, string $path, array $body = array() ): \WP_REST_Response {
-		remove_filter( 'tetherpress_is_agent_request', '__return_true' );
-		$req = new WP_REST_Request( $method, '/tetherpress/v1/admin' . $path );
+		remove_filter( 'cordwp_is_agent_request', '__return_true' );
+		$req = new WP_REST_Request( $method, '/cordwp/v1/admin' . $path );
 		if ( 'GET' === $method ) {
 			$req->set_query_params( $body );
 		} else {
@@ -45,14 +45,14 @@ final class AdminTest extends TestCase {
 			$req->set_body( (string) wp_json_encode( $body ) );
 		}
 		$res = rest_do_request( $req );
-		add_filter( 'tetherpress_is_agent_request', '__return_true' );
+		add_filter( 'cordwp_is_agent_request', '__return_true' );
 		return $res;
 	}
 
-	/** An agent edit of a post, journaled like tetherpress/update-post does. */
+	/** An agent edit of a post, journaled like cordwp/update-post does. */
 	private function agent_edit( int $post_id, string $title ): string {
 		$res = Journal::write(
-			'tetherpress/update-post',
+			'cordwp/update-post',
 			static function ( $cs ) use ( $post_id, $title ) {
 				$cs->post_before( $post_id );
 				wp_update_post(
@@ -70,12 +70,12 @@ final class AdminTest extends TestCase {
 
 	public function test_agents_are_refused(): void {
 		$this->login( 'administrator' );
-		$req = new WP_REST_Request( 'POST', '/tetherpress/v1/admin/settings' );
+		$req = new WP_REST_Request( 'POST', '/cordwp/v1/admin/settings' );
 		$req->set_header( 'Content-Type', 'application/json' );
 		$req->set_body( '{"enabled":false}' );
 		$res = rest_do_request( $req );
 		$this->assertSame( 403, $res->get_status() );
-		$this->assertSame( '1', get_option( 'tetherpress_enabled' ) );
+		$this->assertSame( '1', get_option( 'cordwp_enabled' ) );
 	}
 
 	public function test_capabilities(): void {
@@ -195,9 +195,9 @@ final class AdminTest extends TestCase {
 			)
 		);
 		$this->assertSame( 200, $res->get_status() );
-		$this->assertSame( '0', get_option( 'tetherpress_enabled' ) );
-		$this->assertSame( 'administrator', get_option( 'tetherpress_connect_role' ) );
-		$this->assertSame( 30, (int) get_option( 'tetherpress_history_days' ) );
+		$this->assertSame( '0', get_option( 'cordwp_enabled' ) );
+		$this->assertSame( 'administrator', get_option( 'cordwp_connect_role' ) );
+		$this->assertSame( 30, (int) get_option( 'cordwp_history_days' ) );
 	}
 
 	public function test_abilities_switch_one_group_and_all(): void {
@@ -206,21 +206,21 @@ final class AdminTest extends TestCase {
 			'POST',
 			'/abilities',
 			array(
-				'name'    => 'tetherpress/update-post',
+				'name'    => 'cordwp/update-post',
 				'enabled' => false,
 			)
 		);
-		$this->assertSame( array( 'tetherpress/update-post' ), get_option( 'tetherpress_disabled_abilities' ) );
+		$this->assertSame( array( 'cordwp/update-post' ), get_option( 'cordwp_disabled_abilities' ) );
 
 		$this->call(
 			'POST',
 			'/abilities',
 			array(
-				'group'   => 'tetherpress:posts',
+				'group'   => 'cordwp:posts',
 				'enabled' => true,
 			)
 		);
-		$this->assertSame( array(), get_option( 'tetherpress_disabled_abilities' ) );
+		$this->assertSame( array(), get_option( 'cordwp_disabled_abilities' ) );
 
 		$data = $this->call(
 			'POST',
@@ -231,7 +231,7 @@ final class AdminTest extends TestCase {
 			)
 		)->get_data();
 		$this->assertSame( 0, $data['on'] );
-		$this->assertNotContains( 'mcp-adapter/execute-ability', get_option( 'tetherpress_disabled_abilities' ) );
+		$this->assertNotContains( 'mcp-adapter/execute-ability', get_option( 'cordwp_disabled_abilities' ) );
 	}
 
 	public function test_connections_list_and_disconnect(): void {

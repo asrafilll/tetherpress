@@ -14,16 +14,16 @@ export function AppProvider( { children } ) {
 	const setEnabled = useCallback( ( on ) => {
 		setEnabledState( !! on );
 		const node = document.getElementById(
-			'wp-admin-bar-tetherpress-status'
+			'wp-admin-bar-cordwp-status'
 		);
 		if ( node ) {
-			node.classList.toggle( 'tp-ab-on', !! on );
-			node.classList.toggle( 'tp-ab-off', ! on );
-			const label = node.querySelector( '.tp-ab-label' );
+			node.classList.toggle( 'cordwp-ab-on', !! on );
+			node.classList.toggle( 'cordwp-ab-off', ! on );
+			const label = node.querySelector( '.cordwp-ab-label' );
 			if ( label ) {
 				label.textContent = on
-					? __( 'AI access on', 'tetherpress' )
-					: __( 'AI access paused', 'tetherpress' );
+					? __( 'AI access on', 'cordwp' )
+					: __( 'AI access paused', 'cordwp' );
 			}
 		}
 	}, [] );

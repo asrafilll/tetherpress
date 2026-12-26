@@ -48,11 +48,11 @@ function AppCard( { conn, onDisconnect, onSeeChanges } ) {
 	const stale = conn.status === 'stale';
 	const signIn =
 		conn.type === 'oauth'
-			? __( 'Sign-in link', 'tetherpress' )
+			? __( 'Sign-in link', 'cordwp' )
 			: sprintf(
 					/* translators: %s: key name. */ __(
 						'Key “%s”',
-						'tetherpress'
+						'cordwp'
 					),
 					conn.label
 			  );
@@ -78,7 +78,7 @@ function AppCard( { conn, onDisconnect, onSeeChanges } ) {
 							? sprintf(
 									/* translators: %s: person. */ __(
 										'for %s',
-										'tetherpress'
+										'cordwp'
 									),
 									conn.user_name
 							  )
@@ -87,10 +87,10 @@ function AppCard( { conn, onDisconnect, onSeeChanges } ) {
 				</div>
 				<Status conn={ conn } />
 			</div>
-			<dl className="flex rounded-[10px] bg-tp-bg px-3.5 py-3">
+			<dl className="flex rounded-[10px] bg-cordwp-bg px-3.5 py-3">
 				<div className="flex w-[110px] shrink-0 flex-col gap-0.5">
 					<dt className="text-11 font-semibold text-ink3">
-						{ __( 'Changes', 'tetherpress' ) }
+						{ __( 'Changes', 'cordwp' ) }
 					</dt>
 					<dd className="m-0 text-14 font-semibold text-accent">
 						{ conn.changes === null ? '—' : num( conn.changes ) }
@@ -98,7 +98,7 @@ function AppCard( { conn, onDisconnect, onSeeChanges } ) {
 				</div>
 				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<dt className="text-11 font-semibold text-ink3">
-						{ __( 'Signs in with', 'tetherpress' ) }
+						{ __( 'Signs in with', 'cordwp' ) }
 					</dt>
 					<dd
 						className="m-0 truncate text-14 font-semibold text-ink"
@@ -112,15 +112,15 @@ function AppCard( { conn, onDisconnect, onSeeChanges } ) {
 				{ stale && (
 					<span className="flex items-center gap-1.5 text-12 font-medium text-amber-ink">
 						<Info className="h-3.5 w-3.5" aria-hidden="true" />
-						{ __( 'Not used for a while', 'tetherpress' ) }
+						{ __( 'Not used for a while', 'cordwp' ) }
 					</span>
 				) }
 				<span className="flex-1" />
 				<Button size="sm" onClick={ () => onSeeChanges( conn ) }>
-					{ __( 'See changes', 'tetherpress' ) }
+					{ __( 'See changes', 'cordwp' ) }
 				</Button>
 				<Button size="sm" onClick={ () => onDisconnect( conn ) }>
-					{ __( 'Disconnect', 'tetherpress' ) }
+					{ __( 'Disconnect', 'cordwp' ) }
 				</Button>
 			</div>
 		</Card>
@@ -147,7 +147,7 @@ export default function ConnectedApps() {
 					sprintf(
 						/* translators: %s: app name. */ __(
 							'%s is disconnected.',
-							'tetherpress'
+							'cordwp'
 						),
 						target.app.name
 					)
@@ -164,10 +164,10 @@ export default function ConnectedApps() {
 
 	const head = (
 		<PageHead
-			title={ __( 'Connected apps', 'tetherpress' ) }
+			title={ __( 'Connected apps', 'cordwp' ) }
 			subtitle={ __(
 				'Each app works with the rights of the person who connected it.',
-				'tetherpress'
+				'cordwp'
 			) }
 			actions={
 				<Button
@@ -175,7 +175,7 @@ export default function ConnectedApps() {
 					variant="primary"
 					onClick={ () => navigate( '/connect' ) }
 				>
-					{ __( 'Connect an AI app', 'tetherpress' ) }
+					{ __( 'Connect an AI app', 'cordwp' ) }
 				</Button>
 			}
 		/>
@@ -187,7 +187,7 @@ export default function ConnectedApps() {
 			<ul
 				className="grid grid-cols-2 gap-4 max-lg:grid-cols-1"
 				aria-busy="true"
-				aria-label={ __( 'Loading', 'tetherpress' ) }
+				aria-label={ __( 'Loading', 'cordwp' ) }
 			>
 				{ [ 0, 1 ].map( ( i ) => (
 					<Card as="li" key={ i } className="flex flex-col gap-4 p-5">
@@ -206,19 +206,19 @@ export default function ConnectedApps() {
 		body = (
 			<EmptyState
 				icon={ PlugZap }
-				title={ __( 'No AI apps connected', 'tetherpress' ) }
+				title={ __( 'No AI apps connected', 'cordwp' ) }
 				action={
 					<Button
 						variant="primary"
 						onClick={ () => navigate( '/connect' ) }
 					>
-						{ __( 'Connect an AI app', 'tetherpress' ) }
+						{ __( 'Connect an AI app', 'cordwp' ) }
 					</Button>
 				}
 			>
 				{ __(
 					'Connect Claude, ChatGPT or another AI app so it can help you write posts, fix pages and keep your site tidy.',
-					'tetherpress'
+					'cordwp'
 				) }
 			</EmptyState>
 		);
@@ -254,13 +254,13 @@ export default function ConnectedApps() {
 						? sprintf(
 								/* translators: %s: app name. */ __(
 									'Disconnect %s?',
-									'tetherpress'
+									'cordwp'
 								),
 								target.app.name
 						  )
 						: ''
 				}
-				confirmLabel={ __( 'Disconnect', 'tetherpress' ) }
+				confirmLabel={ __( 'Disconnect', 'cordwp' ) }
 				tone="danger"
 				busy={ busy }
 				onConfirm={ disconnect }
@@ -270,7 +270,7 @@ export default function ConnectedApps() {
 						? sprintf(
 								/* translators: 1: app name, 2: number of changes. */ __(
 									'%1$s stops working with your site right away. The %2$s changes it made stay in Activity, and you can still undo them.',
-									'tetherpress'
+									'cordwp'
 								),
 								target.app.name,
 								num( target.changes )
@@ -278,7 +278,7 @@ export default function ConnectedApps() {
 						: sprintf(
 								/* translators: %s: app name. */ __(
 									'%s stops working with your site right away. Any changes it made stay in Activity, and you can still undo them.',
-									'tetherpress'
+									'cordwp'
 								),
 								target.app.name
 						  ) ) }

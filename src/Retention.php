@@ -2,19 +2,19 @@
 /**
  * Daily clean-up of old change history and activity rows.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress;
+namespace CordWP;
 
 /**
- * Deletes journal and audit rows older than tetherpress_history_days.
+ * Deletes journal and audit rows older than cordwp_history_days.
  */
 final class Retention {
 
-	public const HOOK = 'tetherpress_prune_history';
+	public const HOOK = 'cordwp_prune_history';
 
 	/** Rows deleted per query, so big tables do not lock for long. */
 	private const BATCH = 2000;

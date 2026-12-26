@@ -2,16 +2,16 @@
 /**
  * WooCommerce pack.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Packs\WooCommerce;
+use CordWP\Packs\WooCommerce;
 
 /**
  * @group packs
- * @covers \TetherPress\Packs\WooCommerce
+ * @covers \CordWP\Packs\WooCommerce
  */
 final class WooCommercePackTest extends PackTestCase {
 
@@ -53,7 +53,7 @@ final class WooCommercePackTest extends PackTestCase {
 		$img = $this->image();
 
 		$preview = $this->run_ability(
-			'tetherpress/woocommerce-create-product',
+			'cordwp/woocommerce-create-product',
 			array(
 				'name'    => 'Teapot',
 				'dry_run' => true,
@@ -62,7 +62,7 @@ final class WooCommercePackTest extends PackTestCase {
 		$this->assertTrue( $preview['dry_run'] );
 
 		$created = $this->run_ability(
-			'tetherpress/woocommerce-create-product',
+			'cordwp/woocommerce-create-product',
 			array(
 				'name'           => 'Teapot',
 				'regular_price'  => '25.50',
@@ -84,9 +84,9 @@ final class WooCommercePackTest extends PackTestCase {
 		$this->assertSame( array( $cat ), $product->get_category_ids() );
 
 		$this->assertErrorCode(
-			'tetherpress_sku_taken',
+			'cordwp_sku_taken',
 			$this->run_ability(
-				'tetherpress/woocommerce-create-product',
+				'cordwp/woocommerce-create-product',
 				array(
 					'name' => 'Other',
 					'sku'  => 'TEA-1',
@@ -94,9 +94,9 @@ final class WooCommercePackTest extends PackTestCase {
 			)
 		);
 		$this->assertErrorCode(
-			'tetherpress_bad_price',
+			'cordwp_bad_price',
 			$this->run_ability(
-				'tetherpress/woocommerce-update-product',
+				'cordwp/woocommerce-update-product',
 				array(
 					'id'         => $id,
 					'sale_price' => '30',
@@ -105,7 +105,7 @@ final class WooCommercePackTest extends PackTestCase {
 		);
 
 		$updated = $this->run_ability(
-			'tetherpress/woocommerce-update-product',
+			'cordwp/woocommerce-update-product',
 			array(
 				'id'             => $id,
 				'name'           => 'Big teapot',
@@ -137,9 +137,9 @@ final class WooCommercePackTest extends PackTestCase {
 		$this->need_plugin();
 		$this->login( 'shop_manager' );
 		$id   = $this->product( array( 'name' => 'Unique Blue Kettle' ) );
-		$list = $this->run_ability( 'tetherpress/woocommerce-list-products', array( 'search' => 'Unique Blue' ) );
+		$list = $this->run_ability( 'cordwp/woocommerce-list-products', array( 'search' => 'Unique Blue' ) );
 		$this->assertSame( array( $id ), array_column( $list['items'], 'id' ) );
-		$get = $this->run_ability( 'tetherpress/woocommerce-get-product', array( 'id' => $id ) );
+		$get = $this->run_ability( 'cordwp/woocommerce-get-product', array( 'id' => $id ) );
 		$this->assertSame( 'Unique Blue Kettle', $get['name'] );
 		$this->assertSame( '10', $get['regular_price'] );
 	}
@@ -151,9 +151,9 @@ final class WooCommercePackTest extends PackTestCase {
 		$variable->set_name( 'Shirt' );
 		$id = (int) $variable->save();
 		$this->assertErrorCode(
-			'tetherpress_not_supported',
+			'cordwp_not_supported',
 			$this->run_ability(
-				'tetherpress/woocommerce-update-product',
+				'cordwp/woocommerce-update-product',
 				array(
 					'id'            => $id,
 					'regular_price' => '5',
@@ -169,7 +169,7 @@ final class WooCommercePackTest extends PackTestCase {
 		$order = $this->order();
 
 		$this->login( 'shop_manager' );
-		$full = $this->run_ability( 'tetherpress/woocommerce-get-order', array( 'id' => $order->get_id() ) );
+		$full = $this->run_ability( 'cordwp/woocommerce-get-order', array( 'id' => $order->get_id() ) );
 		$this->assertSame( 'ada@example.com', $full['billing']['email'] );
 		$this->assertSame( 2, $full['line_items'][0]['quantity'] );
 		$json = (string) wp_json_encode( $full );
@@ -179,16 +179,16 @@ final class WooCommercePackTest extends PackTestCase {
 		// A role that may edit orders but not manage WooCommerce sees masked contact details.
 		$this->login( 'editor' );
 		wp_get_current_user()->add_cap( 'edit_shop_orders' );
-		$masked = $this->run_ability( 'tetherpress/woocommerce-get-order', array( 'id' => $order->get_id() ) );
+		$masked = $this->run_ability( 'cordwp/woocommerce-get-order', array( 'id' => $order->get_id() ) );
 		$this->assertIsArray( $masked, is_wp_error( $masked ) ? $masked->get_error_message() : '' );
 		$this->assertSame( 'a***@e***.com', $masked['billing']['email'] );
 		$this->assertSame( '***7890', $masked['billing']['phone'] );
-		$list = $this->run_ability( 'tetherpress/woocommerce-list-orders', array( 'status' => 'processing' ) );
+		$list = $this->run_ability( 'cordwp/woocommerce-list-orders', array( 'status' => 'processing' ) );
 		$this->assertContains( $order->get_id(), array_column( $list['items'], 'id' ) );
 		$this->assertSame( 'a***@e***.com', $list['items'][0]['email'] );
 
 		$this->login( 'author' );
-		$this->assertWPError( $this->run_ability( 'tetherpress/woocommerce-list-orders' ) );
+		$this->assertWPError( $this->run_ability( 'cordwp/woocommerce-list-orders' ) );
 	}
 
 	public function test_order_status_and_note_with_undo(): void {
@@ -199,9 +199,9 @@ final class WooCommercePackTest extends PackTestCase {
 		$before_notes = count( wc_get_order_notes( array( 'order_id' => $id ) ) );
 
 		$this->assertErrorCode(
-			'tetherpress_bad_status',
+			'cordwp_bad_status',
 			$this->run_ability(
-				'tetherpress/woocommerce-update-order-status',
+				'cordwp/woocommerce-update-order-status',
 				array(
 					'id'     => $id,
 					'status' => 'shipped-to-mars',
@@ -209,7 +209,7 @@ final class WooCommercePackTest extends PackTestCase {
 			)
 		);
 		$result = $this->run_ability(
-			'tetherpress/woocommerce-update-order-status',
+			'cordwp/woocommerce-update-order-status',
 			array(
 				'id'     => $id,
 				'status' => 'completed',
@@ -228,7 +228,7 @@ final class WooCommercePackTest extends PackTestCase {
 		}
 
 		$note = $this->run_ability(
-			'tetherpress/woocommerce-add-order-note',
+			'cordwp/woocommerce-add-order-note',
 			array(
 				'id'   => $id,
 				'note' => 'Call the customer.',
@@ -248,7 +248,7 @@ final class WooCommercePackTest extends PackTestCase {
 	}
 
 	public function test_undo_refuses_without_woocommerce(): void {
-		if ( TETHERPRESS_TESTS_PACK_PLUGINS ) {
+		if ( CORDWP_TESTS_PACK_PLUGINS ) {
 			$this->markTestSkipped( 'Runs only without the pack plugins.' );
 		}
 		$this->login( 'administrator' );

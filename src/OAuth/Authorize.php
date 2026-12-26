@@ -12,12 +12,12 @@
  * POST is protected by its own nonce (not named _wpnonce, which the REST cookie
  * check would claim).
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\OAuth;
+namespace CordWP\OAuth;
 
 use WP_REST_Request;
 use WP_REST_Response;
@@ -25,7 +25,7 @@ use WP_User;
 
 final class Authorize {
 
-	private const NONCE_FIELD = 'tp_consent_nonce';
+	private const NONCE_FIELD = 'cordwp_consent_nonce';
 	private const PARAMS      = array( 'response_type', 'client_id', 'redirect_uri', 'state', 'code_challenge', 'code_challenge_method', 'scope', 'resource' );
 
 	public static function handle( WP_REST_Request $request ): WP_REST_Response {
@@ -40,16 +40,16 @@ final class Authorize {
 		// 1. Client and redirect URI. Problems here are shown, never redirected.
 		$client = Clients::find( $p['client_id'] );
 		if ( ! $client ) {
-			return ConsentPage::error( __( 'The app is not registered on this site.', 'tetherpress' ) );
+			return ConsentPage::error( __( 'The app is not registered on this site.', 'cordwp' ) );
 		}
 		$redirect_given = '' !== $p['redirect_uri'];
 		if ( ! $redirect_given ) {
 			if ( 1 !== count( $client['redirect_uris'] ) ) {
-				return ConsentPage::error( __( 'The app did not say where to return after sign-in.', 'tetherpress' ) );
+				return ConsentPage::error( __( 'The app did not say where to return after sign-in.', 'cordwp' ) );
 			}
 			$p['redirect_uri'] = $client['redirect_uris'][0];
 		} elseif ( ! Clients::redirect_allowed( $client, $p['redirect_uri'] ) ) {
-			return ConsentPage::error( __( 'The return address does not match the one the app registered.', 'tetherpress' ) );
+			return ConsentPage::error( __( 'The return address does not match the one the app registered.', 'cordwp' ) );
 		}
 		$redirect = $p['redirect_uri'];
 
@@ -72,20 +72,20 @@ final class Authorize {
 		$user = self::signed_in_user();
 		if ( ! $user ) {
 			if ( $is_post ) {
-				return ConsentPage::error( __( 'You were signed out. Start the connection again from the app.', 'tetherpress' ) );
+				return ConsentPage::error( __( 'You were signed out. Start the connection again from the app.', 'cordwp' ) );
 			}
 			return self::redirect( wp_login_url( self::self_url( $p ) ) );
 		}
-		if ( ! \TetherPress\Settings::is_enabled() ) {
+		if ( ! \CordWP\Settings::is_enabled() ) {
 			return ConsentPage::paused();
 		}
 		if ( ! self::can_connect( $user ) ) {
-			$needed = 'administrator' === self::required_role() ? __( 'Administrator', 'tetherpress' ) : __( 'Editor', 'tetherpress' );
+			$needed = 'administrator' === self::required_role() ? __( 'Administrator', 'cordwp' ) : __( 'Editor', 'cordwp' );
 			return ConsentPage::no_rights( $user->display_name, self::role_name( $user ), $needed, wp_logout_url( self::self_url( $p ) ) );
 		}
 
 		$app          = $client['client_name'];
-		$nonce_action = 'tetherpress_consent|' . $client['client_id'] . '|' . $redirect;
+		$nonce_action = 'cordwp_consent|' . $client['client_id'] . '|' . $redirect;
 
 		if ( ! $is_post ) {
 			$fields = $p;
@@ -107,7 +107,7 @@ final class Authorize {
 		// 4. The decision.
 		$nonce = isset( $source[ self::NONCE_FIELD ] ) && is_string( $source[ self::NONCE_FIELD ] ) ? $source[ self::NONCE_FIELD ] : '';
 		if ( ! wp_verify_nonce( $nonce, $nonce_action ) ) {
-			return ConsentPage::error( __( 'This page expired. Start the connection again from the app.', 'tetherpress' ) );
+			return ConsentPage::error( __( 'This page expired. Start the connection again from the app.', 'cordwp' ) );
 		}
 		$decision = (string) $request->get_param( 'decision' );
 		if ( 'allow' !== $decision ) {
@@ -145,15 +145,15 @@ final class Authorize {
 		return self::redirect( $target );
 	}
 
-	/** Option tetherpress_connect_role: 'editor' (editors and administrators, default) or 'administrator'. */
+	/** Option cordwp_connect_role: 'editor' (editors and administrators, default) or 'administrator'. */
 	public static function required_role(): string {
-		return 'administrator' === get_option( 'tetherpress_connect_role', 'editor' ) ? 'administrator' : 'editor';
+		return 'administrator' === get_option( 'cordwp_connect_role', 'editor' ) ? 'administrator' : 'editor';
 	}
 
 	public static function can_connect( WP_User $user ): bool {
 		$cap     = 'administrator' === self::required_role() ? 'manage_options' : 'edit_others_posts';
 		$allowed = user_can( $user, $cap ) || is_super_admin( $user->ID );
-		return (bool) apply_filters( 'tetherpress_can_connect', $allowed, $user );
+		return (bool) apply_filters( 'cordwp_can_connect', $allowed, $user );
 	}
 
 	private static function signed_in_user(): ?WP_User {
@@ -168,11 +168,11 @@ final class Authorize {
 
 	private static function role_name( WP_User $user ): string {
 		if ( is_multisite() && is_super_admin( $user->ID ) ) {
-			return __( 'Super Admin', 'tetherpress' );
+			return __( 'Super Admin', 'cordwp' );
 		}
 		$role  = (string) ( $user->roles[0] ?? '' );
 		$names = wp_roles()->get_names();
-		return isset( $names[ $role ] ) ? translate_user_role( $names[ $role ] ) : __( 'No role', 'tetherpress' );
+		return isset( $names[ $role ] ) ? translate_user_role( $names[ $role ] ) : __( 'No role', 'cordwp' );
 	}
 
 	/** @param array<string, string> $p */

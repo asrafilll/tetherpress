@@ -38,7 +38,7 @@ const ucfirst = ( text ) => text.charAt( 0 ).toUpperCase() + text.slice( 1 );
 
 function copy( text, message ) {
 	const done = () =>
-		notify.success( message || __( 'Copied.', 'tetherpress' ) );
+		notify.success( message || __( 'Copied.', 'cordwp' ) );
 	if ( navigator.clipboard?.writeText ) {
 		return navigator.clipboard
 			.writeText( text )
@@ -46,7 +46,7 @@ function copy( text, message ) {
 				notify.error(
 					__(
 						'Couldn’t copy. Select the text and copy it yourself.',
-						'tetherpress'
+						'cordwp'
 					)
 				)
 			);
@@ -63,14 +63,14 @@ function copy( text, message ) {
 
 function Stepper( { step } ) {
 	const steps = [
-		__( 'Choose your app', 'tetherpress' ),
-		__( 'Add your site', 'tetherpress' ),
-		__( 'Allow access', 'tetherpress' ),
+		__( 'Choose your app', 'cordwp' ),
+		__( 'Add your site', 'cordwp' ),
+		__( 'Allow access', 'cordwp' ),
 	];
 	return (
 		<ol
 			className="flex flex-wrap items-center gap-3"
-			aria-label={ __( 'Steps', 'tetherpress' ) }
+			aria-label={ __( 'Steps', 'cordwp' ) }
 		>
 			{ steps.map( ( label, i ) => {
 				const n = i + 1;
@@ -132,17 +132,17 @@ function ChooseApp( { clients } ) {
 	return (
 		<Page className="gap-6">
 			<PageHead
-				title={ __( 'Connect an AI app', 'tetherpress' ) }
+				title={ __( 'Connect an AI app', 'cordwp' ) }
 				subtitle={ __(
 					'Your AI app gets its own access. You can disconnect it any time.',
-					'tetherpress'
+					'cordwp'
 				) }
 			/>
 			<Stepper step={ 1 } />
 			<RadioGroup
 				value={ choice }
 				onValueChange={ setChoice }
-				aria-label={ __( 'AI app', 'tetherpress' ) }
+				aria-label={ __( 'AI app', 'cordwp' ) }
 				className="grid-cols-[repeat(auto-fill,minmax(240px,1fr))]"
 			>
 				{ clients.map( ( c ) => (
@@ -156,7 +156,7 @@ function ChooseApp( { clients } ) {
 						<span className="flex w-full items-center">
 							{ c.key === 'other' ? (
 								<span
-									className="flex h-9 w-9 items-center justify-center rounded-lg bg-tp-bg text-muted"
+									className="flex h-9 w-9 items-center justify-center rounded-lg bg-cordwp-bg text-muted"
 									aria-hidden="true"
 								>
 									<Plug className="h-[18px] w-[18px]" />
@@ -175,7 +175,7 @@ function ChooseApp( { clients } ) {
 							<span className="flex-1" />
 							{ c.key === 'claude' && (
 								<Badge tone="ok">
-									{ __( 'Easiest', 'tetherpress' ) }
+									{ __( 'Easiest', 'cordwp' ) }
 								</Badge>
 							) }
 						</span>
@@ -192,7 +192,7 @@ function ChooseApp( { clients } ) {
 				<p className="flex-1 text-13 text-subtle">
 					{ __(
 						'Not sure? Pick the app you already chat with every day.',
-						'tetherpress'
+						'cordwp'
 					) }
 				</p>
 				<Button
@@ -201,7 +201,7 @@ function ChooseApp( { clients } ) {
 				>
 					{
 						/* translators: %s: app name. */ sprintf(
-							__( 'Continue with %s', 'tetherpress' ),
+							__( 'Continue with %s', 'cordwp' ),
 							chosen?.name || ''
 						)
 					}
@@ -278,7 +278,7 @@ function Connected( { client } ) {
 				{ ucfirst(
 					sprintf(
 						/* translators: %s: app name. */
-						__( '%s is connected', 'tetherpress' ),
+						__( '%s is connected', 'cordwp' ),
 						client.name
 					)
 				) }
@@ -287,7 +287,7 @@ function Connected( { client } ) {
 				{ sprintf(
 					/* translators: %1$s: app name. */ __(
 						'Try asking %1$s: “Show me my last 5 blog posts” or “Fix the typos on my About page”. Every change %1$s makes appears in Activity, with an Undo button.',
-						'tetherpress'
+						'cordwp'
 					),
 					client.name
 				) }
@@ -297,10 +297,10 @@ function Connected( { client } ) {
 					variant="primary"
 					onClick={ () => navigate( '/activity' ) }
 				>
-					{ __( 'Go to Activity', 'tetherpress' ) }
+					{ __( 'Go to Activity', 'cordwp' ) }
 				</Button>
 				<Button onClick={ () => navigate( '/connect' ) }>
-					{ __( 'Connect another app', 'tetherpress' ) }
+					{ __( 'Connect another app', 'cordwp' ) }
 				</Button>
 			</div>
 		</Card>
@@ -329,11 +329,11 @@ function ClientHead( { client } ) {
 			<div className="flex min-w-0 flex-1 flex-col gap-1">
 				<h1 className="font-display text-26 font-bold text-ink max-sm:text-22">
 					{ client.key === 'other'
-						? __( 'Connect another app', 'tetherpress' )
+						? __( 'Connect another app', 'cordwp' )
 						: sprintf(
 								/* translators: %s: app name. */ __(
 									'Connect %s',
-									'tetherpress'
+									'cordwp'
 								),
 								client.name
 						  ) }
@@ -355,21 +355,21 @@ function Tips( { client } ) {
 						className="h-4 w-4 text-accent"
 						aria-hidden="true"
 					/>
-					{ __( 'On your phone?', 'tetherpress' ) }
+					{ __( 'On your phone?', 'cordwp' ) }
 				</h2>
 				<p className="text-13 leading-[1.5] text-ink2">
 					{ host
 						? sprintf(
 								/* translators: 1: website, 2: app name. */ __(
 									'Add it once on %1$s in a browser. The %2$s app picks it up by itself.',
-									'tetherpress'
+									'cordwp'
 								),
 								host,
 								client.name
 						  )
 						: __(
 								'Add it once in a browser on your computer. The phone app picks it up by itself.',
-								'tetherpress'
+								'cordwp'
 						  ) }
 				</p>
 			</Card>
@@ -379,7 +379,7 @@ function Tips( { client } ) {
 						className="h-4 w-4 text-accent"
 						aria-hidden="true"
 					/>
-					{ __( 'Not working?', 'tetherpress' ) }
+					{ __( 'Not working?', 'cordwp' ) }
 				</h2>
 				<p className="text-13 leading-[1.5] text-ink2">
 					{ isAdmin ? (
@@ -388,17 +388,17 @@ function Tips( { client } ) {
 								href={ href( '/health' ) }
 								className="font-semibold text-accent hover:underline"
 							>
-								{ __( 'Run the health check.', 'tetherpress' ) }
+								{ __( 'Run the health check.', 'cordwp' ) }
 							</a>{ ' ' }
 							{ __(
 								'It finds host settings that block AI apps and can fix most of them.',
-								'tetherpress'
+								'cordwp'
 							) }
 						</>
 					) : (
 						__(
-							'Ask your site administrator to run the TetherPress health check.',
-							'tetherpress'
+							'Ask your site administrator to run the CordWP health check.',
+							'cordwp'
 						)
 					) }
 				</p>
@@ -426,7 +426,7 @@ function SignIn( { client, onUseKey } ) {
 					sprintf(
 						/* translators: %s: app name. */ __(
 							'%s is connected.',
-							'tetherpress'
+							'cordwp'
 						),
 						client.name
 					)
@@ -452,7 +452,7 @@ function SignIn( { client, onUseKey } ) {
 						<h2 className="font-display text-17 font-bold text-ink">
 							{
 								/* translators: %s: app name. */ sprintf(
-									__( 'Add your site to %s', 'tetherpress' ),
+									__( 'Add your site to %s', 'cordwp' ),
 									client.name
 								)
 							}
@@ -464,14 +464,14 @@ function SignIn( { client, onUseKey } ) {
 										? sprintf(
 												/* translators: %s: app name. */ __(
 													'%s opens with your site’s name and link already filled in. Check it and press Add.',
-													'tetherpress'
+													'cordwp'
 												),
 												client.name
 										  )
 										: sprintf(
 												/* translators: %s: app name. */ __(
 													'%s opens and asks to add your site. Press Install or Add.',
-													'tetherpress'
+													'cordwp'
 												),
 												client.name
 										  ) }
@@ -491,7 +491,7 @@ function SignIn( { client, onUseKey } ) {
 												/* translators: %s: app name. */ sprintf(
 													__(
 														'Add to %s',
-														'tetherpress'
+														'cordwp'
 													),
 													client.name
 												)
@@ -507,14 +507,14 @@ function SignIn( { client, onUseKey } ) {
 											? sprintf(
 													/* translators: %s: website. */ __(
 														'Opens %s in a new tab',
-														'tetherpress'
+														'cordwp'
 													),
 													info.host
 											  )
 											: sprintf(
 													/* translators: %s: app name. */ __(
 														'Opens the %s app on this computer',
-														'tetherpress'
+														'cordwp'
 													),
 													client.name
 											  ) }
@@ -529,16 +529,16 @@ function SignIn( { client, onUseKey } ) {
 							</ol>
 						) }
 						{ oneLine ? (
-							<div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-tp-bg py-2 pl-3.5 pr-2">
+							<div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-cordwp-bg py-2 pl-3.5 pr-2">
 								<span className="text-13 text-ink3">
 									{ client.url
 										? __(
 												'Or paste this link yourself:',
-												'tetherpress'
+												'cordwp'
 										  )
 										: __(
 												'Your site’s link:',
-												'tetherpress'
+												'cordwp'
 										  ) }
 								</span>
 								<code
@@ -552,11 +552,11 @@ function SignIn( { client, onUseKey } ) {
 									onClick={ () =>
 										copy(
 											client.config,
-											__( 'Copied.', 'tetherpress' )
+											__( 'Copied.', 'cordwp' )
 										)
 									}
 								>
-									{ __( 'Copy', 'tetherpress' ) }
+									{ __( 'Copy', 'cordwp' ) }
 								</Button>
 							</div>
 						) : (
@@ -572,12 +572,12 @@ function SignIn( { client, onUseKey } ) {
 												client.config,
 												__(
 													'Copied. Paste it where the steps say.',
-													'tetherpress'
+													'cordwp'
 												)
 											)
 										}
 									>
-										{ __( 'Copy', 'tetherpress' ) }
+										{ __( 'Copy', 'cordwp' ) }
 									</Button>
 								</div>
 							</div>
@@ -593,7 +593,7 @@ function SignIn( { client, onUseKey } ) {
 					</span>
 					<div className="flex min-w-0 flex-1 flex-col gap-3">
 						<h2 className="font-display text-17 font-bold text-ink">
-							{ __( 'Press Allow', 'tetherpress' ) }
+							{ __( 'Press Allow', 'cordwp' ) }
 						</h2>
 						<p className="text-14 leading-[1.5] text-ink2">
 							{ ucfirst(
@@ -601,7 +601,7 @@ function SignIn( { client, onUseKey } ) {
 									/* translators: %s: app name. */
 									__(
 										'%s opens a page on your site. Check it shows your name, then press Allow. You’ll see it here right away.',
-										'tetherpress'
+										'cordwp'
 									),
 									client.name
 								)
@@ -617,7 +617,7 @@ function SignIn( { client, onUseKey } ) {
 							/>
 							{
 								/* translators: %s: app name. */ sprintf(
-									__( 'Waiting for %s…', 'tetherpress' ),
+									__( 'Waiting for %s…', 'cordwp' ),
 									client.name
 								)
 							}
@@ -627,10 +627,10 @@ function SignIn( { client, onUseKey } ) {
 			</Card>
 			<p className="text-13 text-ink2">
 				{ client.key === 'other'
-					? __( 'App can’t sign in?', 'tetherpress' )
+					? __( 'App can’t sign in?', 'cordwp' )
 					: sprintf(
 							/* translators: %s: app name. */
-							__( '%s can’t sign in?', 'tetherpress' ),
+							__( '%s can’t sign in?', 'cordwp' ),
 							client.name
 					  ) }{ ' ' }
 				<button
@@ -638,7 +638,7 @@ function SignIn( { client, onUseKey } ) {
 					className="rounded font-semibold text-accent hover:text-accent-ink hover:underline"
 					onClick={ onUseKey }
 				>
-					{ __( 'Use an app key instead', 'tetherpress' ) }
+					{ __( 'Use an app key instead', 'cordwp' ) }
 				</button>
 			</p>
 			<Tips client={ client } />
@@ -660,7 +660,7 @@ function Manual( { client, username, onBack } ) {
 			: sprintf(
 					/* translators: %s: app name. */ __(
 						'%s on my computer',
-						'tetherpress'
+						'cordwp'
 					),
 					client.name
 			  )
@@ -680,7 +680,7 @@ function Manual( { client, username, onBack } ) {
 					sprintf(
 						/* translators: %s: app name. */ __(
 							'%s is connected.',
-							'tetherpress'
+							'cordwp'
 						),
 						client.name
 					)
@@ -695,7 +695,7 @@ function Manual( { client, username, onBack } ) {
 			setErr(
 				__(
 					'Give the key a name, like “Zed on my laptop”.',
-					'tetherpress'
+					'cordwp'
 				)
 			);
 			return;
@@ -709,7 +709,7 @@ function Manual( { client, username, onBack } ) {
 			.then( ( res ) => {
 				setKey( res );
 				notify.success(
-					__( 'Key created. Copy the settings now.', 'tetherpress' )
+					__( 'Key created. Copy the settings now.', 'cordwp' )
 				);
 			} )
 			.catch( ( error ) => setErr( errorMessage( error ) ) )
@@ -723,7 +723,7 @@ function Manual( { client, username, onBack } ) {
 	const config = ( client.key_config || '' )
 		.replace(
 			'paste-your-app-key',
-			key ? key.password : __( 'create a key first', 'tetherpress' )
+			key ? key.password : __( 'create a key first', 'cordwp' )
 		)
 		.replace( 'your-username', key?.username || username );
 
@@ -732,32 +732,32 @@ function Manual( { client, username, onBack } ) {
 			<Stepper step={ key ? 3 : 2 } />
 			<Card className="flex flex-col gap-[18px] p-7 max-sm:p-5">
 				<h2 className="text-15 font-semibold text-text">
-					{ __( '1. Create a key for this app', 'tetherpress' ) }
+					{ __( '1. Create a key for this app', 'cordwp' ) }
 				</h2>
 				<form
 					className="flex flex-wrap items-start gap-2"
 					onSubmit={ create }
 				>
 					<div className="flex w-[320px] flex-col gap-1.5 max-sm:w-full">
-						<label htmlFor="tp-key-name" className="sr-only">
-							{ __( 'Key name', 'tetherpress' ) }
+						<label htmlFor="cordwp-key-name" className="sr-only">
+							{ __( 'Key name', 'cordwp' ) }
 						</label>
 						<Input
-							id="tp-key-name"
+							id="cordwp-key-name"
 							value={ label }
 							maxLength={ 100 }
 							placeholder={ __(
 								'Zed editor on my laptop',
-								'tetherpress'
+								'cordwp'
 							) }
 							onChange={ ( e ) => setLabel( e.target.value ) }
 							disabled={ !! key }
 							aria-invalid={ !! err }
-							aria-describedby={ err ? 'tp-key-err' : undefined }
+							aria-describedby={ err ? 'cordwp-key-err' : undefined }
 						/>
 						{ err && (
 							<p
-								id="tp-key-err"
+								id="cordwp-key-err"
 								className="text-13 text-red-bad"
 								role="alert"
 							>
@@ -767,8 +767,8 @@ function Manual( { client, username, onBack } ) {
 					</div>
 					<Button type="submit" loading={ busy } disabled={ !! key }>
 						{ key
-							? __( 'Key created', 'tetherpress' )
-							: __( 'Create key', 'tetherpress' ) }
+							? __( 'Key created', 'cordwp' )
+							: __( 'Create key', 'cordwp' ) }
 					</Button>
 				</form>
 				{ key && (
@@ -783,7 +783,7 @@ function Manual( { client, username, onBack } ) {
 						<p className="text-13 font-medium text-text">
 							{ __(
 								'Copy it now. For your safety we show this key only once.',
-								'tetherpress'
+								'cordwp'
 							) }
 						</p>
 					</div>
@@ -791,7 +791,7 @@ function Manual( { client, username, onBack } ) {
 				<h2 className="text-15 font-semibold text-text">
 					{ __(
 						'2. Paste this into your app’s MCP settings',
-						'tetherpress'
+						'cordwp'
 					) }
 				</h2>
 				<pre
@@ -811,17 +811,17 @@ function Manual( { client, username, onBack } ) {
 								config,
 								__(
 									'Settings copied. Paste them into your app.',
-									'tetherpress'
+									'cordwp'
 								)
 							)
 						}
 					>
-						{ __( 'Copy settings', 'tetherpress' ) }
+						{ __( 'Copy settings', 'cordwp' ) }
 					</Button>
 					<span className="text-13 text-subtle">
 						{ __(
 							'Needs Node.js on your computer.',
-							'tetherpress'
+							'cordwp'
 						) }
 					</span>
 				</div>
@@ -835,13 +835,13 @@ function Manual( { client, username, onBack } ) {
 							{ client.key === 'other'
 								? __(
 										'Back to the sign-in link',
-										'tetherpress'
+										'cordwp'
 								  )
 								: sprintf(
 										/* translators: %s: app name. */
 										__(
 											'Back to signing in with %s',
-											'tetherpress'
+											'cordwp'
 										),
 										client.name
 								  ) }
@@ -860,13 +860,13 @@ function Manual( { client, username, onBack } ) {
 						{ client.key === 'other'
 							? __(
 									'Waiting for the app to sign in…',
-									'tetherpress'
+									'cordwp'
 							  )
 							: sprintf(
 									/* translators: %s: app name. */
 									__(
 										'Waiting for %s to sign in…',
-										'tetherpress'
+										'cordwp'
 									),
 									client.name
 							  ) }
@@ -911,18 +911,18 @@ export default function Connect( { client: clientKey } ) {
 	// "Another app" is a card label. Inside sentences it reads "your app".
 	const client =
 		found && found.key === 'other'
-			? { ...found, name: __( 'your app', 'tetherpress' ) }
+			? { ...found, name: __( 'your app', 'cordwp' ) }
 			: found;
 	if ( ! client ) {
 		return (
 			<Page>
 				<BackLink to="/connect">
-					{ __( 'Choose another app', 'tetherpress' ) }
+					{ __( 'Choose another app', 'cordwp' ) }
 				</BackLink>
 				<ErrorState
 					message={ __(
 						'That app isn’t in the list. Choose another one.',
-						'tetherpress'
+						'cordwp'
 					) }
 				/>
 			</Page>
@@ -932,7 +932,7 @@ export default function Connect( { client: clientKey } ) {
 		<Page className="items-center gap-6 py-8">
 			<div className="flex w-full max-w-[880px] flex-col gap-5">
 				<BackLink to="/connect">
-					{ __( 'Choose another app', 'tetherpress' ) }
+					{ __( 'Choose another app', 'cordwp' ) }
 				</BackLink>
 				<ClientHead client={ client } />
 				{ ! client.reachable && (
@@ -949,7 +949,7 @@ export default function Connect( { client: clientKey } ) {
 								/* translators: %s: app name. */ sprintf(
 									__(
 										'Your site is only on this computer, so %s on the web can’t reach it. Apps that run on this computer, like Cursor, VS Code or Claude Code, can.',
-										'tetherpress'
+										'cordwp'
 									),
 									client.name
 								)

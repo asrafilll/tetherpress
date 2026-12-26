@@ -2,18 +2,18 @@
 /**
  * Activity never shows raw JSON or option and field names to people.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Admin\ChangeLog;
-use TetherPress\Admin\Describe;
-use TetherPress\Journal;
+use CordWP\Admin\ChangeLog;
+use CordWP\Admin\Describe;
+use CordWP\Journal;
 
 /**
- * @covers \TetherPress\Admin\Describe
- * @covers \TetherPress\Admin\ChangeLog
+ * @covers \CordWP\Admin\Describe
+ * @covers \CordWP\Admin\ChangeLog
  */
 final class DescribeTest extends TestCase {
 
@@ -40,12 +40,12 @@ final class DescribeTest extends TestCase {
 
 	public function test_change_detail_of_an_array_setting_has_no_json(): void {
 		$this->login( 'administrator' );
-		update_option( 'tetherpress_test_sizes', array( 'w' => 100 ) );
+		update_option( 'cordwp_test_sizes', array( 'w' => 100 ) );
 		$res = Journal::write(
-			'tetherpress/update-options',
+			'cordwp/update-options',
 			static function ( $cs ) {
-				$cs->option_before( 'tetherpress_test_sizes' );
-				update_option( 'tetherpress_test_sizes', array( 'w' => 200 ) );
+				$cs->option_before( 'cordwp_test_sizes' );
+				update_option( 'cordwp_test_sizes', array( 'w' => 200 ) );
 				return array( 'ok' => true );
 			}
 		);
@@ -61,7 +61,7 @@ final class DescribeTest extends TestCase {
 		$this->assertStringContainsString(
 			'“Posts per page”',
 			Describe::change(
-				array( 'ability' => 'tetherpress/update-options' ),
+				array( 'ability' => 'cordwp/update-options' ),
 				array(
 					array(
 						'object_type' => 'option',

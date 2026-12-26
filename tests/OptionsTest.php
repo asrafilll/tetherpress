@@ -2,15 +2,15 @@
 /**
  * Site settings: allowlist, denylist after the filter, validation, undo.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Abilities\Options;
+use CordWP\Abilities\Options;
 
 /**
- * @covers \TetherPress\Abilities\Options
+ * @covers \CordWP\Abilities\Options
  */
 final class OptionsTest extends TestCase {
 
@@ -20,12 +20,12 @@ final class OptionsTest extends TestCase {
 	}
 
 	public function tear_down(): void {
-		remove_all_filters( 'tetherpress_allowed_options' );
+		remove_all_filters( 'cordwp_allowed_options' );
 		parent::tear_down();
 	}
 
 	public function test_get_lists_allowed_settings_only(): void {
-		$result = $this->run_ability( 'tetherpress/get-options' );
+		$result = $this->run_ability( 'cordwp/get-options' );
 		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
 		$names = array_column( $result['options'], 'name' );
 		$this->assertContains( 'blogname', $names );
@@ -34,39 +34,39 @@ final class OptionsTest extends TestCase {
 			$this->assertNotContains( $denied, $names );
 		}
 
-		$refused = $this->run_ability( 'tetherpress/get-options', array( 'names' => array( 'siteurl' ) ) );
+		$refused = $this->run_ability( 'cordwp/get-options', array( 'names' => array( 'siteurl' ) ) );
 		$this->assertWPError( $refused );
 		$this->assertSame( 403, $refused->get_error_data()['status'] );
 
-		$unknown = $this->run_ability( 'tetherpress/get-options', array( 'names' => array( 'some_plugin_setting' ) ) );
+		$unknown = $this->run_ability( 'cordwp/get-options', array( 'names' => array( 'some_plugin_setting' ) ) );
 		$this->assertWPError( $unknown );
 		$this->assertSame( 400, $unknown->get_error_data()['status'] );
 	}
 
 	public function test_denylist_wins_over_the_filter(): void {
 		add_filter(
-			'tetherpress_allowed_options',
+			'cordwp_allowed_options',
 			static function ( array $options ): array {
-				$options['siteurl']             = array( 'type' => 'string' );
-				$options['my_plugin_api_key']   = array( 'type' => 'string' );
-				$options['shop_secret']         = array( 'type' => 'string' );
-				$options['auth_salt']           = array( 'type' => 'string' );
-				$options['tetherpress_enabled'] = array( 'type' => 'string' );
-				$options[]                      = 'shop_greeting';
+				$options['siteurl']           = array( 'type' => 'string' );
+				$options['my_plugin_api_key'] = array( 'type' => 'string' );
+				$options['shop_secret']       = array( 'type' => 'string' );
+				$options['auth_salt']         = array( 'type' => 'string' );
+				$options['cordwp_enabled']    = array( 'type' => 'string' );
+				$options[]                    = 'shop_greeting';
 				return $options;
 			}
 		);
 		$allowed = array_keys( Options::allowed() );
 		$this->assertContains( 'shop_greeting', $allowed );
-		foreach ( array( 'siteurl', 'my_plugin_api_key', 'shop_secret', 'auth_salt', 'tetherpress_enabled' ) as $denied ) {
+		foreach ( array( 'siteurl', 'my_plugin_api_key', 'shop_secret', 'auth_salt', 'cordwp_enabled' ) as $denied ) {
 			$this->assertNotContains( $denied, $allowed, $denied );
 		}
 
-		$write = $this->run_ability( 'tetherpress/update-options', array( 'options' => array( 'siteurl' => 'https://evil.test' ) ) );
+		$write = $this->run_ability( 'cordwp/update-options', array( 'options' => array( 'siteurl' => 'https://evil.test' ) ) );
 		$this->assertWPError( $write );
 		$this->assertNotSame( 'https://evil.test', get_option( 'siteurl' ) );
 
-		$custom = $this->run_ability( 'tetherpress/update-options', array( 'options' => array( 'shop_greeting' => 'Hello' ) ) );
+		$custom = $this->run_ability( 'cordwp/update-options', array( 'options' => array( 'shop_greeting' => 'Hello' ) ) );
 		$this->assertIsArray( $custom, is_wp_error( $custom ) ? $custom->get_error_message() : '' );
 		$this->assertSame( 'Hello', get_option( 'shop_greeting' ) );
 	}
@@ -76,7 +76,7 @@ final class OptionsTest extends TestCase {
 		update_option( 'posts_per_page', 10 );
 
 		$preview = $this->run_ability(
-			'tetherpress/update-options',
+			'cordwp/update-options',
 			array(
 				'options' => array(
 					'blogname'       => 'New name',
@@ -89,7 +89,7 @@ final class OptionsTest extends TestCase {
 		$this->assertSame( 'Old name', get_option( 'blogname' ) );
 
 		$result = $this->run_ability(
-			'tetherpress/update-options',
+			'cordwp/update-options',
 			array(
 				'options' => array(
 					'blogname'       => 'New name',
@@ -102,26 +102,26 @@ final class OptionsTest extends TestCase {
 		$this->assertSame( 'New name', get_option( 'blogname' ) );
 		$this->assertSame( 12, (int) get_option( 'posts_per_page' ) );
 
-		$undo = $this->run_ability( 'tetherpress/undo', array( 'change_id' => $result['change_id'] ) );
+		$undo = $this->run_ability( 'cordwp/undo', array( 'change_id' => $result['change_id'] ) );
 		$this->assertIsArray( $undo, is_wp_error( $undo ) ? $undo->get_error_message() : '' );
 		$this->assertSame( 'Old name', get_option( 'blogname' ) );
 		$this->assertSame( 10, (int) get_option( 'posts_per_page' ) );
 
-		$again = $this->run_ability( 'tetherpress/update-options', array( 'options' => array( 'blogdescription' => 'Agent tagline' ) ) );
+		$again = $this->run_ability( 'cordwp/update-options', array( 'options' => array( 'blogdescription' => 'Agent tagline' ) ) );
 		update_option( 'blogdescription', 'Human tagline' );
-		$conflict = $this->run_ability( 'tetherpress/undo', array( 'change_id' => $again['change_id'] ) );
+		$conflict = $this->run_ability( 'cordwp/undo', array( 'change_id' => $again['change_id'] ) );
 		$this->assertWPError( $conflict );
-		$this->assertSame( 'tetherpress_conflict', $conflict->get_error_code() );
+		$this->assertSame( 'cordwp_conflict', $conflict->get_error_code() );
 	}
 
 	public function test_permalink_change_flushes_and_undo_restores(): void {
 		update_option( 'permalink_structure', '' );
-		$result = $this->run_ability( 'tetherpress/update-options', array( 'options' => array( 'permalink_structure' => '/%postname%/' ) ) );
+		$result = $this->run_ability( 'cordwp/update-options', array( 'options' => array( 'permalink_structure' => '/%postname%/' ) ) );
 		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
 		$this->assertSame( '/%postname%/', get_option( 'permalink_structure' ) );
 		$this->assertNotEmpty( get_option( 'rewrite_rules' ) );
 
-		$undo = $this->run_ability( 'tetherpress/undo', array( 'change_id' => $result['change_id'] ) );
+		$undo = $this->run_ability( 'cordwp/undo', array( 'change_id' => $result['change_id'] ) );
 		$this->assertIsArray( $undo, is_wp_error( $undo ) ? $undo->get_error_message() : '' );
 		$this->assertSame( '', get_option( 'permalink_structure' ) );
 	}
@@ -137,12 +137,12 @@ final class OptionsTest extends TestCase {
 			array( 'permalink_structure' => '/no-tags/' ),
 		);
 		foreach ( $cases as $options ) {
-			$result = $this->run_ability( 'tetherpress/update-options', array( 'options' => $options ) );
+			$result = $this->run_ability( 'cordwp/update-options', array( 'options' => $options ) );
 			$this->assertWPError( $result, wp_json_encode( $options ) );
 		}
 
 		update_option( 'page_on_front', 0 );
-		$no_front = $this->run_ability( 'tetherpress/update-options', array( 'options' => array( 'show_on_front' => 'page' ) ) );
+		$no_front = $this->run_ability( 'cordwp/update-options', array( 'options' => array( 'show_on_front' => 'page' ) ) );
 		$this->assertWPError( $no_front );
 
 		$page = self::factory()->post->create(
@@ -152,7 +152,7 @@ final class OptionsTest extends TestCase {
 			)
 		);
 		$both = $this->run_ability(
-			'tetherpress/update-options',
+			'cordwp/update-options',
 			array(
 				'options' => array(
 					'show_on_front' => 'page',
@@ -162,7 +162,7 @@ final class OptionsTest extends TestCase {
 		);
 		$this->assertIsArray( $both, is_wp_error( $both ) ? $both->get_error_message() : '' );
 
-		$schema = $this->run_ability( 'tetherpress/update-options', array( 'options' => array() ) );
+		$schema = $this->run_ability( 'cordwp/update-options', array( 'options' => array() ) );
 		$this->assertWPError( $schema, 'at least one setting' );
 	}
 
@@ -170,7 +170,7 @@ final class OptionsTest extends TestCase {
 		// Refused calls carry their reason as a WP_Error, which WP_Ability::execute() reports as incorrect usage.
 		$this->setExpectedIncorrectUsage( 'WP_Ability::execute' );
 		$this->login( 'editor' );
-		$this->assertWPError( $this->run_ability( 'tetherpress/get-options' ) );
-		$this->assertWPError( $this->run_ability( 'tetherpress/update-options', array( 'options' => array( 'blogname' => 'x' ) ) ) );
+		$this->assertWPError( $this->run_ability( 'cordwp/get-options' ) );
+		$this->assertWPError( $this->run_ability( 'cordwp/update-options', array( 'options' => array( 'blogname' => 'x' ) ) ) );
 	}
 }

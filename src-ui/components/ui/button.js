@@ -4,7 +4,7 @@ import { cva } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
-// shadcn/ui Button, with TetherPress variants and sizes from the Lembar kit.
+// shadcn/ui Button, with CordWP variants and sizes from the Lembar kit.
 export const buttonVariants = cva(
 	'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap border border-transparent font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50',
 	{
@@ -13,7 +13,7 @@ export const buttonVariants = cva(
 				primary:
 					'bg-accent text-white hover:bg-accent-hover active:bg-accent-ink',
 				secondary:
-					'border-border bg-white text-text hover:bg-tp-bg active:bg-chip',
+					'border-border bg-white text-text hover:bg-cordwp-bg active:bg-chip',
 				danger: 'bg-red-bad text-white hover:bg-[#B01414]',
 				ghost: 'text-ink3 hover:text-ink hover:bg-chip',
 				link: 'border-0 text-accent hover:text-accent-ink hover:underline underline-offset-2 font-semibold',

@@ -1,16 +1,16 @@
 # Other MCP apps
 
-TetherPress is a standard MCP server, so any app that supports MCP can use it. Look for a setting called MCP, MCP servers, connectors, tools or integrations.
+CordWP is a standard MCP server, so any app that supports MCP can use it. Look for a setting called MCP, MCP servers, connectors, tools or integrations.
 
 ## What to enter
 
 | Setting | Value |
 | --- | --- |
-| Server address (URL) | `https://example.com/wp-json/mcp/tetherpress` |
+| Server address (URL) | `https://example.com/wp-json/mcp/cordwp` |
 | Transport | Streamable HTTP (sometimes just called HTTP) |
 | Sign-in | OAuth. The app finds the sign-in details by itself from the address. |
 
-When the app connects, it opens a page on your site. Check your name and press **Allow**. The app then shows up under **TetherPress → Connected apps**.
+When the app connects, it opens a page on your site. Check your name and press **Allow**. The app then shows up under **CordWP → Connected apps**.
 
 ## Apps that support headers but not OAuth
 
@@ -34,7 +34,7 @@ Apps that can only start a program on your computer (a "stdio" server) can use t
 | --- | --- |
 | Command | `npx` |
 | Arguments | `-y @automattic/mcp-wordpress-remote@0.5` |
-| `WP_API_URL` | `https://example.com/wp-json/mcp/tetherpress` |
+| `WP_API_URL` | `https://example.com/wp-json/mcp/cordwp` |
 | `WP_API_USERNAME` | your WordPress username |
 | `WP_API_PASSWORD` | your application password |
 
@@ -47,7 +47,7 @@ In the common JSON format:
       "command": "npx",
       "args": ["-y", "@automattic/mcp-wordpress-remote@0.5"],
       "env": {
-        "WP_API_URL": "https://example.com/wp-json/mcp/tetherpress",
+        "WP_API_URL": "https://example.com/wp-json/mcp/cordwp",
         "WP_API_USERNAME": "your-username",
         "WP_API_PASSWORD": "xxxx xxxx xxxx xxxx xxxx xxxx"
       }
@@ -61,7 +61,7 @@ In the common JSON format:
 If the app runs on the same server as WordPress, it can also start the MCP server over STDIO with WP-CLI:
 
 ```sh
-wp mcp-adapter serve --server=tetherpress --user=your-username
+wp mcp-adapter serve --server=cordwp --user=your-username
 ```
 
 The off switches and the change history work the same way on this path.

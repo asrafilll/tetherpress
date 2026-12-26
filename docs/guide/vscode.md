@@ -4,9 +4,9 @@ VS Code uses MCP servers in GitHub Copilot Chat when it is in Agent mode.
 
 ## Connect with your site address
 
-1. In WordPress, go to **TetherPress → Connect an AI → VS Code** and copy your site's MCP address.
+1. In WordPress, go to **CordWP → Connect an AI → VS Code** and copy your site's MCP address.
 2. In VS Code, open the Command Palette and run **MCP: Add Server**.
-3. Choose **HTTP**, paste the address, and give the server a name such as `tetherpress`.
+3. Choose **HTTP**, paste the address, and give the server a name such as `cordwp`.
 4. Choose whether to add it for all your workspaces (global) or only the current one.
 5. VS Code asks to sign in. Allow it; your browser opens a page on your site. Check your name and press **Allow**.
 
@@ -15,15 +15,15 @@ VS Code saves the server in an `mcp.json` file. For one workspace that file is `
 ```json
 {
   "servers": {
-    "tetherpress": {
+    "cordwp": {
       "type": "http",
-      "url": "https://example.com/wp-json/mcp/tetherpress"
+      "url": "https://example.com/wp-json/mcp/cordwp"
     }
   }
 }
 ```
 
-Open Copilot Chat, switch to **Agent** mode, and check that the TetherPress tools are turned on in the tools picker. Then ask, for example:
+Open Copilot Chat, switch to **Agent** mode, and check that the CordWP tools are turned on in the tools picker. Then ask, for example:
 
 > Which plugins are active on my site?
 
@@ -42,12 +42,12 @@ Create an application password first, see [Connect with a key](getting-started.m
     }
   ],
   "servers": {
-    "tetherpress": {
+    "cordwp": {
       "type": "stdio",
       "command": "npx",
       "args": ["-y", "@automattic/mcp-wordpress-remote@0.5"],
       "env": {
-        "WP_API_URL": "https://example.com/wp-json/mcp/tetherpress",
+        "WP_API_URL": "https://example.com/wp-json/mcp/cordwp",
         "WP_API_USERNAME": "your-username",
         "WP_API_PASSWORD": "${input:wp-password}"
       }

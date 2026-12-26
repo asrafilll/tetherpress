@@ -5,12 +5,12 @@
  * Slim SEO keeps these in one post meta array, `slim_seo` (registered with
  * register_meta), and drops empty entries; the meta row goes away when nothing is set.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
 use WP_Error;
 
@@ -30,7 +30,7 @@ final class SlimSeo extends BasePack {
 	}
 
 	public function description(): string {
-		return __( 'Read and change Slim SEO titles, descriptions, noindex and canonical URLs.', 'tetherpress' );
+		return __( 'Read and change Slim SEO titles, descriptions, noindex and canonical URLs.', 'cordwp' );
 	}
 
 	public function detect(): bool {
@@ -40,8 +40,8 @@ final class SlimSeo extends BasePack {
 	protected function definitions(): array {
 		return array(
 			'get-seo'    => array(
-				'label'       => __( 'Get Slim SEO fields', 'tetherpress' ),
-				'description' => __( 'Slim SEO fields of one post: title, description, noindex and canonical URL. Empty means Slim SEO generates it.', 'tetherpress' ),
+				'label'       => __( 'Get Slim SEO fields', 'cordwp' ),
+				'description' => __( 'Slim SEO fields of one post: title, description, noindex and canonical URL. Empty means Slim SEO generates it.', 'cordwp' ),
 				'input'       => Support::schema( array( 'id' => Support::id_property() ), array( 'id' ) ),
 				'execute'     => array( $this, 'get' ),
 				'permission'  => array( Support::class, 'can_edit_post' ),
@@ -51,8 +51,8 @@ final class SlimSeo extends BasePack {
 				),
 			),
 			'update-seo' => array(
-				'label'       => __( 'Update Slim SEO fields', 'tetherpress' ),
-				'description' => __( 'Change Slim SEO fields of one post. Only fields you pass change; empty text clears a field. Returns a diff and a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Update Slim SEO fields', 'cordwp' ),
+				'description' => __( 'Change Slim SEO fields of one post. Only fields you pass change; empty text clears a field. Returns a diff and a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'          => Support::id_property(),

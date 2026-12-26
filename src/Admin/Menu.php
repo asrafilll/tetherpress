@@ -2,16 +2,16 @@
 /**
  * Menu pages. Every submenu opens the same React app at its own route.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Admin;
+namespace CordWP\Admin;
 
 final class Menu {
 
-	public const SLUG = 'tetherpress';
+	public const SLUG = 'cordwp';
 
 	/** @var string[] Hook suffixes of our pages, for asset loading. */
 	private static array $hooks = array();
@@ -25,32 +25,32 @@ final class Menu {
 		return array(
 			self::SLUG                => array(
 				'route' => '/',
-				'title' => __( 'Home', 'tetherpress' ),
+				'title' => __( 'Home', 'cordwp' ),
 				'cap'   => 'edit_posts',
 			),
 			self::SLUG . '-connect'   => array(
 				'route' => '/connect',
-				'title' => __( 'Connect an AI', 'tetherpress' ),
+				'title' => __( 'Connect an AI', 'cordwp' ),
 				'cap'   => Access::connect_capability(),
 			),
 			self::SLUG . '-activity'  => array(
 				'route' => '/activity',
-				'title' => __( 'Activity', 'tetherpress' ),
+				'title' => __( 'Activity', 'cordwp' ),
 				'cap'   => 'edit_posts',
 			),
 			self::SLUG . '-abilities' => array(
 				'route' => '/abilities',
-				'title' => __( 'Abilities', 'tetherpress' ),
+				'title' => __( 'Abilities', 'cordwp' ),
 				'cap'   => 'manage_options',
 			),
 			self::SLUG . '-apps'      => array(
 				'route' => '/apps',
-				'title' => __( 'Connected apps', 'tetherpress' ),
+				'title' => __( 'Connected apps', 'cordwp' ),
 				'cap'   => 'manage_options',
 			),
 			self::SLUG . '-settings'  => array(
 				'route' => '/settings',
-				'title' => __( 'Settings', 'tetherpress' ),
+				'title' => __( 'Settings', 'cordwp' ),
 				'cap'   => 'manage_options',
 			),
 		);
@@ -58,8 +58,8 @@ final class Menu {
 
 	public static function register(): void {
 		self::$hooks[] = (string) add_menu_page(
-			__( 'TetherPress', 'tetherpress' ),
-			__( 'TetherPress', 'tetherpress' ),
+			__( 'CordWP', 'cordwp' ),
+			__( 'CordWP', 'cordwp' ),
 			'edit_posts',
 			self::SLUG,
 			array( self::class, 'render' ),
@@ -70,7 +70,7 @@ final class Menu {
 		foreach ( self::pages() as $slug => $page ) {
 			self::$hooks[] = (string) add_submenu_page(
 				self::SLUG,
-				$page['title'] . ' ‹ ' . __( 'TetherPress', 'tetherpress' ),
+				$page['title'] . ' ‹ ' . __( 'CordWP', 'cordwp' ),
 				$page['title'],
 				$page['cap'],
 				$slug,
@@ -97,13 +97,13 @@ final class Menu {
 	}
 
 	public static function body_class( string $classes ): string {
-		return self::is_our_screen() ? $classes . ' tetherpress-admin' : $classes;
+		return self::is_our_screen() ? $classes . ' cordwp-admin' : $classes;
 	}
 
 	public static function render(): void {
 		echo '<hr class="wp-header-end" hidden />';
-		echo '<div id="tetherpress-root" data-route="' . esc_attr( self::current_route() ) . '">';
-		echo '<noscript><p style="padding:24px">' . esc_html__( 'TetherPress needs JavaScript to show this page.', 'tetherpress' ) . '</p></noscript>';
+		echo '<div id="cordwp-root" data-route="' . esc_attr( self::current_route() ) . '">';
+		echo '<noscript><p style="padding:24px">' . esc_html__( 'CordWP needs JavaScript to show this page.', 'cordwp' ) . '</p></noscript>';
 		echo '</div>';
 	}
 

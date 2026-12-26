@@ -8,12 +8,12 @@
  * the WordPress API first (so hooks run), then fall back to a direct write when
  * a filter changed the value, so undo always puts back the exact bytes.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress;
+namespace CordWP;
 
 use WP_Error;
 
@@ -95,11 +95,11 @@ final class JournalTypes {
 						return true;
 					}
 					/* translators: %d: post id. */
-					return new WP_Error( 'tetherpress_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'tetherpress' ), $id ) );
+					return new WP_Error( 'cordwp_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'cordwp' ), $id ) );
 				}
 				$cap = 'remove' === $action ? 'delete_post' : 'edit_post';
 				/* translators: %d: post id. */
-				return current_user_can( $cap, $id ) ? true : new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change post %d. Ask an administrator to do it.', 'tetherpress' ), $id ) );
+				return current_user_can( $cap, $id ) ? true : new WP_Error( 'cordwp_forbidden', sprintf( __( 'You cannot change post %d. Ask an administrator to do it.', 'cordwp' ), $id ) );
 			},
 			'flush'     => static function ( string $key ): void {
 				clean_post_cache( (int) $key );
@@ -136,12 +136,12 @@ final class JournalTypes {
 		global $wpdb;
 		$id = (int) $key;
 		if ( ! is_array( $before ) ) {
-			return new WP_Error( 'tetherpress_restore_failed', __( 'The saved post state is unreadable.', 'tetherpress' ) );
+			return new WP_Error( 'cordwp_restore_failed', __( 'The saved post state is unreadable.', 'cordwp' ) );
 		}
 		$current = self::post_current( $key );
 		if ( null === $current ) {
 			/* translators: %d: post id. */
-			return new WP_Error( 'tetherpress_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'tetherpress' ), $id ) );
+			return new WP_Error( 'cordwp_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'cordwp' ), $id ) );
 		}
 
 		$target = array_intersect_key( $before, array_flip( self::POST_FIELDS ) );
@@ -180,7 +180,7 @@ final class JournalTypes {
 		}
 		if ( $fix ) {
 			if ( false === $wpdb->update( $wpdb->posts, $fix, array( 'ID' => $id ) ) ) {
-				return new WP_Error( 'tetherpress_restore_failed', __( 'Could not write the post back.', 'tetherpress' ) );
+				return new WP_Error( 'cordwp_restore_failed', __( 'Could not write the post back.', 'cordwp' ) );
 			}
 			clean_post_cache( $id );
 		}
@@ -200,7 +200,7 @@ final class JournalTypes {
 			return true;
 		}
 		if ( EMPTY_TRASH_DAYS ) {
-			return wp_trash_post( $id ) ? true : new WP_Error( 'tetherpress_restore_failed', __( 'Could not move the post to the trash.', 'tetherpress' ) );
+			return wp_trash_post( $id ) ? true : new WP_Error( 'cordwp_restore_failed', __( 'Could not move the post to the trash.', 'cordwp' ) );
 		}
 		// Trash is turned off on this site, and wp_trash_post() would delete for good. Mark it trashed instead.
 		add_post_meta( $id, '_wp_trash_meta_status', $post->post_status );
@@ -220,13 +220,13 @@ final class JournalTypes {
 		$post = get_post( (int) $key );
 		if ( ! $post ) {
 			/* translators: %d: post id. */
-			return sprintf( __( 'Post #%d', 'tetherpress' ), (int) $key );
+			return sprintf( __( 'Post #%d', 'cordwp' ), (int) $key );
 		}
 		$type  = get_post_type_object( $post->post_type );
 		$name  = $type ? (string) $type->labels->singular_name : $post->post_type;
-		$title = '' !== $post->post_title ? wp_html_excerpt( $post->post_title, 80, '…' ) : __( '(no title)', 'tetherpress' );
+		$title = '' !== $post->post_title ? wp_html_excerpt( $post->post_title, 80, '…' ) : __( '(no title)', 'cordwp' );
 		/* translators: 1: content type, like Page. 2: title. */
-		return sprintf( __( '%1$s “%2$s”', 'tetherpress' ), $name, $title );
+		return sprintf( __( '%1$s “%2$s”', 'cordwp' ), $name, $title );
 	}
 
 	/* ------------------------------------------------------------------- meta */
@@ -241,7 +241,7 @@ final class JournalTypes {
 				list( $id, $meta_key ) = self::split_meta_key( $key );
 				$owner                 = 'post' === $meta_type ? self::post_label( (string) $id ) : ucfirst( $meta_type ) . ' #' . $id;
 				/* translators: 1: custom field name. 2: object it belongs to. */
-				return sprintf( __( 'Field “%1$s” on %2$s', 'tetherpress' ), $meta_key, $owner );
+				return sprintf( __( 'Field “%1$s” on %2$s', 'cordwp' ), $meta_key, $owner );
 			},
 			'can'     => static function ( string $key ) use ( $meta_type ) {
 				list( $id ) = self::split_meta_key( $key );
@@ -253,10 +253,10 @@ final class JournalTypes {
 				);
 				if ( 'post' === $meta_type && ! get_post( $id ) ) {
 					/* translators: %d: post id. */
-					return new WP_Error( 'tetherpress_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'tetherpress' ), $id ) );
+					return new WP_Error( 'cordwp_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'cordwp' ), $id ) );
 				}
 				$ok = isset( $caps[ $meta_type ] ) ? current_user_can( $caps[ $meta_type ], $id ) : current_user_can( 'manage_options' );
-				return $ok ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change this field. Ask an administrator to do it.', 'tetherpress' ) );
+				return $ok ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot change this field. Ask an administrator to do it.', 'cordwp' ) );
 			},
 			'flush'   => static function ( string $key ) use ( $meta_type ): void {
 				list( $id ) = self::split_meta_key( $key );
@@ -357,7 +357,7 @@ final class JournalTypes {
 			);
 		}
 		wp_cache_delete( $id, $meta_type . '_meta' );
-		return $failed ? new WP_Error( 'tetherpress_restore_failed', __( 'Could not write a custom field back.', 'tetherpress' ) ) : true;
+		return $failed ? new WP_Error( 'cordwp_restore_failed', __( 'Could not write a custom field back.', 'cordwp' ) ) : true;
 	}
 
 	/* ---------------------------------------------------------------- options */
@@ -374,11 +374,11 @@ final class JournalTypes {
 					$wpdb->delete( $wpdb->options, array( 'option_name' => $name ) );
 					self::option_flush( $name );
 				}
-				return null === self::option_current( $name ) ? true : new WP_Error( 'tetherpress_restore_failed', __( 'Could not remove the setting.', 'tetherpress' ) );
+				return null === self::option_current( $name ) ? true : new WP_Error( 'cordwp_restore_failed', __( 'Could not remove the setting.', 'cordwp' ) );
 			},
 			/* translators: %s: option name. */
-			'label'   => static fn( string $name ): string => sprintf( __( 'Setting “%s”', 'tetherpress' ), $name ),
-			'can'     => static fn() => current_user_can( 'manage_options' ) ? true : new WP_Error( 'tetherpress_forbidden', __( 'Only an administrator can undo setting changes. Ask one to undo it.', 'tetherpress' ) ),
+			'label'   => static fn( string $name ): string => sprintf( __( 'Setting “%s”', 'cordwp' ), $name ),
+			'can'     => static fn() => current_user_can( 'manage_options' ) ? true : new WP_Error( 'cordwp_forbidden', __( 'Only an administrator can undo setting changes. Ask one to undo it.', 'cordwp' ) ),
 			'flush'   => array( self::class, 'option_flush' ),
 		);
 	}
@@ -410,7 +410,7 @@ final class JournalTypes {
 	public static function option_restore( string $name, $before ) {
 		global $wpdb;
 		if ( ! is_array( $before ) || ! isset( $before['value'] ) ) {
-			return new WP_Error( 'tetherpress_restore_failed', __( 'The saved setting is unreadable.', 'tetherpress' ) );
+			return new WP_Error( 'cordwp_restore_failed', __( 'The saved setting is unreadable.', 'cordwp' ) );
 		}
 		$raw      = (string) $before['value'];
 		$autoload = (string) ( $before['autoload'] ?? 'auto' );
@@ -442,7 +442,7 @@ final class JournalTypes {
 				: $wpdb->update( $wpdb->options, $data, array( 'option_name' => $name ) );
 			self::option_flush( $name );
 			if ( false === $ok ) {
-				return new WP_Error( 'tetherpress_restore_failed', __( 'Could not write the setting back.', 'tetherpress' ) );
+				return new WP_Error( 'cordwp_restore_failed', __( 'Could not write the setting back.', 'cordwp' ) );
 			}
 		}
 		return true;
@@ -471,17 +471,17 @@ final class JournalTypes {
 				if ( is_wp_error( $result ) ) {
 					return $result;
 				}
-				return true === $result ? true : new WP_Error( 'tetherpress_restore_failed', __( 'Could not delete the term (it may be the default category).', 'tetherpress' ) );
+				return true === $result ? true : new WP_Error( 'cordwp_restore_failed', __( 'Could not delete the term (it may be the default category).', 'cordwp' ) );
 			},
 			'label'     => static function ( string $key ): string {
 				$term = self::term_current( $key );
 				if ( null === $term ) {
 					/* translators: %d: term id. */
-					return sprintf( __( 'Term #%d', 'tetherpress' ), (int) $key );
+					return sprintf( __( 'Term #%d', 'cordwp' ), (int) $key );
 				}
 				$tax = get_taxonomy( $term['taxonomy'] );
 				/* translators: 1: taxonomy, like Category. 2: term name. */
-				return sprintf( __( '%1$s “%2$s”', 'tetherpress' ), $tax ? (string) $tax->labels->singular_name : $term['taxonomy'], $term['name'] );
+				return sprintf( __( '%1$s “%2$s”', 'cordwp' ), $tax ? (string) $tax->labels->singular_name : $term['taxonomy'], $term['name'] );
 			},
 			'normalize' => static function ( $value ) {
 				if ( is_array( $value ) ) {
@@ -500,7 +500,7 @@ final class JournalTypes {
 				} else {
 					$ok = current_user_can( 'remove' === $action ? 'delete_term' : 'edit_term', (int) $key );
 				}
-				return $ok ? true : new WP_Error( 'tetherpress_forbidden', __( 'You cannot change this term. Ask an administrator to do it.', 'tetherpress' ) );
+				return $ok ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot change this term. Ask an administrator to do it.', 'cordwp' ) );
 			},
 			'flush'     => static function ( string $key ): void {
 				clean_term_cache( (int) $key );
@@ -542,7 +542,7 @@ final class JournalTypes {
 		global $wpdb;
 		$id = (int) $key;
 		if ( ! is_array( $before ) || ! isset( $before['taxonomy'], $before['name'] ) ) {
-			return new WP_Error( 'tetherpress_restore_failed', __( 'The saved term is unreadable.', 'tetherpress' ) );
+			return new WP_Error( 'cordwp_restore_failed', __( 'The saved term is unreadable.', 'cordwp' ) );
 		}
 		$current = self::term_current( $key );
 
@@ -615,7 +615,7 @@ final class JournalTypes {
 		}
 		$ok = $ok && $wpdb->insert( $wpdb->term_taxonomy, $tt );
 		if ( ! $ok ) {
-			return new WP_Error( 'tetherpress_restore_failed', __( 'Could not re-create the term.', 'tetherpress' ) );
+			return new WP_Error( 'cordwp_restore_failed', __( 'Could not re-create the term.', 'cordwp' ) );
 		}
 		$tt_id = (int) ( $tt['term_taxonomy_id'] ?? $wpdb->insert_id );
 		foreach ( (array) ( $before['object_ids'] ?? array() ) as $object_id ) {

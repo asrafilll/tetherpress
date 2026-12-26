@@ -4,17 +4,17 @@
  * Journal (undoable) merged with activity-log rows that have no journal entry
  * (failures, other plugins' tools that cannot be undone, and reads when shown).
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Admin;
+namespace CordWP\Admin;
 
-use TetherPress\Audit;
-use TetherPress\Install;
-use TetherPress\Journal;
-use TetherPress\Settings;
+use CordWP\Audit;
+use CordWP\Install;
+use CordWP\Journal;
+use CordWP\Settings;
 use WP_Error;
 
 /**
@@ -206,7 +206,7 @@ final class ChangeLog {
 		$kinds = array( "a.status IN ('error','denied')" );
 		if ( ! $failed_only ) {
 			// Writes by other plugins' tools, unless that tool journaled its own change.
-			$kinds[] = "(a.status = 'done' AND a.tier <> 'read' AND a.ability NOT LIKE 'tetherpress/%%'
+			$kinds[] = "(a.status = 'done' AND a.tier <> 'read' AND a.ability NOT LIKE 'cordwp/%%'
 				AND NOT EXISTS (SELECT 1 FROM %i j WHERE j.ability = a.ability AND j.user_id = a.user_id
 					AND j.created_at BETWEEN a.created_at - INTERVAL 2 SECOND AND a.created_at + INTERVAL 10 SECOND))";
 			$args[]  = $changes;
@@ -269,7 +269,7 @@ final class ChangeLog {
 			$what     = $original ? Describe::change( $original, self::rows( $original ) ) : null;
 			$desc     = array(
 				/* translators: %s: what was undone, e.g. Edited page “About us”. */
-				'title'  => $what ? sprintf( __( 'Undid: %s', 'tetherpress' ), $what['title'] ) : __( 'Undid a change', 'tetherpress' ),
+				'title'  => $what ? sprintf( __( 'Undid: %s', 'cordwp' ), $what['title'] ) : __( 'Undid a change', 'cordwp' ),
 				'detail' => $what ? $what['detail'] : '',
 				'icon'   => 'undone',
 				'object' => $what ? $what['object'] : null,
@@ -465,8 +465,8 @@ final class ChangeLog {
 					}
 					if ( 'post_password' === $f ) {
 						// Never show the password itself.
-						$pair['before'] = '' === (string) $pair['before'] ? __( '(none)', 'tetherpress' ) : __( '(a password)', 'tetherpress' );
-						$pair['after']  = '' === (string) $pair['after'] ? __( '(none)', 'tetherpress' ) : __( '(a new password)', 'tetherpress' );
+						$pair['before'] = '' === (string) $pair['before'] ? __( '(none)', 'cordwp' ) : __( '(a password)', 'cordwp' );
+						$pair['after']  = '' === (string) $pair['after'] ? __( '(none)', 'cordwp' ) : __( '(a new password)', 'cordwp' );
 					}
 					if ( 'post_status' === $f ) {
 						$pair['before'] = null === $pair['before'] ? '' : Describe::status_label( (string) $pair['before'] );
@@ -569,13 +569,13 @@ final class ChangeLog {
 			$redo_id = $set ? (string) ( $set['redo_id'] ?? '' ) : '';
 		}
 		if ( '' === $redo_id ) {
-			return new WP_Error( 'tetherpress_nothing_to_redo', __( 'This change hasn’t been undone, so there is nothing to redo.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_nothing_to_redo', __( 'This change hasn’t been undone, so there is nothing to redo.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		$res = Journal::undo( $redo_id, array( 'force' => true ) );
 		return is_wp_error( $res ) ? $res : array( 'ok' => true );
 	}
 
 	private static function not_found(): WP_Error {
-		return new WP_Error( 'tetherpress_unknown_change', __( 'This change doesn’t exist anymore. It may be older than your history setting.', 'tetherpress' ), array( 'status' => 404 ) );
+		return new WP_Error( 'cordwp_unknown_change', __( 'This change doesn’t exist anymore. It may be older than your history setting.', 'cordwp' ), array( 'status' => 404 ) );
 	}
 }

@@ -1,16 +1,16 @@
 <?php
 /**
- * What the "Connect an AI" screen offers for each app, from TetherPress\Connect\Links.
+ * What the "Connect an AI" screen offers for each app, from CordWP\Connect\Links.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Admin;
+namespace CordWP\Admin;
 
-use TetherPress\Connect\Links;
-use TetherPress\OAuth\Discovery;
+use CordWP\Connect\Links;
+use CordWP\OAuth\Discovery;
 
 /**
  * Shapes the connect links for the React app.

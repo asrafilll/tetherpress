@@ -5,15 +5,15 @@
  * Uses only Polylang's public API functions (pll_*). Undo works through two
  * journal types: the language of a post and the translation group of a post.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
-use TetherPress\ChangeSet;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\Journal;
 use WP_Error;
 use WP_Post;
 
@@ -22,8 +22,8 @@ use WP_Post;
  */
 final class Polylang extends BasePack {
 
-	public const TYPE_LANGUAGE = 'tetherpress-pll-language';
-	public const TYPE_GROUP    = 'tetherpress-pll-group';
+	public const TYPE_LANGUAGE = 'cordwp-pll-language';
+	public const TYPE_GROUP    = 'cordwp-pll-group';
 
 	/** Public API functions this pack needs. */
 	private const API = array( 'pll_languages_list', 'pll_default_language', 'pll_get_post_language', 'pll_set_post_language', 'pll_get_post_translations', 'pll_save_post_translations', 'pll_is_translated_post_type' );
@@ -37,7 +37,7 @@ final class Polylang extends BasePack {
 	}
 
 	public function description(): string {
-		return __( 'See the site\'s languages, set the language of a post, link translations and start a translation as a draft.', 'tetherpress' );
+		return __( 'See the site\'s languages, set the language of a post, link translations and start a translation as a draft.', 'cordwp' );
 	}
 
 	public function detect(): bool {
@@ -57,12 +57,12 @@ final class Polylang extends BasePack {
 	protected function definitions(): array {
 		$language = array(
 			'type'        => 'string',
-			'description' => 'Language code (slug) from tetherpress/polylang-list-languages, like en or fr.',
+			'description' => 'Language code (slug) from cordwp/polylang-list-languages, like en or fr.',
 		);
 		return array(
 			'list-languages'     => array(
-				'label'       => __( 'List languages', 'tetherpress' ),
-				'description' => __( 'Languages set up in Polylang, the default language, and which content types are translated.', 'tetherpress' ),
+				'label'       => __( 'List languages', 'cordwp' ),
+				'description' => __( 'Languages set up in Polylang, the default language, and which content types are translated.', 'cordwp' ),
 				'input'       => Support::schema( array() ),
 				'execute'     => array( $this, 'list_languages' ),
 				'permission'  => static fn(): bool => current_user_can( 'edit_posts' ),
@@ -72,8 +72,8 @@ final class Polylang extends BasePack {
 				),
 			),
 			'get-translations'   => array(
-				'label'       => __( 'Get translations', 'tetherpress' ),
-				'description' => __( 'The language of a post, its translations (one post per language) and the languages it is still missing.', 'tetherpress' ),
+				'label'       => __( 'Get translations', 'cordwp' ),
+				'description' => __( 'The language of a post, its translations (one post per language) and the languages it is still missing.', 'cordwp' ),
 				'input'       => Support::schema( array( 'id' => Support::id_property() ), array( 'id' ) ),
 				'execute'     => array( $this, 'get_translations' ),
 				'permission'  => array( Support::class, 'can_edit_post' ),
@@ -83,8 +83,8 @@ final class Polylang extends BasePack {
 				),
 			),
 			'set-language'       => array(
-				'label'       => __( 'Set post language', 'tetherpress' ),
-				'description' => __( 'Set the language of a post. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Set post language', 'cordwp' ),
+				'description' => __( 'Set the language of a post. Returns a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'       => Support::id_property(),
@@ -98,8 +98,8 @@ final class Polylang extends BasePack {
 				'annotations' => array( 'idempotent' => true ),
 			),
 			'link-translations'  => array(
-				'label'       => __( 'Link translations', 'tetherpress' ),
-				'description' => __( 'Make posts translations of each other. Pass the whole group as {"en": 12, "fr": 34}; each post must already have that language. Posts that were in these groups but are not listed get unlinked. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Link translations', 'cordwp' ),
+				'description' => __( 'Make posts translations of each other. Pass the whole group as {"en": 12, "fr": 34}; each post must already have that language. Posts that were in these groups but are not listed get unlinked. Returns a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'translations' => array(
@@ -130,8 +130,8 @@ final class Polylang extends BasePack {
 				'annotations' => array( 'idempotent' => true ),
 			),
 			'create-translation' => array(
-				'label'       => __( 'Create translation draft', 'tetherpress' ),
-				'description' => __( 'Copy a post into a new draft in another language and link it as its translation. The copy keeps the original text: translate it next with tetherpress/update-post. Returns the new id and a change_id for tetherpress/undo.', 'tetherpress' ),
+				'label'       => __( 'Create translation draft', 'cordwp' ),
+				'description' => __( 'Copy a post into a new draft in another language and link it as its translation. The copy keeps the original text: translate it next with cordwp/update-post. Returns the new id and a change_id for cordwp/undo.', 'cordwp' ),
 				'input'       => Support::schema(
 					array(
 						'id'       => Support::id_property( 'Post to translate.' ),
@@ -210,7 +210,7 @@ final class Polylang extends BasePack {
 			);
 		}
 		$types = array();
-		foreach ( \TetherPress\Abilities\Posts::post_types() as $name => $type ) {
+		foreach ( \CordWP\Abilities\Posts::post_types() as $name => $type ) {
 			if ( pll_is_translated_post_type( $name ) ) {
 				$types[] = $name;
 			}
@@ -267,7 +267,7 @@ final class Polylang extends BasePack {
 			return true;
 		}
 		/* translators: 1: language code. 2: list of codes. */
-		return Support::error( 'tetherpress_bad_language', sprintf( __( 'Unknown language "%1$s". Languages on this site: %2$s.', 'tetherpress' ), $slug, implode( ', ', array_keys( self::languages() ) ) ) );
+		return Support::error( 'cordwp_bad_language', sprintf( __( 'Unknown language "%1$s". Languages on this site: %2$s.', 'cordwp' ), $slug, implode( ', ', array_keys( self::languages() ) ) ) );
 	}
 
 	/** @return true|WP_Error */
@@ -276,7 +276,7 @@ final class Polylang extends BasePack {
 			return true;
 		}
 		/* translators: %s: content type. */
-		return Support::error( 'tetherpress_not_translated', sprintf( __( 'Polylang does not translate the content type "%s" on this site.', 'tetherpress' ), $post->post_type ) );
+		return Support::error( 'cordwp_not_translated', sprintf( __( 'Polylang does not translate the content type "%s" on this site.', 'cordwp' ), $post->post_type ) );
 	}
 
 	/**
@@ -328,7 +328,7 @@ final class Polylang extends BasePack {
 		$group = self::group( $post->ID );
 		if ( isset( $group[ $lang ] ) && $group[ $lang ] !== $post->ID ) {
 			/* translators: 1: post id. 2: language code. */
-			return Support::error( 'tetherpress_language_taken', sprintf( __( 'Post %1$d is already the "%2$s" translation in this group. Link the translations differently first (tetherpress/polylang-link-translations).', 'tetherpress' ), $group[ $lang ], $lang ), 409 );
+			return Support::error( 'cordwp_language_taken', sprintf( __( 'Post %1$d is already the "%2$s" translation in this group. Link the translations differently first (cordwp/polylang-link-translations).', 'cordwp' ), $group[ $lang ], $lang ), 409 );
 		}
 		$diff = array(
 			'language' => array(
@@ -353,7 +353,7 @@ final class Polylang extends BasePack {
 				pll_set_post_language( $id, $lang );
 				clean_object_term_cache( $id, $post->post_type );
 				if ( self::post_language( $id ) !== $lang ) {
-					return Support::error( 'tetherpress_write_failed', __( 'Polylang did not save the language.', 'tetherpress' ), 500 );
+					return Support::error( 'cordwp_write_failed', __( 'Polylang did not save the language.', 'cordwp' ), 500 );
 				}
 				return array(
 					'dry_run' => false,
@@ -376,10 +376,10 @@ final class Polylang extends BasePack {
 			$map[ (string) $lang ] = (int) $id;
 		}
 		if ( count( $map ) < 2 ) {
-			return Support::error( 'tetherpress_bad_value', __( 'Pass at least two posts, one per language.', 'tetherpress' ) );
+			return Support::error( 'cordwp_bad_value', __( 'Pass at least two posts, one per language.', 'cordwp' ) );
 		}
 		if ( count( array_unique( $map ) ) !== count( $map ) ) {
-			return Support::error( 'tetherpress_bad_value', __( 'Each post can appear only once.', 'tetherpress' ) );
+			return Support::error( 'cordwp_bad_value', __( 'Each post can appear only once.', 'cordwp' ) );
 		}
 		$type = null;
 		foreach ( $map as $lang => $id ) {
@@ -398,10 +398,10 @@ final class Polylang extends BasePack {
 			$has = self::post_language( $id );
 			if ( $has !== $lang ) {
 				/* translators: 1: post id. 2: its language. 3: requested language. */
-				return Support::error( 'tetherpress_language_mismatch', sprintf( __( 'Post %1$d has the language "%2$s", not "%3$s". Set its language first with tetherpress/polylang-set-language.', 'tetherpress' ), $id, '' === $has ? 'none' : $has, $lang ), 409 );
+				return Support::error( 'cordwp_language_mismatch', sprintf( __( 'Post %1$d has the language "%2$s", not "%3$s". Set its language first with cordwp/polylang-set-language.', 'cordwp' ), $id, '' === $has ? 'none' : $has, $lang ), 409 );
 			}
 			if ( null !== $type && $type !== $post->post_type ) {
-				return Support::error( 'tetherpress_bad_value', __( 'Translations must all be the same content type.', 'tetherpress' ) );
+				return Support::error( 'cordwp_bad_value', __( 'Translations must all be the same content type.', 'cordwp' ) );
 			}
 			$type = $post->post_type;
 		}//end foreach
@@ -457,7 +457,7 @@ final class Polylang extends BasePack {
 				}
 				$saved = self::group( (int) reset( $map ) );
 				if ( $saved !== $map ) {
-					return Support::error( 'tetherpress_write_failed', __( 'Polylang did not link the translations as asked.', 'tetherpress' ), 500 );
+					return Support::error( 'cordwp_write_failed', __( 'Polylang did not link the translations as asked.', 'cordwp' ), 500 );
 				}
 				return array(
 					'dry_run'      => false,
@@ -491,16 +491,16 @@ final class Polylang extends BasePack {
 		}
 		$type = get_post_type_object( $source->post_type );
 		if ( ! $type || ! current_user_can( $type->cap->create_posts ) ) {
-			return Support::forbidden( __( 'You cannot create this content type. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ) );
+			return Support::forbidden( __( 'You cannot create this content type. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'cordwp' ) );
 		}
 		$from = self::post_language( $source->ID );
 		if ( '' === $from ) {
-			return Support::error( 'tetherpress_no_language', __( 'The post has no language yet. Set it first with tetherpress/polylang-set-language.', 'tetherpress' ), 409 );
+			return Support::error( 'cordwp_no_language', __( 'The post has no language yet. Set it first with cordwp/polylang-set-language.', 'cordwp' ), 409 );
 		}
 		$group = self::group( $source->ID );
 		if ( isset( $group[ $lang ] ) ) {
 			/* translators: 1: language code. 2: post id. */
-			return Support::error( 'tetherpress_translation_exists', sprintf( __( 'This post already has a "%1$s" translation: post %2$d.', 'tetherpress' ), $lang, $group[ $lang ] ), 409 );
+			return Support::error( 'cordwp_translation_exists', sprintf( __( 'This post already has a "%1$s" translation: post %2$d.', 'cordwp' ), $lang, $group[ $lang ] ), 409 );
 		}
 		$status = (string) ( $input['status'] ?? 'draft' );
 		$plan   = array(
@@ -543,7 +543,7 @@ final class Polylang extends BasePack {
 				}
 				$id = (int) $id;
 				if ( ! $id ) {
-					return Support::error( 'tetherpress_write_failed', __( 'WordPress did not create the post. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ), 500 );
+					return Support::error( 'cordwp_write_failed', __( 'WordPress did not create the post. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ), 500 );
 				}
 				$cs->post_created( $id );
 				if ( self::post_language( $id ) !== $lang ) {
@@ -570,7 +570,7 @@ final class Polylang extends BasePack {
 					'status'       => $saved ? $saved->post_status : $status,
 					'translations' => (object) self::group( $id ),
 					'edit_url'     => get_edit_post_link( $id, 'raw' ),
-					'next'         => 'The draft still has the original text. Translate the title, content and excerpt with tetherpress/update-post.',
+					'next'         => 'The draft still has the original text. Translate the title, content and excerpt with cordwp/update-post.',
 				);
 			}
 		);
@@ -615,7 +615,7 @@ final class Polylang extends BasePack {
 			$id = (int) $key;
 			if ( ! get_post( $id ) ) {
 				/* translators: %d: post id. */
-				return Support::error( 'tetherpress_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'tetherpress' ), $id ) );
+				return Support::error( 'cordwp_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'cordwp' ), $id ) );
 			}
 			return current_user_can( 'edit_post', $id ) ? true : Support::forbidden();
 		};
@@ -650,7 +650,7 @@ final class Polylang extends BasePack {
 					return true;
 				},
 				/* translators: %s: post label. */
-				'label'   => static fn( string $key ): string => sprintf( __( 'Language of %s', 'tetherpress' ), \TetherPress\JournalTypes::post_label( $key ) ),
+				'label'   => static fn( string $key ): string => sprintf( __( 'Language of %s', 'cordwp' ), \CordWP\JournalTypes::post_label( $key ) ),
 				'can'     => $can,
 				'flush'   => $flush,
 			)
@@ -685,7 +685,7 @@ final class Polylang extends BasePack {
 				},
 				'remove'  => static fn(): bool => true,
 				/* translators: %s: post label. */
-				'label'   => static fn( string $key ): string => sprintf( __( 'Translations of %s', 'tetherpress' ), \TetherPress\JournalTypes::post_label( $key ) ),
+				'label'   => static fn( string $key ): string => sprintf( __( 'Translations of %s', 'cordwp' ), \CordWP\JournalTypes::post_label( $key ) ),
 				'can'     => $can,
 				'flush'   => $flush,
 			)

@@ -1,10 +1,10 @@
 import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 
-const BASE = '/tetherpress/v1/admin';
+const BASE = '/cordwp/v1/admin';
 
 /**
- * Calls the TetherPress admin REST API. apiFetch adds the REST nonce, so only
+ * Calls the CordWP admin REST API. apiFetch adds the REST nonce, so only
  * signed-in people in wp-admin can use it.
  * @param path
  * @param root0
@@ -35,22 +35,22 @@ export function api( path, { method = 'GET', data, query } = {} ) {
  */
 export function errorMessage( error ) {
 	if ( ! error ) {
-		return __( 'Something went wrong. Please try again.', 'tetherpress' );
+		return __( 'Something went wrong. Please try again.', 'cordwp' );
 	}
 	if ( error.code === 'fetch_error' || error.name === 'TypeError' ) {
 		return __(
 			'Couldn’t reach your site. Check your internet connection and try again.',
-			'tetherpress'
+			'cordwp'
 		);
 	}
 	if ( error.code === 'rest_cookie_invalid_nonce' ) {
 		return __(
 			'Your session expired. Reload the page and try again.',
-			'tetherpress'
+			'cordwp'
 		);
 	}
 	return (
 		error.message ||
-		__( 'Something went wrong. Please try again.', 'tetherpress' )
+		__( 'Something went wrong. Please try again.', 'cordwp' )
 	);
 }

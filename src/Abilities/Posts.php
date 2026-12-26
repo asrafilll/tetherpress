@@ -2,16 +2,16 @@
 /**
  * Posts of any content type: list, get, create, update. Writes go through Journal::write().
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
-use TetherPress\ChangeSet;
-use TetherPress\Journal;
-use TetherPress\JournalTypes;
+use CordWP\ChangeSet;
+use CordWP\Journal;
+use CordWP\JournalTypes;
 use WP_Error;
 use WP_Post;
 use WP_Post_Type;
@@ -44,9 +44,9 @@ final class Posts {
 		);
 
 		Registry::add(
-			'tetherpress/list-posts',
-			__( 'List posts', 'tetherpress' ),
-			__( 'List posts, pages or other content, newest first. Returns ids for tetherpress/get-post.', 'tetherpress' ),
+			'cordwp/list-posts',
+			__( 'List posts', 'cordwp' ),
+			__( 'List posts, pages or other content, newest first. Returns ids for cordwp/get-post.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'post_type' => array(
@@ -81,9 +81,9 @@ final class Posts {
 		);
 
 		Registry::add(
-			'tetherpress/get-post',
-			__( 'Get post', 'tetherpress' ),
-			__( 'Get one post with its raw content (block markup) and public custom fields.', 'tetherpress' ),
+			'cordwp/get-post',
+			__( 'Get post', 'cordwp' ),
+			__( 'Get one post with its raw content (block markup) and public custom fields.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'id' => array(
@@ -102,9 +102,9 @@ final class Posts {
 		);
 
 		Registry::add(
-			'tetherpress/create-post',
-			__( 'Create post', 'tetherpress' ),
-			__( 'Create a post, page or other content. Saved as a draft unless status says otherwise. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/create-post',
+			__( 'Create post', 'cordwp' ),
+			__( 'Create a post, page or other content. Saved as a draft unless status says otherwise. Returns a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'post_type'      => array(
@@ -150,9 +150,9 @@ final class Posts {
 		);
 
 		Registry::add(
-			'tetherpress/update-post',
-			__( 'Update post', 'tetherpress' ),
-			__( 'Change fields of a post. Only fields you pass change. Returns a before/after diff and a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/update-post',
+			__( 'Update post', 'cordwp' ),
+			__( 'Change fields of a post. Only fields you pass change. Returns a before/after diff and a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'id'             => array(
@@ -191,9 +191,9 @@ final class Posts {
 		);
 
 		Registry::add(
-			'tetherpress/delete-post',
-			__( 'Delete post', 'tetherpress' ),
-			__( 'Move a post, page or other content to the trash (never deleted for good). Returns a change_id; tetherpress/undo restores it with its comments.', 'tetherpress' ),
+			'cordwp/delete-post',
+			__( 'Delete post', 'cordwp' ),
+			__( 'Move a post, page or other content to the trash (never deleted for good). Returns a change_id; cordwp/undo restores it with its comments.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'id'      => Shape::id( 'Post id.' ),
@@ -218,14 +218,14 @@ final class Posts {
 
 	/**
 	 * Content types agents may work with: types with an admin screen, minus internal ones.
-	 * Filter with `tetherpress_post_types` (array of type names).
+	 * Filter with `cordwp_post_types` (array of type names).
 	 *
 	 * @param bool $only_editable Only types the current user can edit.
 	 * @return array<string, WP_Post_Type>
 	 */
 	public static function post_types( bool $only_editable = true ): array {
 		$names = array_values( array_diff( get_post_types( array( 'show_ui' => true ) ), self::INTERNAL_TYPES ) );
-		$names = (array) apply_filters( 'tetherpress_post_types', $names );
+		$names = (array) apply_filters( 'cordwp_post_types', $names );
 		$out   = array();
 		foreach ( $names as $name ) {
 			$type = get_post_type_object( (string) $name );
@@ -247,7 +247,7 @@ final class Posts {
 	}
 
 	private static function bad_type(): WP_Error {
-		return new WP_Error( 'tetherpress_bad_type', __( 'Unknown or internal content type. tetherpress/site-info lists the types you can use.', 'tetherpress' ), array( 'status' => 400 ) );
+		return new WP_Error( 'cordwp_bad_type', __( 'Unknown or internal content type. cordwp/site-info lists the types you can use.', 'cordwp' ), array( 'status' => 400 ) );
 	}
 
 	/**
@@ -260,7 +260,7 @@ final class Posts {
 			return self::bad_type();
 		}
 		if ( ! current_user_can( $type->cap->edit_posts ) ) {
-			return new WP_Error( 'tetherpress_forbidden', __( 'You cannot edit this content type. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), array( 'status' => 403 ) );
+			return new WP_Error( 'cordwp_forbidden', __( 'You cannot edit this content type. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'cordwp' ), array( 'status' => 403 ) );
 		}
 
 		// 'any' would skip the readable check for private posts, so list the statuses.
@@ -345,14 +345,14 @@ final class Posts {
 		}
 
 		return Journal::write(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			static function ( ChangeSet $cs ) use ( $data, $asked, $extras ) {
 				$id = wp_insert_post( wp_slash( $data ), true );
 				if ( is_wp_error( $id ) ) {
 					return $id;
 				}
 				if ( ! $id ) {
-					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not create the post. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
+					return new WP_Error( 'cordwp_write_failed', __( 'WordPress did not create the post. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ) );
 				}
 				$cs->post_created( (int) $id );
 				$done = self::write_extras( $cs, (int) $id, $extras );
@@ -403,7 +403,7 @@ final class Posts {
 
 		$id = $post->ID;
 		return Journal::write(
-			'tetherpress/update-post',
+			'cordwp/update-post',
 			static function ( ChangeSet $cs ) use ( $id, $data, $diff, $asked, $extras ) {
 				$done = self::write_extras( $cs, $id, $extras );
 				if ( is_wp_error( $done ) ) {
@@ -419,7 +419,7 @@ final class Posts {
 						return $result;
 					}
 					if ( ! $result ) {
-						return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not save the post. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
+						return new WP_Error( 'cordwp_write_failed', __( 'WordPress did not save the post. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ) );
 					}
 				}
 				return array(
@@ -444,7 +444,7 @@ final class Posts {
 			return self::bad_type();
 		}
 		if ( 'trash' === $post->post_status ) {
-			return new WP_Error( 'tetherpress_already_trashed', __( 'This post is already in the trash.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_already_trashed', __( 'This post is already in the trash.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		$id       = $post->ID;
 		$comments = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT comment_ID FROM {$wpdb->comments} WHERE comment_post_ID = %d", $id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Every comment of the post, whatever its status, like wp_trash_post_comments().
@@ -459,7 +459,7 @@ final class Posts {
 			);
 		}
 		return Journal::write(
-			'tetherpress/delete-post',
+			'cordwp/delete-post',
 			static function ( ChangeSet $cs ) use ( $id, $comments ) {
 				// Trashing a post also hides its comments; record them so undo shows them again.
 				foreach ( $comments as $comment_id ) {
@@ -504,10 +504,10 @@ final class Posts {
 		if ( array_key_exists( 'featured_image', $input ) ) {
 			$new = (int) $input['featured_image'];
 			if ( ! post_type_supports( $post_type, 'thumbnail' ) ) {
-				return new WP_Error( 'tetherpress_no_thumbnail', __( 'This content type has no featured image (the theme or post type does not support it).', 'tetherpress' ), array( 'status' => 400 ) );
+				return new WP_Error( 'cordwp_no_thumbnail', __( 'This content type has no featured image (the theme or post type does not support it).', 'cordwp' ), array( 'status' => 400 ) );
 			}
 			if ( $new && ! wp_attachment_is_image( $new ) ) {
-				return new WP_Error( 'tetherpress_bad_image', __( 'featured_image must be the id of an image in the media library (tetherpress/list-media), or 0.', 'tetherpress' ), array( 'status' => 400 ) );
+				return new WP_Error( 'cordwp_bad_image', __( 'featured_image must be the id of an image in the media library (cordwp/list-media), or 0.', 'cordwp' ), array( 'status' => 400 ) );
 			}
 			$old = $post_id ? (int) get_post_thumbnail_id( $post_id ) : 0;
 			if ( $new !== $old ) {
@@ -525,11 +525,11 @@ final class Posts {
 				$key = (string) $key;
 				if ( ! in_array( $key, $allowed, true ) ) {
 					/* translators: 1: field name, 2: list of fields. */
-					return new WP_Error( 'tetherpress_bad_meta', sprintf( __( '%1$s is not a registered custom field for this content type. You can set: %2$s.', 'tetherpress' ), $key, $allowed ? implode( ', ', $allowed ) : __( 'none', 'tetherpress' ) ), array( 'status' => 400 ) );
+					return new WP_Error( 'cordwp_bad_meta', sprintf( __( '%1$s is not a registered custom field for this content type. You can set: %2$s.', 'cordwp' ), $key, $allowed ? implode( ', ', $allowed ) : __( 'none', 'cordwp' ) ), array( 'status' => 400 ) );
 				}
 				if ( $post_id && ! current_user_can( 'edit_post_meta', $post_id, $key ) ) {
 					/* translators: %s: field name. */
-					return new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change the field %s. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), $key ), array( 'status' => 403 ) );
+					return new WP_Error( 'cordwp_forbidden', sprintf( __( 'You cannot change the field %s. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'cordwp' ), $key ), array( 'status' => 403 ) );
 				}
 				$args   = $registered[ $key ];
 				$single = ! empty( $args['single'] );
@@ -544,7 +544,7 @@ final class Posts {
 					}
 					$valid = rest_validate_value_from_schema( $value, $schema, $key );
 					if ( is_wp_error( $valid ) ) {
-						return new WP_Error( 'tetherpress_bad_meta', $valid->get_error_message(), array( 'status' => 400 ) );
+						return new WP_Error( 'cordwp_bad_meta', $valid->get_error_message(), array( 'status' => 400 ) );
 					}
 					$value = $single ? sanitize_meta( $key, $value, 'post', $post_type ) : array_map( static fn( $v ) => sanitize_meta( $key, $v, 'post', $post_type ), (array) $value );
 				}
@@ -581,7 +581,7 @@ final class Posts {
 		foreach ( $extras['meta'] as $key => $value ) {
 			if ( ! current_user_can( 'edit_post_meta', $id, $key ) ) {
 				/* translators: %s: field name. */
-				return new WP_Error( 'tetherpress_forbidden', sprintf( __( 'You cannot change the field %s. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), $key ), array( 'status' => 403 ) );
+				return new WP_Error( 'cordwp_forbidden', sprintf( __( 'You cannot change the field %s. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'cordwp' ), $key ), array( 'status' => 403 ) );
 			}
 			$cs->meta_before( 'post', $id, $key );
 			delete_post_meta( $id, $key );
@@ -648,7 +648,7 @@ final class Posts {
 			return self::bad_type();
 		}
 		if ( ! current_user_can( $type->cap->create_posts ) ) {
-			return new WP_Error( 'tetherpress_forbidden', __( 'You cannot create this content type. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), array( 'status' => 403 ) );
+			return new WP_Error( 'cordwp_forbidden', __( 'You cannot create this content type. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'cordwp' ), array( 'status' => 403 ) );
 		}
 		$status = (string) ( $input['status'] ?? 'draft' );
 		$check  = self::check_status_cap( $type, $status );
@@ -671,13 +671,13 @@ final class Posts {
 			}
 		}
 		if ( '' === trim( ( $asked['title'] ?? '' ) . ( $asked['content'] ?? '' ) . ( $asked['excerpt'] ?? '' ) ) ) {
-			return new WP_Error( 'tetherpress_empty', __( 'Give the post a title or some content.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_empty', __( 'Give the post a title or some content.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 
 		if ( isset( $input['slug'] ) && '' !== (string) $input['slug'] ) {
 			$slug = sanitize_title( (string) $input['slug'] );
 			if ( '' === $slug ) {
-				return new WP_Error( 'tetherpress_bad_slug', __( 'That slug has no usable characters.', 'tetherpress' ), array( 'status' => 400 ) );
+				return new WP_Error( 'cordwp_bad_slug', __( 'That slug has no usable characters.', 'cordwp' ), array( 'status' => 400 ) );
 			}
 			$data['post_name'] = $slug;
 			$asked['slug']     = $slug;
@@ -703,7 +703,7 @@ final class Posts {
 			$asked['date']         = $date['local'];
 		}
 		if ( 'future' === $status && ( null === $date || $date['ts'] <= time() ) ) {
-			return new WP_Error( 'tetherpress_bad_date', __( 'To schedule a post (status future), pass a date in the future.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_bad_date', __( 'To schedule a post (status future), pass a date in the future.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 
 		return array( $data, $asked );
@@ -742,7 +742,7 @@ final class Posts {
 				$new = sanitize_title( (string) $input[ $in ] );
 				$old = (string) $post->post_name;
 				if ( '' === $new && '' !== trim( (string) $input[ $in ] ) ) {
-					return new WP_Error( 'tetherpress_bad_slug', __( 'That slug has no usable characters.', 'tetherpress' ), array( 'status' => 400 ) );
+					return new WP_Error( 'cordwp_bad_slug', __( 'That slug has no usable characters.', 'cordwp' ), array( 'status' => 400 ) );
 				}
 			} else {
 				$new = (string) $input[ $in ];
@@ -793,7 +793,7 @@ final class Posts {
 		$content = (string) ( $data['post_content'] ?? $post->post_content );
 		$excerpt = (string) ( $data['post_excerpt'] ?? $post->post_excerpt );
 		if ( '' === trim( $title . $content . $excerpt ) ) {
-			return new WP_Error( 'tetherpress_empty', __( 'A post needs a title or some content.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_empty', __( 'A post needs a title or some content.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 
 		$status = (string) ( $data['post_status'] ?? $post->post_status );
@@ -803,7 +803,7 @@ final class Posts {
 				$date_ts = (int) strtotime( $gmt . ' UTC' );
 			}
 			if ( $date_ts <= time() ) {
-				return new WP_Error( 'tetherpress_bad_date', __( 'To schedule a post (status future), pass a date in the future.', 'tetherpress' ), array( 'status' => 400 ) );
+				return new WP_Error( 'cordwp_bad_date', __( 'To schedule a post (status future), pass a date in the future.', 'cordwp' ), array( 'status' => 400 ) );
 			}
 		}
 
@@ -876,7 +876,7 @@ final class Posts {
 	 */
 	private static function parse_date( string $value ) {
 		$value = trim( $value );
-		$error = new WP_Error( 'tetherpress_bad_date', __( 'Use an ISO 8601 date like 2026-12-20T09:00 (site time).', 'tetherpress' ), array( 'status' => 400 ) );
+		$error = new WP_Error( 'cordwp_bad_date', __( 'Use an ISO 8601 date like 2026-12-20T09:00 (site time).', 'cordwp' ), array( 'status' => 400 ) );
 		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}(?:[Tt ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}:?\d{2})?$/', $value ) ) {
 			return $error;
 		}
@@ -897,10 +897,10 @@ final class Posts {
 	 */
 	private static function check_parent( int $parent_id, int $self_id ) {
 		if ( $parent_id === $self_id ) {
-			return new WP_Error( 'tetherpress_bad_parent', __( 'A post cannot be its own parent.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_bad_parent', __( 'A post cannot be its own parent.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		if ( ! get_post( $parent_id ) ) {
-			return new WP_Error( 'tetherpress_bad_parent', __( 'The parent post does not exist.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_bad_parent', __( 'The parent post does not exist.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		return true;
 	}
@@ -908,7 +908,7 @@ final class Posts {
 	/** @return true|WP_Error */
 	private static function check_status_cap( WP_Post_Type $type, string $status ) {
 		if ( in_array( $status, array( 'publish', 'future', 'private' ), true ) && ! current_user_can( $type->cap->publish_posts ) ) {
-			return new WP_Error( 'tetherpress_forbidden', __( 'You cannot publish this content type. Save it as a draft or pending instead.', 'tetherpress' ), array( 'status' => 403 ) );
+			return new WP_Error( 'cordwp_forbidden', __( 'You cannot publish this content type. Save it as a draft or pending instead.', 'cordwp' ), array( 'status' => 403 ) );
 		}
 		return true;
 	}

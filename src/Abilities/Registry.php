@@ -1,30 +1,30 @@
 <?php
 /**
- * Registers the TetherPress ability category and core abilities.
+ * Registers the CordWP ability category and core abilities.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
 final class Registry {
 
-	public const CATEGORY = 'tetherpress';
+	public const CATEGORY = 'cordwp';
 
 	/** Our abilities, exposed directly as MCP tools so small models do not need discovery first. */
 	public const CORE = array(
-		'tetherpress/site-info',
-		'tetherpress/list-posts',
-		'tetherpress/get-post',
-		'tetherpress/create-post',
-		'tetherpress/update-post',
-		'tetherpress/get-blocks',
-		'tetherpress/update-block',
-		'tetherpress/upload-media',
-		'tetherpress/list-changes',
-		'tetherpress/undo',
+		'cordwp/site-info',
+		'cordwp/list-posts',
+		'cordwp/get-post',
+		'cordwp/create-post',
+		'cordwp/update-post',
+		'cordwp/get-blocks',
+		'cordwp/update-block',
+		'cordwp/upload-media',
+		'cordwp/list-changes',
+		'cordwp/undo',
 	);
 
 	public static function register(): void {
@@ -36,8 +36,8 @@ final class Registry {
 		wp_register_ability_category(
 			self::CATEGORY,
 			array(
-				'label'       => __( 'TetherPress', 'tetherpress' ),
-				'description' => __( 'Site content and change history, with undo.', 'tetherpress' ),
+				'label'       => __( 'CordWP', 'cordwp' ),
+				'description' => __( 'Site content and change history, with undo.', 'cordwp' ),
 			)
 		);
 	}

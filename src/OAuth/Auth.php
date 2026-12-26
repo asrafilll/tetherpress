@@ -6,12 +6,12 @@
  * Only `/mcp/...` and `/wp-abilities/...` requests read Bearer tokens, so the
  * rest of the REST API and application-password auth are untouched.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\OAuth;
+namespace CordWP\OAuth;
 
 use WP_Error;
 use WP_REST_Request;
@@ -29,8 +29,8 @@ final class Auth {
 		add_filter( 'determine_current_user', array( self::class, 'determine_user' ), 30 );
 		add_filter( 'rest_authentication_errors', array( self::class, 'authentication_errors' ), 90 );
 		add_filter( 'rest_post_dispatch', array( self::class, 'challenge' ), 10, 3 );
-		add_filter( 'tetherpress_is_agent_request', array( self::class, 'is_agent_request' ) );
-		add_filter( 'tetherpress_audit_client', array( self::class, 'audit_client' ), 10, 1 );
+		add_filter( 'cordwp_is_agent_request', array( self::class, 'is_agent_request' ) );
+		add_filter( 'cordwp_audit_client', array( self::class, 'audit_client' ), 10, 1 );
 	}
 
 	/**
@@ -63,7 +63,7 @@ final class Auth {
 	 */
 	public static function authentication_errors( $result ) {
 		if ( self::$invalid && ! is_wp_error( $result ) ) {
-			return new WP_Error( 'invalid_token', __( 'The access token is invalid or expired.', 'tetherpress' ), array( 'status' => 401 ) );
+			return new WP_Error( 'invalid_token', __( 'The access token is invalid or expired.', 'cordwp' ), array( 'status' => 401 ) );
 		}
 		return $result;
 	}

@@ -1,44 +1,44 @@
 <?php
 /**
- * PHPUnit bootstrap: loads the WordPress test suite (wp-env tests environment) and TetherPress.
+ * PHPUnit bootstrap: loads the WordPress test suite (wp-env tests environment) and CordWP.
  *
  * Run: npx @wordpress/env@10 run tests-cli --env-cwd=wp-content/plugins/<dir> vendor/bin/phpunit
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-$tetherpress_tests_dir = getenv( 'WP_TESTS_DIR' );
-if ( ! $tetherpress_tests_dir ) {
-	$tetherpress_tests_dir = '/wordpress-phpunit';
+$cordwp_tests_dir = getenv( 'WP_TESTS_DIR' );
+if ( ! $cordwp_tests_dir ) {
+	$cordwp_tests_dir = '/wordpress-phpunit';
 }
 
-if ( ! file_exists( $tetherpress_tests_dir . '/includes/functions.php' ) ) {
-	echo "WordPress test suite not found in {$tetherpress_tests_dir}. Run the tests inside wp-env's tests-cli container." . PHP_EOL; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+if ( ! file_exists( $cordwp_tests_dir . '/includes/functions.php' ) ) {
+	echo "WordPress test suite not found in {$cordwp_tests_dir}. Run the tests inside wp-env's tests-cli container." . PHP_EOL; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	exit( 1 );
 }
 
 define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', dirname( __DIR__ ) . '/vendor/yoast/phpunit-polyfills' );
 
-require_once $tetherpress_tests_dir . '/includes/functions.php';
+require_once $cordwp_tests_dir . '/includes/functions.php';
 
 tests_add_filter(
 	'muplugins_loaded',
 	static function (): void {
-		require dirname( __DIR__ ) . '/tetherpress.php';
+		require dirname( __DIR__ ) . '/cordwp.php';
 	}
 );
 
 /*
  * Plugins the packs support. wp-env installs them in the tests environment only
  * (.wp-env.json, env.tests.plugins); they are loaded here like WooCommerce's own
- * test suite does. Set TETHERPRESS_TESTS_NO_PACK_PLUGINS=1 to run without them and
+ * test suite does. Set CORDWP_TESTS_NO_PACK_PLUGINS=1 to run without them and
  * check that every pack degrades gracefully.
  */
-define( 'TETHERPRESS_TESTS_PACK_PLUGINS', ! getenv( 'TETHERPRESS_TESTS_NO_PACK_PLUGINS' ) );
+define( 'CORDWP_TESTS_PACK_PLUGINS', ! getenv( 'CORDWP_TESTS_NO_PACK_PLUGINS' ) );
 tests_add_filter(
 	'muplugins_loaded',
 	static function (): void {
-		if ( ! TETHERPRESS_TESTS_PACK_PLUGINS ) {
+		if ( ! CORDWP_TESTS_PACK_PLUGINS ) {
 			return;
 		}
 		$plugins = array(
@@ -80,12 +80,12 @@ tests_add_filter(
 	'wp_abilities_api_init',
 	static function (): void {
 		$base = array(
-			'category'            => 'tetherpress',
+			'category'            => 'cordwp',
 			'permission_callback' => '__return_true',
 			'meta'                => array( 'show_in_rest' => true ),
 		);
 		wp_register_ability(
-			'tetherpress-test/fail',
+			'cordwp-test/fail',
 			$base + array(
 				'label'            => 'Fail',
 				'description'      => 'Always returns an error.',
@@ -93,7 +93,7 @@ tests_add_filter(
 			)
 		);
 		wp_register_ability(
-			'tetherpress-test/throw',
+			'cordwp-test/throw',
 			$base + array(
 				'label'            => 'Throw',
 				'description'      => 'Always throws.',
@@ -103,12 +103,12 @@ tests_add_filter(
 			)
 		);
 		wp_register_ability(
-			'tetherpress-test/outer',
+			'cordwp-test/outer',
 			$base + array(
 				'label'            => 'Outer',
 				'description'      => 'Calls the failing ability, then succeeds.',
 				'execute_callback' => static function () {
-					$inner = wp_get_ability( 'tetherpress-test/fail' );
+					$inner = wp_get_ability( 'cordwp-test/fail' );
 					$inner->execute();
 					return array( 'ok' => true );
 				},
@@ -117,7 +117,7 @@ tests_add_filter(
 	}
 );
 
-require $tetherpress_tests_dir . '/includes/bootstrap.php';
+require $cordwp_tests_dir . '/includes/bootstrap.php';
 require __DIR__ . '/TestCase.php';
 require __DIR__ . '/PackTestCase.php';
 require __DIR__ . '/FakePack.php';

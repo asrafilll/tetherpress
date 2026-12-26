@@ -22,7 +22,7 @@ function NoAccess() {
 			<ErrorState
 				message={ __(
 					'You don’t have permission to see this page. Ask a site administrator.',
-					'tetherpress'
+					'cordwp'
 				) }
 			/>
 		</Page>
@@ -72,7 +72,7 @@ function Routes() {
 	return (
 		<Page>
 			<ErrorState
-				message={ __( 'This page doesn’t exist.', 'tetherpress' ) }
+				message={ __( 'This page doesn’t exist.', 'cordwp' ) }
 			/>
 		</Page>
 	);

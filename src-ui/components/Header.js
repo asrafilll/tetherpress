@@ -37,8 +37,8 @@ export function StatusPill() {
 				aria-hidden="true"
 			/>
 			{ enabled
-				? __( 'AI access on', 'tetherpress' )
-				: __( 'AI access paused', 'tetherpress' ) }
+				? __( 'AI access on', 'cordwp' )
+				: __( 'AI access paused', 'cordwp' ) }
 		</span>
 	);
 }
@@ -48,19 +48,19 @@ export function Header() {
 	const user = boot().user || {};
 	const current = path.startsWith( '/health' ) ? '/' : section( path );
 	const tabs = [
-		{ to: '/', label: __( 'Home', 'tetherpress' ) },
-		{ to: '/activity', label: __( 'Activity', 'tetherpress' ) },
+		{ to: '/', label: __( 'Home', 'cordwp' ) },
+		{ to: '/activity', label: __( 'Activity', 'cordwp' ) },
 		user.isAdmin && {
 			to: '/abilities',
-			label: __( 'Abilities', 'tetherpress' ),
+			label: __( 'Abilities', 'cordwp' ),
 		},
 		user.isAdmin && {
 			to: '/apps',
-			label: __( 'Connected apps', 'tetherpress' ),
+			label: __( 'Connected apps', 'cordwp' ),
 		},
 		user.isAdmin && {
 			to: '/settings',
-			label: __( 'Settings', 'tetherpress' ),
+			label: __( 'Settings', 'cordwp' ),
 		},
 	].filter( Boolean );
 
@@ -69,13 +69,13 @@ export function Header() {
 			<div className="flex items-center gap-3">
 				<BrandMark />
 				<span className="font-display text-17 font-bold text-ink">
-					{ __( 'TetherPress', 'tetherpress' ) }
+					{ __( 'CordWP', 'cordwp' ) }
 				</span>
 				<span className="flex-1" />
 				<StatusPill />
 			</div>
 			<nav
-				aria-label={ __( 'TetherPress sections', 'tetherpress' ) }
+				aria-label={ __( 'CordWP sections', 'cordwp' ) }
 				className="-mb-px flex gap-7 overflow-x-auto"
 			>
 				{ tabs.map( ( t ) => {
@@ -86,7 +86,7 @@ export function Header() {
 							href={ href( t.to ) }
 							aria-current={ active ? 'page' : undefined }
 							className={ cn(
-								'tp-focus-inset whitespace-nowrap border-b-2 pb-2.5 text-14 transition-colors',
+								'cordwp-focus-inset whitespace-nowrap border-b-2 pb-2.5 text-14 transition-colors',
 								active
 									? 'border-accent font-semibold text-ink'
 									: 'border-transparent font-medium text-ink2 hover:text-ink'

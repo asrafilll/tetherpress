@@ -3,12 +3,12 @@
  * OAuth clients: dynamic registration (RFC 7591, public clients only) and
  * Client ID Metadata Documents (client_id is an https URL that describes the app).
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\OAuth;
+namespace CordWP\OAuth;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin tables named from $wpdb->prefix; values are always prepared.
 
@@ -30,45 +30,45 @@ final class Clients {
 	 * @return array<string, mixed>|WP_Error Registration response, or an error whose code is the OAuth error.
 	 */
 	public static function register( array $meta ) {
-		$ip_key = 'tp_oauth_reg_' . md5( Http::client_ip() . wp_salt( 'nonce' ) );
+		$ip_key = 'cordwp_oauth_reg_' . md5( Http::client_ip() . wp_salt( 'nonce' ) );
 		$count  = (int) get_transient( $ip_key );
 		if ( $count >= self::REGISTRATIONS_PER_IP_HOUR ) {
-			return new WP_Error( 'too_many_requests', __( 'Too many apps registered from this address. Try again in an hour.', 'tetherpress' ), array( 'status' => 429 ) );
+			return new WP_Error( 'too_many_requests', __( 'Too many apps registered from this address. Try again in an hour.', 'cordwp' ), array( 'status' => 429 ) );
 		}
 
 		$uris = $meta['redirect_uris'] ?? null;
 		if ( ! is_array( $uris ) || ! $uris || count( $uris ) > self::MAX_REDIRECT_URIS ) {
-			return new WP_Error( 'invalid_redirect_uri', __( 'redirect_uris must list 1 to 10 addresses.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'invalid_redirect_uri', __( 'redirect_uris must list 1 to 10 addresses.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		$uris = array_values( array_map( 'strval', $uris ) );
 		foreach ( $uris as $uri ) {
 			if ( ! self::valid_redirect_uri( $uri ) ) {
-				return new WP_Error( 'invalid_redirect_uri', __( 'Each redirect URI must be https, http on localhost, or an app scheme, without a #fragment.', 'tetherpress' ), array( 'status' => 400 ) );
+				return new WP_Error( 'invalid_redirect_uri', __( 'Each redirect URI must be https, http on localhost, or an app scheme, without a #fragment.', 'cordwp' ), array( 'status' => 400 ) );
 			}
 		}
 
 		$method = (string) ( $meta['token_endpoint_auth_method'] ?? 'none' );
 		if ( 'none' !== $method ) {
-			return new WP_Error( 'invalid_client_metadata', __( 'Only public clients are supported: token_endpoint_auth_method must be "none".', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'invalid_client_metadata', __( 'Only public clients are supported: token_endpoint_auth_method must be "none".', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		$grants = isset( $meta['grant_types'] ) && is_array( $meta['grant_types'] ) ? array_map( 'strval', $meta['grant_types'] ) : array( 'authorization_code', 'refresh_token' );
 		if ( array_diff( $grants, array( 'authorization_code', 'refresh_token' ) ) ) {
-			return new WP_Error( 'invalid_client_metadata', __( 'Supported grant types: authorization_code and refresh_token.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'invalid_client_metadata', __( 'Supported grant types: authorization_code and refresh_token.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		$types = isset( $meta['response_types'] ) && is_array( $meta['response_types'] ) ? array_map( 'strval', $meta['response_types'] ) : array( 'code' );
 		if ( array( 'code' ) !== array_values( array_unique( $types ) ) ) {
-			return new WP_Error( 'invalid_client_metadata', __( 'The only supported response type is "code".', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'invalid_client_metadata', __( 'The only supported response type is "code".', 'cordwp' ), array( 'status' => 400 ) );
 		}
 
 		global $wpdb;
 		if ( self::count_unused() >= self::MAX_UNUSED ) {
 			self::cleanup();
 			if ( self::count_unused() >= self::MAX_UNUSED ) {
-				return new WP_Error( 'too_many_requests', __( 'Too many apps are waiting to be approved on this site. Try again tomorrow.', 'tetherpress' ), array( 'status' => 429 ) );
+				return new WP_Error( 'too_many_requests', __( 'Too many apps are waiting to be approved on this site. Try again tomorrow.', 'cordwp' ), array( 'status' => 429 ) );
 			}
 		}
 
-		$client_id = 'tp_' . strtolower( wp_generate_password( 32, false, false ) );
+		$client_id = 'cordwp_' . strtolower( wp_generate_password( 32, false, false ) );
 		$name      = self::clean_name( (string) ( $meta['client_name'] ?? '' ) );
 		$row       = array(
 			'client_id'     => $client_id,
@@ -81,7 +81,7 @@ final class Clients {
 		);
 		$ok        = $wpdb->insert( Schema::clients(), $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( ! $ok ) {
-			return new WP_Error( 'server_error', __( 'Could not save the app.', 'tetherpress' ), array( 'status' => 500 ) );
+			return new WP_Error( 'server_error', __( 'Could not save the app.', 'cordwp' ), array( 'status' => 500 ) );
 		}
 		set_transient( $ip_key, $count + 1, HOUR_IN_SECONDS );
 
@@ -131,7 +131,7 @@ final class Clients {
 			return $name;
 		}
 		$host = (string) wp_parse_url( $client_id, PHP_URL_HOST );
-		return '' !== $host ? $host : __( 'AI app', 'tetherpress' );
+		return '' !== $host ? $host : __( 'AI app', 'cordwp' );
 	}
 
 	/**
@@ -217,7 +217,7 @@ final class Clients {
 		$uris = json_decode( (string) $row['redirect_uris'], true );
 		return array(
 			'client_id'     => (string) $row['client_id'],
-			'client_name'   => '' !== (string) $row['client_name'] ? (string) $row['client_name'] : __( 'AI app', 'tetherpress' ),
+			'client_name'   => '' !== (string) $row['client_name'] ? (string) $row['client_name'] : __( 'AI app', 'cordwp' ),
 			'redirect_uris' => is_array( $uris ) ? array_map( 'strval', $uris ) : array(),
 			'source'        => (string) $row['source'],
 			'client_uri'    => (string) $row['client_uri'],
@@ -237,7 +237,7 @@ final class Clients {
 			return null;
 		}
 
-		$cache_key = 'tp_oauth_cimd_' . md5( $url );
+		$cache_key = 'cordwp_oauth_cimd_' . md5( $url );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
 			return $cached ? $cached : null;

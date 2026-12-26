@@ -1,19 +1,19 @@
 <?php
 /**
- * The TetherPress MCP server: POST /wp-json/mcp/tetherpress
+ * The CordWP MCP server: POST /wp-json/mcp/cordwp
  *
  * Core abilities are exposed as direct tools (small, predictable tool list for any
  * model). Every other public ability on the site, including other plugins', is
  * reachable through mcp-adapter's discover / get-info / execute tools.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress;
+namespace CordWP;
 
-use TetherPress\Abilities\Registry;
+use CordWP\Abilities\Registry;
 use WP\MCP\Core\McpAdapter;
 use WP\MCP\Infrastructure\ErrorHandling\ErrorLogMcpErrorHandler;
 use WP\MCP\Infrastructure\Observability\NullMcpObservabilityHandler;
@@ -21,8 +21,8 @@ use WP\MCP\Transport\HttpTransport;
 
 final class Server {
 
-	public const ID    = 'tetherpress';
-	public const ROUTE = 'tetherpress';
+	public const ID    = 'cordwp';
+	public const ROUTE = 'cordwp';
 
 	public static function register(): void {
 		add_action( 'mcp_adapter_init', array( self::class, 'create' ) );
@@ -42,13 +42,13 @@ final class Server {
 			self::ID,
 			'mcp',
 			self::ROUTE,
-			'TetherPress',
+			'CordWP',
 			self::instructions(),
-			TETHERPRESS_VERSION,
+			CORDWP_VERSION,
 			array( HttpTransport::class ),
 			ErrorLogMcpErrorHandler::class,
 			NullMcpObservabilityHandler::class,
-			(array) apply_filters( 'tetherpress_server_tools', $tools )
+			(array) apply_filters( 'cordwp_server_tools', $tools )
 		);
 
 		if ( is_wp_error( $result ) ) {
@@ -59,10 +59,10 @@ final class Server {
 	/** Sent to the client as the MCP "instructions" at initialize. Short and model-agnostic. */
 	public static function instructions(): string {
 		return (string) apply_filters(
-			'tetherpress_instructions',
-			'WordPress site via TetherPress. Start with tetherpress-site-info. '
-			. 'Every write is recorded: writes return a change_id, tetherpress-list-changes shows history, tetherpress-undo reverts one. '
-			. 'Pass dry_run=true to preview a write. To change one block of a page, use tetherpress-get-blocks then tetherpress-update-block. '
+			'cordwp_instructions',
+			'WordPress site via CordWP. Start with cordwp-site-info. '
+			. 'Every write is recorded: writes return a change_id, cordwp-list-changes shows history, cordwp-undo reverts one. '
+			. 'Pass dry_run=true to preview a write. To change one block of a page, use cordwp-get-blocks then cordwp-update-block. '
 			. 'Media, categories and tags, menus, comments, site settings, users, plugins and themes, and tools from other plugins, are listed by mcp-adapter-discover-abilities.'
 		);
 	}

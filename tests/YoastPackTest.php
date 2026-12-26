@@ -2,15 +2,15 @@
 /**
  * Yoast SEO pack.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
 /**
  * @group packs
- * @covers \TetherPress\Packs\Yoast
- * @covers \TetherPress\Packs\MetaFields
+ * @covers \CordWP\Packs\Yoast
+ * @covers \CordWP\Packs\MetaFields
  */
 final class YoastPackTest extends PackTestCase {
 
@@ -26,7 +26,7 @@ final class YoastPackTest extends PackTestCase {
 		$img  = $this->image();
 		update_post_meta( $post, '_yoast_wpseo_linkdex', '75' );
 
-		$get = $this->run_ability( 'tetherpress/yoast-get-seo', array( 'id' => $post ) );
+		$get = $this->run_ability( 'cordwp/yoast-get-seo', array( 'id' => $post ) );
 		$this->assertSame( '', $get['seo']['title'] );
 		$this->assertNull( $get['seo']['noindex'] );
 		$this->assertSame( 'good', $get['seo_score']['rating'] );
@@ -44,12 +44,12 @@ final class YoastPackTest extends PackTestCase {
 			'twitter_title'    => 'Tw title',
 			'primary_category' => $cat,
 		);
-		$preview = $this->run_ability( 'tetherpress/yoast-update-seo', $input + array( 'dry_run' => true ) );
+		$preview = $this->run_ability( 'cordwp/yoast-update-seo', $input + array( 'dry_run' => true ) );
 		$this->assertTrue( $preview['dry_run'] );
 		$this->assertSame( 'A short description.', $preview['changed']['description']['after'] );
 		$this->assertSame( array(), $this->raw_meta( $post, '_yoast_wpseo_metadesc' ), 'dry run saved nothing' );
 
-		$result = $this->run_ability( 'tetherpress/yoast-update-seo', $input );
+		$result = $this->run_ability( 'cordwp/yoast-update-seo', $input );
 		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
 		$this->assertArrayHasKey( 'change_id', $result );
 		$this->assertSame( array( 'A short description.' ), $this->raw_meta( $post, '_yoast_wpseo_metadesc' ) );
@@ -60,7 +60,7 @@ final class YoastPackTest extends PackTestCase {
 		$this->assertTrue( $result['saved']['noindex'] );
 		$this->assertArrayNotHasKey( 'adjusted', $result );
 
-		$again = $this->run_ability( 'tetherpress/yoast-update-seo', $input );
+		$again = $this->run_ability( 'cordwp/yoast-update-seo', $input );
 		$this->assertSame( array(), $again['changed'], 'second identical call changes nothing' );
 
 		$undo = $this->undo( $result['change_id'] );
@@ -75,14 +75,14 @@ final class YoastPackTest extends PackTestCase {
 		$this->login( 'administrator' );
 		$post   = self::factory()->post->create();
 		$result = $this->run_ability(
-			'tetherpress/yoast-update-seo',
+			'cordwp/yoast-update-seo',
 			array(
 				'id'    => $post,
 				'title' => 'Mine',
 			)
 		);
 		update_post_meta( $post, '_yoast_wpseo_title', 'Someone else' );
-		$this->assertErrorCode( 'tetherpress_conflict', $this->undo( $result['change_id'] ) );
+		$this->assertErrorCode( 'cordwp_conflict', $this->undo( $result['change_id'] ) );
 		$this->assertSame( array( 'Someone else' ), $this->raw_meta( $post, '_yoast_wpseo_title' ) );
 	}
 
@@ -92,9 +92,9 @@ final class YoastPackTest extends PackTestCase {
 		$post = self::factory()->post->create();
 		$cat  = self::factory()->category->create();
 		$this->assertErrorCode(
-			'tetherpress_bad_url',
+			'cordwp_bad_url',
 			$this->run_ability(
-				'tetherpress/yoast-update-seo',
+				'cordwp/yoast-update-seo',
 				array(
 					'id'        => $post,
 					'canonical' => 'not a url',
@@ -102,9 +102,9 @@ final class YoastPackTest extends PackTestCase {
 			)
 		);
 		$this->assertErrorCode(
-			'tetherpress_bad_term',
+			'cordwp_bad_term',
 			$this->run_ability(
-				'tetherpress/yoast-update-seo',
+				'cordwp/yoast-update-seo',
 				array(
 					'id'               => $post,
 					'primary_category' => $cat,
@@ -112,9 +112,9 @@ final class YoastPackTest extends PackTestCase {
 			)
 		);
 		$this->assertErrorCode(
-			'tetherpress_bad_image',
+			'cordwp_bad_image',
 			$this->run_ability(
-				'tetherpress/yoast-update-seo',
+				'cordwp/yoast-update-seo',
 				array(
 					'id'          => $post,
 					'og_image_id' => $post,
@@ -129,13 +129,13 @@ final class YoastPackTest extends PackTestCase {
 		$this->need_plugin();
 		$post = self::factory()->post->create();
 		$this->login( 'subscriber' );
-		$this->assertWPError( $this->run_ability( 'tetherpress/yoast-get-seo', array( 'id' => $post ) ) );
+		$this->assertWPError( $this->run_ability( 'cordwp/yoast-get-seo', array( 'id' => $post ) ) );
 
 		// Authors edit their own posts, but Yoast keeps robots and canonical for editors and admins by default.
 		$author = $this->login( 'author' );
 		$own    = self::factory()->post->create( array( 'post_author' => $author ) );
 		$ok     = $this->run_ability(
-			'tetherpress/yoast-update-seo',
+			'cordwp/yoast-update-seo',
 			array(
 				'id'    => $own,
 				'title' => 'Fine',
@@ -143,28 +143,28 @@ final class YoastPackTest extends PackTestCase {
 		);
 		$this->assertArrayHasKey( 'change_id', $ok );
 		$this->assertErrorCode(
-			'tetherpress_forbidden',
+			'cordwp_forbidden',
 			$this->run_ability(
-				'tetherpress/yoast-update-seo',
+				'cordwp/yoast-update-seo',
 				array(
 					'id'      => $own,
 					'noindex' => true,
 				)
 			)
 		);
-		$this->assertWPError( $this->run_ability( 'tetherpress/yoast-update-site-settings', array( 'separator' => 'sc-pipe' ) ) );
+		$this->assertWPError( $this->run_ability( 'cordwp/yoast-update-site-settings', array( 'separator' => 'sc-pipe' ) ) );
 	}
 
 	public function test_site_separator_with_undo(): void {
 		$this->need_plugin();
 		$this->login( 'administrator' );
-		$site = $this->run_ability( 'tetherpress/yoast-get-site-settings' );
+		$site = $this->run_ability( 'cordwp/yoast-get-site-settings' );
 		$this->assertArrayHasKey( 'sc-pipe', $site['choices'] );
 		$old = $site['separator'];
 		$new = 'sc-pipe' === $old ? 'sc-dash' : 'sc-pipe';
 
-		$this->assertErrorCode( 'tetherpress_bad_value', $this->run_ability( 'tetherpress/yoast-update-site-settings', array( 'separator' => 'nope' ) ) );
-		$result = $this->run_ability( 'tetherpress/yoast-update-site-settings', array( 'separator' => $new ) );
+		$this->assertErrorCode( 'cordwp_bad_value', $this->run_ability( 'cordwp/yoast-update-site-settings', array( 'separator' => 'nope' ) ) );
+		$result = $this->run_ability( 'cordwp/yoast-update-site-settings', array( 'separator' => $new ) );
 		$this->assertSame( $new, $result['separator'] );
 		$this->assertSame( $new, \WPSEO_Options::get( 'separator' ) );
 		$undo = $this->undo( $result['change_id'] );

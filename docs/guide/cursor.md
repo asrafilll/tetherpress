@@ -2,15 +2,15 @@
 
 ## Connect with your site address
 
-1. In WordPress, go to **TetherPress → Connect an AI → Cursor** and copy your site's MCP address.
+1. In WordPress, go to **CordWP → Connect an AI → Cursor** and copy your site's MCP address.
 2. In Cursor, open **Cursor Settings** and go to the MCP section. Choose to add a new MCP server. Cursor opens its `mcp.json` file.
 3. Add your site:
 
    ```json
    {
      "mcpServers": {
-       "tetherpress": {
-         "url": "https://example.com/wp-json/mcp/tetherpress"
+       "cordwp": {
+         "url": "https://example.com/wp-json/mcp/cordwp"
        }
      }
    }
@@ -31,11 +31,11 @@ Create an application password first, see [Connect with a key](getting-started.m
 ```json
 {
   "mcpServers": {
-    "tetherpress": {
+    "cordwp": {
       "command": "npx",
       "args": ["-y", "@automattic/mcp-wordpress-remote@0.5"],
       "env": {
-        "WP_API_URL": "https://example.com/wp-json/mcp/tetherpress",
+        "WP_API_URL": "https://example.com/wp-json/mcp/cordwp",
         "WP_API_USERNAME": "your-username",
         "WP_API_PASSWORD": "xxxx xxxx xxxx xxxx xxxx xxxx"
       }

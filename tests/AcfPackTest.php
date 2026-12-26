@@ -2,16 +2,16 @@
 /**
  * ACF pack.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Packs\Acf;
+use CordWP\Packs\Acf;
 
 /**
  * @group packs
- * @covers \TetherPress\Packs\Acf
+ * @covers \CordWP\Packs\Acf
  */
 final class AcfPackTest extends PackTestCase {
 
@@ -21,7 +21,7 @@ final class AcfPackTest extends PackTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		if ( ! TETHERPRESS_TESTS_PACK_PLUGINS || ! function_exists( 'acf_add_local_field_group' ) ) {
+		if ( ! CORDWP_TESTS_PACK_PLUGINS || ! function_exists( 'acf_add_local_field_group' ) ) {
 			return;
 		}
 		acf_add_local_field_group(
@@ -118,14 +118,14 @@ final class AcfPackTest extends PackTestCase {
 		$post = self::factory()->post->create();
 		update_field( 'field_tp_box', array( 'field_tp_box_note' => 'inside' ), $post );
 
-		$list   = $this->run_ability( 'tetherpress/acf-list-fields', array( 'post_type' => 'post' ) );
+		$list   = $this->run_ability( 'cordwp/acf-list-fields', array( 'post_type' => 'post' ) );
 		$fields = array_column( $list['groups'][0]['fields'], null, 'name' );
 		$this->assertSame( 'number', $fields['rating']['type'] );
 		$this->assertSame( array( 'red' => 'Red', 'blue' => 'Blue' ), $fields['color']['choices'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		$this->assertFalse( $fields['box']['writable'] );
 
 		$get = $this->run_ability(
-			'tetherpress/acf-get-fields',
+			'cordwp/acf-get-fields',
 			array(
 				'id'     => $post,
 				'fields' => array( 'box' ),
@@ -133,9 +133,9 @@ final class AcfPackTest extends PackTestCase {
 		);
 		$this->assertSame( array( 'note' => 'inside' ), $get['values']->box['value'] );
 		$this->assertErrorCode(
-			'tetherpress_unknown_field',
+			'cordwp_unknown_field',
 			$this->run_ability(
-				'tetherpress/acf-get-fields',
+				'cordwp/acf-get-fields',
 				array(
 					'id'     => $post,
 					'fields' => array( 'nope' ),
@@ -163,7 +163,7 @@ final class AcfPackTest extends PackTestCase {
 			'day'            => '2026-12-31',
 		);
 		$result = $this->run_ability(
-			'tetherpress/acf-update-fields',
+			'cordwp/acf-update-fields',
 			array(
 				'id'     => $post,
 				'values' => $values,
@@ -194,7 +194,7 @@ final class AcfPackTest extends PackTestCase {
 		$this->assertErrorCode(
 			$code,
 			$this->run_ability(
-				'tetherpress/acf-update-fields',
+				'cordwp/acf-update-fields',
 				array(
 					'id'     => $post,
 					'values' => array( $field => $value ),
@@ -206,17 +206,17 @@ final class AcfPackTest extends PackTestCase {
 	/** @return array<string, array{0: string, 1: mixed, 2: string}> */
 	public function bad_values(): array {
 		return array(
-			'text too long'     => array( 'subtitle', str_repeat( 'x', 21 ), 'tetherpress_bad_value' ),
-			'not a number'      => array( 'rating', 'ten', 'tetherpress_bad_value' ),
-			'above max'         => array( 'rating', 11, 'tetherpress_bad_value' ),
-			'unknown choice'    => array( 'color', 'green', 'tetherpress_bad_value' ),
-			'not a boolean'     => array( 'featured', 'yes', 'tetherpress_bad_value' ),
-			'not an image'      => array( 'photo', 999999, 'tetherpress_bad_image' ),
-			'bad url'           => array( 'site', 'nope', 'tetherpress_bad_url' ),
-			'bad email'         => array( 'contact', 'nope', 'tetherpress_bad_value' ),
-			'bad date'          => array( 'day', '2026-02-30', 'tetherpress_bad_value' ),
-			'group not written' => array( 'box', array( 'note' => 'x' ), 'tetherpress_not_supported' ),
-			'unknown field'     => array( 'nope', 'x', 'tetherpress_unknown_field' ),
+			'text too long'     => array( 'subtitle', str_repeat( 'x', 21 ), 'cordwp_bad_value' ),
+			'not a number'      => array( 'rating', 'ten', 'cordwp_bad_value' ),
+			'above max'         => array( 'rating', 11, 'cordwp_bad_value' ),
+			'unknown choice'    => array( 'color', 'green', 'cordwp_bad_value' ),
+			'not a boolean'     => array( 'featured', 'yes', 'cordwp_bad_value' ),
+			'not an image'      => array( 'photo', 999999, 'cordwp_bad_image' ),
+			'bad url'           => array( 'site', 'nope', 'cordwp_bad_url' ),
+			'bad email'         => array( 'contact', 'nope', 'cordwp_bad_value' ),
+			'bad date'          => array( 'day', '2026-02-30', 'cordwp_bad_value' ),
+			'group not written' => array( 'box', array( 'note' => 'x' ), 'cordwp_not_supported' ),
+			'unknown field'     => array( 'nope', 'x', 'cordwp_unknown_field' ),
 		);
 	}
 
@@ -228,7 +228,7 @@ final class AcfPackTest extends PackTestCase {
 		$this->login( 'author' );
 		$this->assertWPError(
 			$this->run_ability(
-				'tetherpress/acf-update-fields',
+				'cordwp/acf-update-fields',
 				array(
 					'id'     => $post,
 					'values' => array( 'subtitle' => 'x' ),

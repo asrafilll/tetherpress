@@ -1,6 +1,6 @@
 # Connect Claude
 
-TetherPress works with Claude on the web, the desktop app, the phone apps and Claude Code.
+CordWP works with Claude on the web, the desktop app, the phone apps and Claude Code.
 
 ## Claude on the web, desktop and phone
 
@@ -8,7 +8,7 @@ You add your site once on claude.ai. The desktop and phone apps then pick it up 
 
 ### The quick way: Add to Claude
 
-1. In WordPress, go to **TetherPress → Connect an AI → Claude**.
+1. In WordPress, go to **CordWP → Connect an AI → Claude**.
 2. Press **Add to Claude**. Claude opens in a new tab with your site's name and address already filled in.
 3. Check the details and press **Add**.
 4. Claude opens a page on your site. Check that it shows your name, then press **Allow**.
@@ -22,7 +22,7 @@ The Connect screen shows "Connected" as soon as Claude is in.
 3. Give it a name, for example your site's name, and paste your site's MCP address:
 
    ```
-   https://example.com/wp-json/mcp/tetherpress
+   https://example.com/wp-json/mcp/cordwp
    ```
 
 4. Press **Add**, then **Connect**. Claude opens a page on your site. Check your name and press **Allow**.
@@ -42,10 +42,10 @@ On your phone, open the Claude app signed in to the same account. The connector 
 Add your site with one command in your terminal:
 
 ```sh
-claude mcp add --transport http tetherpress https://example.com/wp-json/mcp/tetherpress
+claude mcp add --transport http cordwp https://example.com/wp-json/mcp/cordwp
 ```
 
-Then start Claude Code, type `/mcp`, pick `tetherpress` and choose to authenticate. Your browser opens a page on your site; press **Allow**.
+Then start Claude Code, type `/mcp`, pick `cordwp` and choose to authenticate. Your browser opens a page on your site; press **Allow**.
 
 Add `--scope user` to the command to use the site in every project, not only the current folder.
 
@@ -58,8 +58,8 @@ Use this if sign-in does not work for you. First create an application password,
 **Claude Code:**
 
 ```sh
-claude mcp add tetherpress \
-  --env WP_API_URL=https://example.com/wp-json/mcp/tetherpress \
+claude mcp add cordwp \
+  --env WP_API_URL=https://example.com/wp-json/mcp/cordwp \
   --env WP_API_USERNAME=your-username \
   --env "WP_API_PASSWORD=xxxx xxxx xxxx xxxx xxxx xxxx" \
   -- npx -y @automattic/mcp-wordpress-remote@0.5
@@ -74,7 +74,7 @@ claude mcp add tetherpress \
       "command": "npx",
       "args": ["-y", "@automattic/mcp-wordpress-remote@0.5"],
       "env": {
-        "WP_API_URL": "https://example.com/wp-json/mcp/tetherpress",
+        "WP_API_URL": "https://example.com/wp-json/mcp/cordwp",
         "WP_API_USERNAME": "your-username",
         "WP_API_PASSWORD": "xxxx xxxx xxxx xxxx xxxx xxxx"
       }
@@ -87,4 +87,4 @@ Save the file and restart the desktop app. This setup only works in the desktop 
 
 ## Not working?
 
-See [Troubleshooting](troubleshooting.md), or run the Health check from the TetherPress Home screen.
+See [Troubleshooting](troubleshooting.md), or run the Health check from the CordWP Home screen.

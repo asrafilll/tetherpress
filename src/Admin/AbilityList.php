@@ -1,25 +1,25 @@
 <?php
 /**
  * Every registered ability, grouped by the plugin (category) that added it,
- * with its on/off state. Off switches live in tetherpress_disabled_abilities.
+ * with its on/off state. Off switches live in cordwp_disabled_abilities.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Admin;
+namespace CordWP\Admin;
 
-use TetherPress\Gate;
-use TetherPress\Packs\Packs;
-use TetherPress\Settings;
+use CordWP\Gate;
+use CordWP\Packs\Packs;
+use CordWP\Settings;
 
 final class AbilityList {
 
-	private const KNOWN = 'tetherpress_known_abilities';
+	private const KNOWN = 'cordwp_known_abilities';
 
 	/**
-	 * TetherPress's own abilities, split by what they work on so the list stays short.
+	 * CordWP's own abilities, split by what they work on so the list stays short.
 	 * Area => [ability name suffixes]. Abilities not listed land in "More tools".
 	 */
 	private const AREAS = array(
@@ -53,8 +53,8 @@ final class AbilityList {
 			}
 			$cat   = (string) $ability->get_category();
 			$group = '' !== $cat ? $cat : (string) strstr( $name . '/', '/', true );
-			if ( 'tetherpress' === $group ) {
-				$group = 'tetherpress:' . self::area( $name );
+			if ( 'cordwp' === $group ) {
+				$group = 'cordwp:' . self::area( $name );
 			}
 			$out[] = array(
 				'name'        => $name,
@@ -106,8 +106,8 @@ final class AbilityList {
 		unset( $group );
 
 		$groups = array_values( $groups );
-		// TetherPress areas first, in the order of AREAS; then other plugins by name.
-		$rank = array_flip( array_map( static fn( $a ) => 'tetherpress:' . $a, array_merge( array_keys( self::AREAS ), array( 'other' ) ) ) );
+		// CordWP areas first, in the order of AREAS; then other plugins by name.
+		$rank = array_flip( array_map( static fn( $a ) => 'cordwp:' . $a, array_merge( array_keys( self::AREAS ), array( 'other' ) ) ) );
 		usort(
 			$groups,
 			static function ( $x, $y ) use ( $rank ) {
@@ -128,9 +128,9 @@ final class AbilityList {
 		);
 	}
 
-	/** Area of a TetherPress ability, like "posts" or "menus". */
+	/** Area of a CordWP ability, like "posts" or "menus". */
 	private static function area( string $name ): string {
-		$short = substr( $name, strlen( 'tetherpress/' ) );
+		$short = substr( $name, strlen( 'cordwp/' ) );
 		foreach ( self::AREAS as $area => $names ) {
 			if ( in_array( $short, $names, true ) ) {
 				return $area;
@@ -139,87 +139,87 @@ final class AbilityList {
 		return 'other';
 	}
 
-	/** Plain-English label for a TetherPress ability on this screen; other plugins' labels stay as they wrote them. */
+	/** Plain-English label for a CordWP ability on this screen; other plugins' labels stay as they wrote them. */
 	public static function label( string $name, string $fallback ): string {
 		$labels = array(
-			'tetherpress/list-posts'         => __( 'Find posts and pages', 'tetherpress' ),
-			'tetherpress/get-post'           => __( 'Read a post or page', 'tetherpress' ),
-			'tetherpress/create-post'        => __( 'Create posts and pages', 'tetherpress' ),
-			'tetherpress/update-post'        => __( 'Edit posts and pages', 'tetherpress' ),
-			'tetherpress/delete-post'        => __( 'Delete posts and pages', 'tetherpress' ),
-			'tetherpress/get-blocks'         => __( 'Read the blocks on a page', 'tetherpress' ),
-			'tetherpress/update-block'       => __( 'Edit one block on a page', 'tetherpress' ),
-			'tetherpress/list-block-types'   => __( 'See which blocks are available', 'tetherpress' ),
-			'tetherpress/list-media'         => __( 'Find images and files', 'tetherpress' ),
-			'tetherpress/get-media'          => __( 'Read image and file details', 'tetherpress' ),
-			'tetherpress/upload-media'       => __( 'Add images and files from a link', 'tetherpress' ),
-			'tetherpress/update-media'       => __( 'Edit image details and alt text', 'tetherpress' ),
-			'tetherpress/delete-media'       => __( 'Delete images and files', 'tetherpress' ),
-			'tetherpress/list-terms'         => __( 'Read categories and tags', 'tetherpress' ),
-			'tetherpress/create-term'        => __( 'Create categories and tags', 'tetherpress' ),
-			'tetherpress/update-term'        => __( 'Edit categories and tags', 'tetherpress' ),
-			'tetherpress/delete-term'        => __( 'Delete categories and tags', 'tetherpress' ),
-			'tetherpress/assign-terms'       => __( 'Put posts in categories and tags', 'tetherpress' ),
-			'tetherpress/list-menus'         => __( 'Read menus', 'tetherpress' ),
-			'tetherpress/list-menu-items'    => __( 'Read the links in a menu', 'tetherpress' ),
-			'tetherpress/add-menu-item'      => __( 'Add links to menus', 'tetherpress' ),
-			'tetherpress/update-menu-item'   => __( 'Edit menu links', 'tetherpress' ),
-			'tetherpress/delete-menu-item'   => __( 'Remove menu links', 'tetherpress' ),
-			'tetherpress/reorder-menu-items' => __( 'Reorder menu links', 'tetherpress' ),
-			'tetherpress/list-comments'      => __( 'Read comments', 'tetherpress' ),
-			'tetherpress/moderate-comments'  => __( 'Approve, spam or trash comments', 'tetherpress' ),
-			'tetherpress/reply-to-comment'   => __( 'Reply to comments', 'tetherpress' ),
-			'tetherpress/update-comment'     => __( 'Edit comments', 'tetherpress' ),
-			'tetherpress/site-info'          => __( 'Read basic site info', 'tetherpress' ),
-			'tetherpress/get-options'        => __( 'Read site settings', 'tetherpress' ),
-			'tetherpress/update-options'     => __( 'Change site settings', 'tetherpress' ),
-			'tetherpress/list-users'         => __( 'See who has an account', 'tetherpress' ),
-			'tetherpress/get-user'           => __( 'Read a user’s profile', 'tetherpress' ),
-			'tetherpress/list-plugins'       => __( 'See installed plugins', 'tetherpress' ),
-			'tetherpress/activate-plugin'    => __( 'Turn plugins on', 'tetherpress' ),
-			'tetherpress/deactivate-plugin'  => __( 'Turn plugins off', 'tetherpress' ),
-			'tetherpress/list-themes'        => __( 'See installed themes', 'tetherpress' ),
-			'tetherpress/switch-theme'       => __( 'Switch the theme', 'tetherpress' ),
-			'tetherpress/list-changes'       => __( 'Read the change history', 'tetherpress' ),
-			'tetherpress/undo'               => __( 'Undo changes', 'tetherpress' ),
+			'cordwp/list-posts'         => __( 'Find posts and pages', 'cordwp' ),
+			'cordwp/get-post'           => __( 'Read a post or page', 'cordwp' ),
+			'cordwp/create-post'        => __( 'Create posts and pages', 'cordwp' ),
+			'cordwp/update-post'        => __( 'Edit posts and pages', 'cordwp' ),
+			'cordwp/delete-post'        => __( 'Delete posts and pages', 'cordwp' ),
+			'cordwp/get-blocks'         => __( 'Read the blocks on a page', 'cordwp' ),
+			'cordwp/update-block'       => __( 'Edit one block on a page', 'cordwp' ),
+			'cordwp/list-block-types'   => __( 'See which blocks are available', 'cordwp' ),
+			'cordwp/list-media'         => __( 'Find images and files', 'cordwp' ),
+			'cordwp/get-media'          => __( 'Read image and file details', 'cordwp' ),
+			'cordwp/upload-media'       => __( 'Add images and files from a link', 'cordwp' ),
+			'cordwp/update-media'       => __( 'Edit image details and alt text', 'cordwp' ),
+			'cordwp/delete-media'       => __( 'Delete images and files', 'cordwp' ),
+			'cordwp/list-terms'         => __( 'Read categories and tags', 'cordwp' ),
+			'cordwp/create-term'        => __( 'Create categories and tags', 'cordwp' ),
+			'cordwp/update-term'        => __( 'Edit categories and tags', 'cordwp' ),
+			'cordwp/delete-term'        => __( 'Delete categories and tags', 'cordwp' ),
+			'cordwp/assign-terms'       => __( 'Put posts in categories and tags', 'cordwp' ),
+			'cordwp/list-menus'         => __( 'Read menus', 'cordwp' ),
+			'cordwp/list-menu-items'    => __( 'Read the links in a menu', 'cordwp' ),
+			'cordwp/add-menu-item'      => __( 'Add links to menus', 'cordwp' ),
+			'cordwp/update-menu-item'   => __( 'Edit menu links', 'cordwp' ),
+			'cordwp/delete-menu-item'   => __( 'Remove menu links', 'cordwp' ),
+			'cordwp/reorder-menu-items' => __( 'Reorder menu links', 'cordwp' ),
+			'cordwp/list-comments'      => __( 'Read comments', 'cordwp' ),
+			'cordwp/moderate-comments'  => __( 'Approve, spam or trash comments', 'cordwp' ),
+			'cordwp/reply-to-comment'   => __( 'Reply to comments', 'cordwp' ),
+			'cordwp/update-comment'     => __( 'Edit comments', 'cordwp' ),
+			'cordwp/site-info'          => __( 'Read basic site info', 'cordwp' ),
+			'cordwp/get-options'        => __( 'Read site settings', 'cordwp' ),
+			'cordwp/update-options'     => __( 'Change site settings', 'cordwp' ),
+			'cordwp/list-users'         => __( 'See who has an account', 'cordwp' ),
+			'cordwp/get-user'           => __( 'Read a user’s profile', 'cordwp' ),
+			'cordwp/list-plugins'       => __( 'See installed plugins', 'cordwp' ),
+			'cordwp/activate-plugin'    => __( 'Turn plugins on', 'cordwp' ),
+			'cordwp/deactivate-plugin'  => __( 'Turn plugins off', 'cordwp' ),
+			'cordwp/list-themes'        => __( 'See installed themes', 'cordwp' ),
+			'cordwp/switch-theme'       => __( 'Switch the theme', 'cordwp' ),
+			'cordwp/list-changes'       => __( 'Read the change history', 'cordwp' ),
+			'cordwp/undo'               => __( 'Undo changes', 'cordwp' ),
 			// Built into WordPress 6.9 (category "site" and "user").
-			'core/get-site-info'             => __( 'Read the site’s name, address and language', 'tetherpress' ),
-			'core/get-environment-info'      => __( 'Read the server setup (PHP and database versions)', 'tetherpress' ),
-			'core/get-user-info'             => __( 'Read who the app is signed in as', 'tetherpress' ),
+			'core/get-site-info'        => __( 'Read the site’s name, address and language', 'cordwp' ),
+			'core/get-environment-info' => __( 'Read the server setup (PHP and database versions)', 'cordwp' ),
+			'core/get-user-info'        => __( 'Read who the app is signed in as', 'cordwp' ),
 		);
 		return $labels[ $name ] ?? $fallback;
 	}
 
 	/**
-	 * Name and description of a TetherPress area group.
+	 * Name and description of a CordWP area group.
 	 *
 	 * @return array{0: string, 1: string}
 	 */
 	private static function area_info( string $area ): array {
 		$areas = array(
-			'posts'      => array( __( 'Posts and pages', 'tetherpress' ), __( 'Write, edit and tidy your content', 'tetherpress' ) ),
-			'blocks'     => array( __( 'Blocks', 'tetherpress' ), __( 'Single blocks inside a post or page', 'tetherpress' ) ),
-			'media'      => array( __( 'Media', 'tetherpress' ), __( 'Images and files in the Media Library', 'tetherpress' ) ),
-			'terms'      => array( __( 'Categories and tags', 'tetherpress' ), __( 'How your posts are grouped', 'tetherpress' ) ),
-			'menus'      => array( __( 'Menus', 'tetherpress' ), __( 'The links in your site’s menus', 'tetherpress' ) ),
-			'comments'   => array( __( 'Comments', 'tetherpress' ), __( 'What visitors write under your posts', 'tetherpress' ) ),
-			'settings'   => array( __( 'Site settings', 'tetherpress' ), __( 'Site title, tagline and other settings', 'tetherpress' ) ),
-			'users'      => array( __( 'Users', 'tetherpress' ), __( 'People with an account (read only)', 'tetherpress' ) ),
-			'extensions' => array( __( 'Plugins and themes', 'tetherpress' ), __( 'Turn plugins on or off and switch themes', 'tetherpress' ) ),
-			'history'    => array( __( 'History and undo', 'tetherpress' ), __( 'What AI apps changed, and taking it back', 'tetherpress' ) ),
+			'posts'      => array( __( 'Posts and pages', 'cordwp' ), __( 'Write, edit and tidy your content', 'cordwp' ) ),
+			'blocks'     => array( __( 'Blocks', 'cordwp' ), __( 'Single blocks inside a post or page', 'cordwp' ) ),
+			'media'      => array( __( 'Media', 'cordwp' ), __( 'Images and files in the Media Library', 'cordwp' ) ),
+			'terms'      => array( __( 'Categories and tags', 'cordwp' ), __( 'How your posts are grouped', 'cordwp' ) ),
+			'menus'      => array( __( 'Menus', 'cordwp' ), __( 'The links in your site’s menus', 'cordwp' ) ),
+			'comments'   => array( __( 'Comments', 'cordwp' ), __( 'What visitors write under your posts', 'cordwp' ) ),
+			'settings'   => array( __( 'Site settings', 'cordwp' ), __( 'Site title, tagline and other settings', 'cordwp' ) ),
+			'users'      => array( __( 'Users', 'cordwp' ), __( 'People with an account (read only)', 'cordwp' ) ),
+			'extensions' => array( __( 'Plugins and themes', 'cordwp' ), __( 'Turn plugins on or off and switch themes', 'cordwp' ) ),
+			'history'    => array( __( 'History and undo', 'cordwp' ), __( 'What AI apps changed, and taking it back', 'cordwp' ) ),
 		);
-		return $areas[ $area ] ?? array( __( 'More TetherPress tools', 'tetherpress' ), '' );
+		return $areas[ $area ] ?? array( __( 'More CordWP tools', 'cordwp' ), '' );
 	}
 
 	/** @return array<string, mixed> */
 	private static function group_info( string $slug, string $sample ): array {
-		if ( str_starts_with( $slug, 'tetherpress:' ) ) {
-			list( $name, $desc ) = self::area_info( substr( $slug, strlen( 'tetherpress:' ) ) );
+		if ( str_starts_with( $slug, 'cordwp:' ) ) {
+			list( $name, $desc ) = self::area_info( substr( $slug, strlen( 'cordwp:' ) ) );
 			return array(
 				'id'          => $slug,
 				'name'        => $name,
 				'description' => $desc,
-				'provider'    => 'TetherPress',
+				'provider'    => 'CordWP',
 				'letter'      => strtoupper( function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 1 ) : substr( $name, 0, 1 ) ),
 				'color'       => '#5B5BF0',
 				'abilities'   => array(),
@@ -228,7 +228,7 @@ final class AbilityList {
 		$name = '';
 		$desc = '';
 		$pack = '';
-		// A TetherPress pack: show the plugin's name ("Yoast SEO"), not the category label.
+		// A CordWP pack: show the plugin's name ("Yoast SEO"), not the category label.
 		if ( str_starts_with( $slug, Packs::CATEGORY_PREFIX ) ) {
 			$packs = Packs::all();
 			$id    = substr( $slug, strlen( Packs::CATEGORY_PREFIX ) );
@@ -240,8 +240,8 @@ final class AbilityList {
 		}
 		// WordPress's own categories describe themselves for developers; say it plainly.
 		$core = array(
-			'site' => array( __( 'WordPress site info', 'tetherpress' ), __( 'Built into WordPress: the site’s name, address and setup', 'tetherpress' ) ),
-			'user' => array( __( 'Your WordPress account', 'tetherpress' ), __( 'Built into WordPress: who the app is signed in as', 'tetherpress' ) ),
+			'site' => array( __( 'WordPress site info', 'cordwp' ), __( 'Built into WordPress: the site’s name, address and setup', 'cordwp' ) ),
+			'user' => array( __( 'Your WordPress account', 'cordwp' ), __( 'Built into WordPress: who the app is signed in as', 'cordwp' ) ),
 		);
 		if ( '' === $name && isset( $core[ $slug ] ) && str_starts_with( $sample, 'core/' ) ) {
 			list( $name, $desc ) = $core[ $slug ];
@@ -293,7 +293,7 @@ final class AbilityList {
 				$by_group[ $a['group'] ][] = $a;
 			}
 		}
-		// One notice per plugin: TetherPress's own areas count as one plugin.
+		// One notice per plugin: CordWP's own areas count as one plugin.
 		$out = array();
 		foreach ( $groups as $g ) {
 			if ( empty( $by_group[ $g['id'] ] ) ) {
@@ -342,6 +342,6 @@ final class AbilityList {
 
 		$disabled = Settings::disabled_abilities();
 		$disabled = $enabled ? array_diff( $disabled, $targets ) : array_unique( array_merge( $disabled, $targets ) );
-		update_option( 'tetherpress_disabled_abilities', array_values( $disabled ) );
+		update_option( 'cordwp_disabled_abilities', array_values( $disabled ) );
 	}
 }

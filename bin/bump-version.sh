@@ -3,7 +3,7 @@
 #
 # Usage: bin/bump-version.sh 1.2.3
 #
-# Updates: plugin header Version and TETHERPRESS_VERSION (tetherpress.php),
+# Updates: plugin header Version and CORDWP_VERSION (cordwp.php),
 # readme.txt Stable tag, _doing_it_wrong() version strings in src/, package.json
 # "version" (if present), and CHANGELOG.md (Unreleased becomes the new version,
 # with a fresh empty Unreleased section above it). Prints any other place that
@@ -16,8 +16,8 @@ if ! [[ "$NEW" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
 	echo "Usage: $0 X.Y.Z" >&2
 	exit 1
 fi
-OLD=$(sed -n 's/^[ *]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' tetherpress.php | head -1)
-[ -n "$OLD" ] || { echo "Could not read the current Version from tetherpress.php" >&2; exit 1; }
+OLD=$(sed -n 's/^[ *]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' cordwp.php | head -1)
+[ -n "$OLD" ] || { echo "Could not read the current Version from cordwp.php" >&2; exit 1; }
 TODAY=$(date -u +%Y-%m-%d)
 echo "Bumping $OLD -> $NEW"
 
@@ -38,8 +38,8 @@ def edit(path, fn):
         print(f"  updated {path}")
 
 # Plugin header and constant.
-edit("tetherpress.php", lambda s: re.sub(
-    r"(define\(\s*'TETHERPRESS_VERSION',\s*')[^']*(')", rf"\g<1>{new}\g<2>",
+edit("cordwp.php", lambda s: re.sub(
+    r"(define\(\s*'CORDWP_VERSION',\s*')[^']*(')", rf"\g<1>{new}\g<2>",
     re.sub(r"^(\s*\*\s*Version:\s*)\S+", rf"\g<1>{new}", s, count=1, flags=re.M)))
 
 # readme.txt Stable tag.

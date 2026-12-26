@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Start with the Health check: open **TetherPress → Home** and run it. It tests the problems below and fixes most of them for you. If it does not solve the problem, find your case here.
+Start with the Health check: open **CordWP → Home** and run it. It tests the problems below and fixes most of them for you. If it does not solve the problem, find your case here.
 
 ## "Unauthorized" or "not allowed" when using a key
 
@@ -39,21 +39,21 @@ Claude on the web or phone and ChatGPT run on their own servers. They cannot rea
 
 **Your server does not use the WordPress rules.** On Apache, check that `.htaccess` exists and that the host allows it. On Nginx, ask your host to send unknown addresses to WordPress (`try_files $uri $uri/ /index.php?$args;`).
 
-**A plugin turns off the REST API.** Some plugins block `/wp-json/` for everyone or for logged-out visitors. TetherPress needs `/wp-json/mcp/tetherpress` to be reachable. Allow it in that plugin's settings.
+**A plugin turns off the REST API.** Some plugins block `/wp-json/` for everyone or for logged-out visitors. CordWP needs `/wp-json/mcp/cordwp` to be reachable. Allow it in that plugin's settings.
 
 ## Caching or a CDN blocks /wp-json/
 
 Page caches and CDNs (such as Cloudflare) can cache or block requests that AI apps send.
 
 - Exclude `/wp-json/` from page caching in your caching plugin and at your CDN.
-- Settings that challenge visitors, such as "I'm under attack" modes, bot protection or "block AI bots", can block AI apps too. Add a rule that skips them for `/wp-json/mcp/tetherpress` and for the sign-in addresses the Health check lists.
+- Settings that challenge visitors, such as "I'm under attack" modes, bot protection or "block AI bots", can block AI apps too. Add a rule that skips them for `/wp-json/mcp/cordwp` and for the sign-in addresses the Health check lists.
 - After changing these settings, purge the cache and run the Health check again.
 
 ## A firewall (WAF) blocks requests
 
 Web application firewalls, at your host (for example ModSecurity) or in a plugin, sometimes block requests that contain HTML or code, which is normal for page content. You may see errors such as 403 Forbidden or 406 Not Acceptable only for some changes.
 
-- Check the firewall's log for blocked requests to `/wp-json/mcp/tetherpress`.
+- Check the firewall's log for blocked requests to `/wp-json/mcp/cordwp`.
 - Allow that address in the firewall, or ask your host to.
 - Wordfence's firewall has a learning mode that can help it accept these requests.
 
@@ -61,7 +61,7 @@ Web application firewalls, at your host (for example ModSecurity) or in a plugin
 
 - Make sure you are logged in to WordPress in the same browser, or log in when asked.
 - Some servers or security rules block addresses that start with `/.well-known/`. The Health check tests these; ask your host to let them through to WordPress.
-- Check that your user role is allowed to connect apps under **TetherPress → Settings → Who can connect AI apps**.
+- Check that your user role is allowed to connect apps under **CordWP → Settings → Who can connect AI apps**.
 
 ## The app says AI access is paused or an ability is turned off
 
@@ -69,10 +69,10 @@ An administrator switched it off. See [Turning things off](turning-things-off.md
 
 ## See why a call failed: the developer log
 
-Activity shows every failed call with a short reason. When you or a developer need more detail, turn on **TetherPress → Settings → Advanced → Developer log**. From then on, every failed or refused call writes one line to the PHP error log, for example:
+Activity shows every failed call with a short reason. When you or a developer need more detail, turn on **CordWP → Settings → Advanced → Developer log**. From then on, every failed or refused call writes one line to the PHP error log, for example:
 
 ```
-[TetherPress] failed tetherpress/update-post | user 3 (dewi) | app Claude | No post with id 999. … | input {"id":999,"title":"Spring menu"}
+[CordWP] failed cordwp/update-post | user 3 (dewi) | app Claude | No post with id 999. … | input {"id":999,"title":"Spring menu"}
 ```
 
 Passwords, tokens and keys are replaced with `[redacted]` before the line is written.

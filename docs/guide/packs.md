@@ -11,14 +11,14 @@ A pack turns on by itself when its plugin is active. You don't need to set anyth
 - **Slim SEO:** title, description, "hide from search engines" and canonical URL.
 - **Polylang:** see your languages, set the language of a page, link pages that are translations of each other, and start a translation. A new translation is a draft copy in the original language, ready for the app to translate.
 - **WooCommerce:** list, create and edit simple products (name, prices, sale price, SKU, stock, status, descriptions, categories and images). Read orders, change an order's status and add order notes.
-- **Advanced Custom Fields (ACF):** see which custom fields a page has, read their values and change them. TetherPress checks each value first, for example that a number field gets a number.
+- **Advanced Custom Fields (ACF):** see which custom fields a page has, read their values and change them. CordWP checks each value first, for example that a number field gets a number.
 - **Kadence Blocks:** find Kadence blocks on a page, read their settings and change them. The rest of the page stays exactly as it was.
 
 ## Undo works here too
 
-Every change a pack makes is saved in the history first, like any other change. You can undo it from **TetherPress → Activity**, or ask the app to undo it.
+Every change a pack makes is saved in the history first, like any other change. You can undo it from **CordWP → Activity**, or ask the app to undo it.
 
-If someone changed the same thing after the app did, TetherPress asks before it undoes anything.
+If someone changed the same thing after the app did, CordWP asks before it undoes anything.
 
 Some things can't be taken back:
 
@@ -33,7 +33,7 @@ People who can manage WooCommerce see the customer's email and phone number. Oth
 
 ## Turning a pack off
 
-Go to **TetherPress → Settings → Plugin support** and switch the pack off. The app then can't use any of that pack's abilities. Your plugin keeps working as normal.
+Go to **CordWP → Settings → Plugin support** and switch the pack off. The app then can't use any of that pack's abilities. Your plugin keeps working as normal.
 
 You can also turn off a single ability, as with any other ability. See [Turning things off](turning-things-off.md).
 

@@ -2,15 +2,15 @@
 /**
  * Taxonomy terms (categories, tags, any public taxonomy): list, create, update, delete, assign to posts.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
-use TetherPress\ChangeSet;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\Journal;
 use WP_Error;
 use WP_Taxonomy;
 use WP_Term;
@@ -39,13 +39,13 @@ final class Terms {
 		$taxonomy = array(
 			'type'        => 'string',
 			'default'     => 'category',
-			'description' => 'Taxonomy name: category, post_tag, or any public taxonomy listed by tetherpress/list-terms errors.',
+			'description' => 'Taxonomy name: category, post_tag, or any public taxonomy listed by cordwp/list-terms errors.',
 		);
 
 		Registry::add(
-			'tetherpress/list-terms',
-			__( 'List terms', 'tetherpress' ),
-			__( 'List categories, tags or terms of another public taxonomy, by name. Returns ids for tetherpress/assign-terms.', 'tetherpress' ),
+			'cordwp/list-terms',
+			__( 'List terms', 'cordwp' ),
+			__( 'List categories, tags or terms of another public taxonomy, by name. Returns ids for cordwp/assign-terms.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'taxonomy' => $taxonomy,
@@ -78,9 +78,9 @@ final class Terms {
 		);
 
 		Registry::add(
-			'tetherpress/create-term',
-			__( 'Create term', 'tetherpress' ),
-			__( 'Create a category, tag or other term. Returns the new id and a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/create-term',
+			__( 'Create term', 'cordwp' ),
+			__( 'Create a category, tag or other term. Returns the new id and a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'taxonomy'    => $taxonomy,
@@ -109,9 +109,9 @@ final class Terms {
 		);
 
 		Registry::add(
-			'tetherpress/update-term',
-			__( 'Update term', 'tetherpress' ),
-			__( 'Rename a term or change its slug, description or parent. Only fields you pass change. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/update-term',
+			__( 'Update term', 'cordwp' ),
+			__( 'Rename a term or change its slug, description or parent. Only fields you pass change. Returns a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'id'          => Shape::id( 'Term id.' ),
@@ -136,9 +136,9 @@ final class Terms {
 		);
 
 		Registry::add(
-			'tetherpress/delete-term',
-			__( 'Delete term', 'tetherpress' ),
-			__( 'Delete a term. Posts lose it (posts left without a category get the default one). tetherpress/undo re-creates it with the same id and links.', 'tetherpress' ),
+			'cordwp/delete-term',
+			__( 'Delete term', 'cordwp' ),
+			__( 'Delete a term. Posts lose it (posts left without a category get the default one). cordwp/undo re-creates it with the same id and links.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'id'      => Shape::id( 'Term id.' ),
@@ -161,9 +161,9 @@ final class Terms {
 		);
 
 		Registry::add(
-			'tetherpress/assign-terms',
-			__( 'Assign terms', 'tetherpress' ),
-			__( 'Add, replace or remove the categories, tags or other terms of a post. Terms are ids or names; missing names are created. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/assign-terms',
+			__( 'Assign terms', 'cordwp' ),
+			__( 'Add, replace or remove the categories, tags or other terms of a post. Terms are ids or names; missing names are created. Returns a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'post_id'  => Shape::id( 'Post id.' ),
@@ -206,13 +206,13 @@ final class Terms {
 	}
 
 	/**
-	 * Taxonomies agents may use: public ones (minus post formats). Filter: `tetherpress_taxonomies`.
+	 * Taxonomies agents may use: public ones (minus post formats). Filter: `cordwp_taxonomies`.
 	 *
 	 * @return string[]
 	 */
 	public static function taxonomies(): array {
 		$names = array_values( array_diff( get_taxonomies( array( 'public' => true ) ), array( 'post_format' ) ) );
-		return array_values( array_map( 'strval', (array) apply_filters( 'tetherpress_taxonomies', $names ) ) );
+		return array_values( array_map( 'strval', (array) apply_filters( 'cordwp_taxonomies', $names ) ) );
 	}
 
 	/** The taxonomy object when agents may use it. */
@@ -226,7 +226,7 @@ final class Terms {
 
 	private static function bad_taxonomy(): WP_Error {
 		/* translators: %s: list of taxonomy names. */
-		return Shape::bad( 'tetherpress_bad_taxonomy', sprintf( __( 'Unknown or private taxonomy. Use one of: %s.', 'tetherpress' ), implode( ', ', self::taxonomies() ) ) );
+		return Shape::bad( 'cordwp_bad_taxonomy', sprintf( __( 'Unknown or private taxonomy. Use one of: %s.', 'cordwp' ), implode( ', ', self::taxonomies() ) ) );
 	}
 
 	/** Same rule as the REST API: hierarchical taxonomies need edit_terms, others assign_terms. */
@@ -287,7 +287,7 @@ final class Terms {
 		}
 		$name = trim( (string) $input['name'] );
 		if ( '' === $name ) {
-			return Shape::bad( 'tetherpress_empty', __( 'Give the term a name.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_empty', __( 'Give the term a name.', 'cordwp' ) );
 		}
 		$args = array();
 		if ( isset( $input['slug'] ) && '' !== trim( (string) $input['slug'] ) ) {
@@ -306,7 +306,7 @@ final class Terms {
 		$exists = term_exists( $name, $tax->name, (int) ( $args['parent'] ?? 0 ) );
 		if ( $exists ) {
 			/* translators: %d: term id. */
-			return new WP_Error( 'tetherpress_term_exists', sprintf( __( 'A term with this name already exists (id %d).', 'tetherpress' ), (int) ( is_array( $exists ) ? $exists['term_id'] : $exists ) ), array( 'status' => 409 ) );
+			return new WP_Error( 'cordwp_term_exists', sprintf( __( 'A term with this name already exists (id %d).', 'cordwp' ), (int) ( is_array( $exists ) ? $exists['term_id'] : $exists ) ), array( 'status' => 409 ) );
 		}
 
 		if ( ! empty( $input['dry_run'] ) ) {
@@ -320,7 +320,7 @@ final class Terms {
 		}
 
 		return Journal::write(
-			'tetherpress/create-term',
+			'cordwp/create-term',
 			static function ( ChangeSet $cs ) use ( $tax, $name, $args ) {
 				$result = wp_insert_term( wp_slash( $name ), $tax->name, wp_slash( $args ) );
 				if ( is_wp_error( $result ) ) {
@@ -341,7 +341,7 @@ final class Terms {
 	public static function update( array $input ) {
 		$term = get_term( (int) $input['id'] );
 		if ( ! $term instanceof WP_Term ) {
-			return Shape::not_found( __( 'No term with that id. Call tetherpress/list-terms (with the taxonomy, like category) to find the right one.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No term with that id. Call cordwp/list-terms (with the taxonomy, like category) to find the right one.', 'cordwp' ) );
 		}
 		$tax = self::taxonomy( $term->taxonomy );
 		if ( ! $tax ) {
@@ -366,12 +366,12 @@ final class Terms {
 			} elseif ( 'slug' === $field ) {
 				$new = sanitize_title( (string) $input[ $field ] );
 				if ( '' === $new ) {
-					return Shape::bad( 'tetherpress_bad_slug', __( 'That slug has no usable characters.', 'tetherpress' ) );
+					return Shape::bad( 'cordwp_bad_slug', __( 'That slug has no usable characters.', 'cordwp' ) );
 				}
 			} else {
 				$new = (string) $input[ $field ];
 				if ( 'name' === $field && '' === trim( $new ) ) {
-					return Shape::bad( 'tetherpress_empty', __( 'A term needs a name.', 'tetherpress' ) );
+					return Shape::bad( 'cordwp_empty', __( 'A term needs a name.', 'cordwp' ) );
 				}
 			}
 			if ( $new === $old ) {
@@ -401,7 +401,7 @@ final class Terms {
 
 		$id = $term->term_id;
 		return Journal::write(
-			'tetherpress/update-term',
+			'cordwp/update-term',
 			static function ( ChangeSet $cs ) use ( $id, $tax, $args, $diff ) {
 				$cs->term_before( $id );
 				$result = wp_update_term( $id, $tax->name, wp_slash( $args ) );
@@ -425,14 +425,14 @@ final class Terms {
 	public static function delete( array $input ) {
 		$term = get_term( (int) $input['id'] );
 		if ( ! $term instanceof WP_Term ) {
-			return Shape::not_found( __( 'No term with that id. Call tetherpress/list-terms (with the taxonomy, like category) to find the right one.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No term with that id. Call cordwp/list-terms (with the taxonomy, like category) to find the right one.', 'cordwp' ) );
 		}
 		$tax = self::taxonomy( $term->taxonomy );
 		if ( ! $tax ) {
 			return self::bad_taxonomy();
 		}
 		if ( (int) get_option( 'default_' . $tax->name ) === $term->term_id ) {
-			return Shape::bad( 'tetherpress_default_term', __( 'This is the default term and cannot be deleted. Make another term the default first.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_default_term', __( 'This is the default term and cannot be deleted. Make another term the default first.', 'cordwp' ) );
 		}
 		$objects = array_map( 'intval', (array) get_objects_in_term( $term->term_id, $tax->name ) );
 		if ( ! empty( $input['dry_run'] ) ) {
@@ -456,7 +456,7 @@ final class Terms {
 			)
 		);
 		return Journal::write(
-			'tetherpress/delete-term',
+			'cordwp/delete-term',
 			static function ( ChangeSet $cs ) use ( $id, $tax, $term, $objects, $children ) {
 				// Related objects first: posts may get the default category, children move up a level.
 				foreach ( $objects as $object_id ) {
@@ -471,7 +471,7 @@ final class Terms {
 					return $result;
 				}
 				if ( true !== $result ) {
-					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not delete the term. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
+					return new WP_Error( 'cordwp_write_failed', __( 'WordPress did not delete the term. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ) );
 				}
 				return array(
 					'dry_run'  => false,
@@ -499,7 +499,7 @@ final class Terms {
 		}
 		if ( ! is_object_in_taxonomy( $post->post_type, $tax->name ) ) {
 			/* translators: 1: taxonomy, 2: content type. */
-			return Shape::bad( 'tetherpress_bad_taxonomy', sprintf( __( '%1$s is not used by %2$s content.', 'tetherpress' ), $tax->name, $post->post_type ) );
+			return Shape::bad( 'cordwp_bad_taxonomy', sprintf( __( '%1$s is not used by %2$s content.', 'cordwp' ), $tax->name, $post->post_type ) );
 		}
 		$mode = (string) ( $input['mode'] ?? 'add' );
 
@@ -510,7 +510,7 @@ final class Terms {
 				$term = get_term( (int) $ref, $tax->name );
 				if ( ! $term instanceof WP_Term ) {
 					/* translators: %d: term id. */
-					return Shape::bad( 'tetherpress_bad_term', sprintf( __( 'Term %d does not exist in this taxonomy.', 'tetherpress' ), (int) $ref ) );
+					return Shape::bad( 'cordwp_bad_term', sprintf( __( 'Term %d does not exist in this taxonomy.', 'cordwp' ), (int) $ref ) );
 				}
 				$ids[] = $term->term_id;
 				continue;
@@ -532,7 +532,7 @@ final class Terms {
 		$missing = array_values( array_unique( $missing ) );
 		if ( $missing && ! self::can_create( $tax ) ) {
 			/* translators: %s: term names. */
-			return Shape::forbidden( sprintf( __( 'These terms do not exist and you cannot create them: %s.', 'tetherpress' ), implode( ', ', $missing ) ) );
+			return Shape::forbidden( sprintf( __( 'These terms do not exist and you cannot create them: %s.', 'cordwp' ), implode( ', ', $missing ) ) );
 		}
 
 		$before = array_map( 'intval', (array) wp_get_object_terms( $post->ID, $tax->name, array( 'fields' => 'ids' ) ) );
@@ -551,7 +551,7 @@ final class Terms {
 
 		$post_id = $post->ID;
 		return Journal::write(
-			'tetherpress/assign-terms',
+			'cordwp/assign-terms',
 			static function ( ChangeSet $cs ) use ( $post_id, $tax, $ids, $missing, $mode, $before ) {
 				foreach ( $missing as $name ) {
 					$made = wp_insert_term( wp_slash( $name ), $tax->name );
@@ -621,17 +621,17 @@ final class Terms {
 	/** @return true|WP_Error */
 	private static function check_parent( WP_Taxonomy $tax, int $parent_id, int $term_id ) {
 		if ( ! $tax->hierarchical ) {
-			return Shape::bad( 'tetherpress_bad_parent', __( 'This taxonomy has no parent terms.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_bad_parent', __( 'This taxonomy has no parent terms.', 'cordwp' ) );
 		}
 		if ( $parent_id === $term_id ) {
-			return Shape::bad( 'tetherpress_bad_parent', __( 'A term cannot be its own parent.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_bad_parent', __( 'A term cannot be its own parent.', 'cordwp' ) );
 		}
 		if ( ! get_term( $parent_id, $tax->name ) instanceof WP_Term ) {
-			return Shape::bad( 'tetherpress_bad_parent', __( 'The parent term does not exist in this taxonomy.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_bad_parent', __( 'The parent term does not exist in this taxonomy.', 'cordwp' ) );
 		}
 		$children = $term_id ? get_term_children( $term_id, $tax->name ) : array();
 		if ( is_array( $children ) && in_array( $parent_id, array_map( 'intval', $children ), true ) ) {
-			return Shape::bad( 'tetherpress_bad_parent', __( 'A term cannot move under its own child.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_bad_parent', __( 'A term cannot move under its own child.', 'cordwp' ) );
 		}
 		return true;
 	}

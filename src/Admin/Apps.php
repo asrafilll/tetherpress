@@ -1,15 +1,15 @@
 <?php
 /**
- * Connected AI apps for the admin screens, from TetherPress\OAuth\Connections.
+ * Connected AI apps for the admin screens, from CordWP\OAuth\Connections.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Admin;
+namespace CordWP\Admin;
 
-use TetherPress\OAuth\Connections;
+use CordWP\OAuth\Connections;
 use WP_Error;
 
 /**
@@ -80,7 +80,7 @@ final class Apps {
 		}
 		return array(
 			'key'   => 'other',
-			'name'  => '' !== trim( $client_name ) ? $client_name : __( 'AI app', 'tetherpress' ),
+			'name'  => '' !== trim( $client_name ) ? $client_name : __( 'AI app', 'cordwp' ),
 			'color' => '#5B6170',
 		);
 	}
@@ -142,7 +142,7 @@ final class Apps {
 	public static function revoke( string $id ) {
 		$ok = Connections::revoke( $id );
 		self::flush();
-		return $ok ? true : new WP_Error( 'tetherpress_revoke_failed', __( 'Could not disconnect this app. It may already be gone.', 'tetherpress' ), array( 'status' => 404 ) );
+		return $ok ? true : new WP_Error( 'cordwp_revoke_failed', __( 'Could not disconnect this app. It may already be gone.', 'cordwp' ), array( 'status' => 404 ) );
 	}
 
 	/**
@@ -154,7 +154,7 @@ final class Apps {
 		$res = Connections::create_key( $user_id, $label );
 		self::flush();
 		if ( ! empty( $res['error'] ) || '' === $res['id'] ) {
-			return new WP_Error( 'tetherpress_key_failed', (string) ( $res['error'] ?? __( 'Could not create the key.', 'tetherpress' ) ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_key_failed', (string) ( $res['error'] ?? __( 'Could not create the key.', 'cordwp' ) ), array( 'status' => 400 ) );
 		}
 		return array(
 			'password' => $res['password'],

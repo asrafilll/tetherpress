@@ -15,9 +15,9 @@
 
 /*
  * A small reset scoped to the app. Tailwind's preflight is off so wp-admin keeps
- * its own styles; these rules only touch elements inside #tetherpress-root.
+ * its own styles; these rules only touch elements inside #cordwp-root.
  */
-#tetherpress-root {
+#cordwp-root {
 	font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	font-size: 14px;
 	line-height: 1.43;
@@ -30,10 +30,10 @@
 	font-feature-settings: 'cv11' 0;
 }
 
-#tetherpress-root,
-#tetherpress-root *,
-#tetherpress-root *::before,
-#tetherpress-root *::after {
+#cordwp-root,
+#cordwp-root *,
+#cordwp-root *::before,
+#cordwp-root *::after {
 	/* Tailwind's variable defaults (normally in @tailwind base), scoped to the app. */
 	--tw-translate-x: 0;
 	--tw-translate-y: 0;
@@ -52,24 +52,24 @@
 	--tw-shadow-colored: 0 0 #0000;
 }
 
-#tetherpress-root *,
-#tetherpress-root *::before,
-#tetherpress-root *::after {
+#cordwp-root *,
+#cordwp-root *::before,
+#cordwp-root *::after {
 	box-sizing: border-box;
 	border-width: 0;
 	border-style: solid;
 	border-color: #e6e8ec;
 }
 
-#tetherpress-root h1,
-#tetherpress-root h2,
-#tetherpress-root h3,
-#tetherpress-root h4,
-#tetherpress-root p,
-#tetherpress-root ol,
-#tetherpress-root ul,
-#tetherpress-root figure,
-#tetherpress-root pre {
+#cordwp-root h1,
+#cordwp-root h2,
+#cordwp-root h3,
+#cordwp-root h4,
+#cordwp-root p,
+#cordwp-root ol,
+#cordwp-root ul,
+#cordwp-root figure,
+#cordwp-root pre {
 	margin: 0;
 	padding: 0;
 	font-size: inherit;
@@ -78,39 +78,39 @@
 	color: inherit;
 }
 
-#tetherpress-root h1,
-#tetherpress-root h2,
-#tetherpress-root h3 {
+#cordwp-root h1,
+#cordwp-root h2,
+#cordwp-root h3 {
 	text-wrap: balance;
 }
 
-#tetherpress-root ol,
-#tetherpress-root ul {
+#cordwp-root ol,
+#cordwp-root ul {
 	list-style: none;
 }
 
-#tetherpress-root li,
-#tetherpress-root dd,
-#tetherpress-root dl {
+#cordwp-root li,
+#cordwp-root dd,
+#cordwp-root dl {
 	margin: 0;
 }
 
-#tetherpress-root a {
+#cordwp-root a {
 	color: inherit;
 	text-decoration: none;
 	box-shadow: none;
 }
 
-#tetherpress-root button,
-#tetherpress-root input,
-#tetherpress-root textarea {
+#cordwp-root button,
+#cordwp-root input,
+#cordwp-root textarea {
 	font: inherit;
 	color: inherit;
 	margin: 0;
 	letter-spacing: inherit;
 }
 
-#tetherpress-root button {
+#cordwp-root button {
 	background: transparent;
 	padding: 0;
 	cursor: pointer;
@@ -120,12 +120,12 @@
 	appearance: none;
 }
 
-#tetherpress-root button:disabled {
+#cordwp-root button:disabled {
 	cursor: default;
 }
 
 /* :where() keeps this reset weaker than the utility classes on our inputs. */
-#tetherpress-root :where( input[type='text'], input[type='search'], input[type='url'] ) {
+#cordwp-root :where( input[type='text'], input[type='search'], input[type='url'] ) {
 	background: transparent;
 	border-width: 0;
 	box-shadow: none;
@@ -136,57 +136,57 @@
 	outline: none;
 }
 
-#tetherpress-root input::placeholder {
+#cordwp-root input::placeholder {
 	color: #666e7d;
 	opacity: 1;
 }
 
-#tetherpress-root input[type='search']::-webkit-search-cancel-button {
+#cordwp-root input[type='search']::-webkit-search-cancel-button {
 	-webkit-appearance: none;
 }
 
-#tetherpress-root svg {
+#cordwp-root svg {
 	flex-shrink: 0;
 }
 
-#tetherpress-root code,
-#tetherpress-root pre {
+#cordwp-root code,
+#cordwp-root pre {
 	font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 	background: none;
 	padding: 0;
 }
 
 /* Keyboard focus is always visible. */
-#tetherpress-root :focus {
+#cordwp-root :focus {
 	outline: none;
 }
 
-#tetherpress-root :focus-visible {
+#cordwp-root :focus-visible {
 	outline: 2px solid #3858e9;
 	outline-offset: 2px;
 	border-radius: 6px;
 }
 
-#tetherpress-root .tp-focus-inset:focus-visible {
+#cordwp-root .cordwp-focus-inset:focus-visible {
 	outline-offset: -2px;
 }
 
 /* The search box draws its own focus ring around the icon and the field. */
-#tetherpress-root .tp-search input:focus-visible {
+#cordwp-root .cordwp-search input:focus-visible {
 	outline: none;
 }
 
 /* Soft, subtle motion only where it helps; none for people who ask for less. */
 @media (prefers-reduced-motion: reduce) {
-	#tetherpress-root *,
-	#tetherpress-root *::before,
-	#tetherpress-root *::after {
+	#cordwp-root *,
+	#cordwp-root *::before,
+	#cordwp-root *::after {
 		animation-duration: 0.01ms !important;
 		transition-duration: 0.01ms !important;
 	}
 }
 
 /* Toasts (sonner) are rendered inside the root; reset its default card look. */
-#tetherpress-root [data-sonner-toaster] {
+#cordwp-root [data-sonner-toaster] {
 	font-family: Inter, system-ui, sans-serif;
 }

@@ -2,17 +2,17 @@
 /**
  * Kadence Blocks pack and the block path helper.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Packs\BlockPath;
+use CordWP\Packs\BlockPath;
 
 /**
  * @group packs
- * @covers \TetherPress\Packs\Kadence
- * @covers \TetherPress\Packs\BlockPath
+ * @covers \CordWP\Packs\Kadence
+ * @covers \CordWP\Packs\BlockPath
  */
 final class KadencePackTest extends PackTestCase {
 
@@ -32,7 +32,7 @@ final class KadencePackTest extends PackTestCase {
 		$this->login( 'editor' );
 		$content = "<p>classic intro</p>\n\n" . self::CONTENT;
 		$post    = self::factory()->post->create( array( 'post_content' => $content ) );
-		$core    = $this->run_ability( 'tetherpress/get-blocks', array( 'id' => $post ) );
+		$core    = $this->run_ability( 'cordwp/get-blocks', array( 'id' => $post ) );
 		$this->assertIsArray( $core, is_wp_error( $core ) ? $core->get_error_message() : '' );
 		$flat = array();
 		$walk = static function ( array $blocks ) use ( &$walk, &$flat ): void {
@@ -95,13 +95,13 @@ final class KadencePackTest extends PackTestCase {
 		$post = self::factory()->post->create( array( 'post_content' => self::CONTENT ) );
 		$raw  = $this->raw_post( $post )['post_content'];
 
-		$list = $this->run_ability( 'tetherpress/kadence-list-blocks', array( 'id' => $post ) );
+		$list = $this->run_ability( 'cordwp/kadence-list-blocks', array( 'id' => $post ) );
 		$this->assertSame( 5, $list['kadence'] );
 		$this->assertSame( 6, $list['total_blocks'] );
 		$this->assertSame( 'Big title', $list['blocks'][2]['preview'] );
 
 		$get = $this->run_ability(
-			'tetherpress/kadence-get-block',
+			'cordwp/kadence-get-block',
 			array(
 				'id'   => $post,
 				'path' => '1.0',
@@ -110,9 +110,9 @@ final class KadencePackTest extends PackTestCase {
 		$this->assertSame( array( '1.0.0', '1.0.1' ), array_column( $get['inner_blocks'], 'path' ) );
 
 		$this->assertErrorCode(
-			'tetherpress_not_kadence',
+			'cordwp_not_kadence',
 			$this->run_ability(
-				'tetherpress/kadence-update-block',
+				'cordwp/kadence-update-block',
 				array(
 					'id'         => $post,
 					'path'       => '0',
@@ -129,11 +129,11 @@ final class KadencePackTest extends PackTestCase {
 				'color' => null,
 			),
 		);
-		$preview = $this->run_ability( 'tetherpress/kadence-update-block', $input + array( 'dry_run' => true ) );
+		$preview = $this->run_ability( 'cordwp/kadence-update-block', $input + array( 'dry_run' => true ) );
 		$this->assertSame( 2, $preview['changed']['level']['before'] );
 		$this->assertSame( $raw, $this->raw_post( $post )['post_content'] );
 
-		$result = $this->run_ability( 'tetherpress/kadence-update-block', $input );
+		$result = $this->run_ability( 'cordwp/kadence-update-block', $input );
 		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
 		$saved = $this->raw_post( $post )['post_content'];
 		$this->assertStringContainsString( '<!-- wp:kadence/advancedheading {"uniqueID":"_h1","level":3} -->', $saved );
@@ -151,6 +151,6 @@ final class KadencePackTest extends PackTestCase {
 		$this->need_plugin();
 		$post = self::factory()->post->create( array( 'post_content' => self::CONTENT ) );
 		$this->login( 'contributor' );
-		$this->assertWPError( $this->run_ability( 'tetherpress/kadence-list-blocks', array( 'id' => $post ) ) );
+		$this->assertWPError( $this->run_ability( 'cordwp/kadence-list-blocks', array( 'id' => $post ) ) );
 	}
 }

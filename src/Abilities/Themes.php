@@ -4,16 +4,16 @@
  *
  * Installing, updating and deleting themes is not part of 1.0.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
-use TetherPress\ChangeSet;
-use TetherPress\CoreTypes;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\CoreTypes;
+use CordWP\Journal;
 use WP_Error;
 use WP_Theme;
 
@@ -25,9 +25,9 @@ final class Themes {
 	/** Registers the abilities. */
 	public static function register(): void {
 		Registry::add(
-			'tetherpress/list-themes',
-			__( 'List themes', 'tetherpress' ),
-			__( 'List installed themes: which one is active, block or classic, parent theme, and whether an update is available.', 'tetherpress' ),
+			'cordwp/list-themes',
+			__( 'List themes', 'cordwp' ),
+			__( 'List installed themes: which one is active, block or classic, parent theme, and whether an update is available.', 'cordwp' ),
 			Registry::schema( array() ),
 			array( self::class, 'list' ),
 			static fn(): bool => current_user_can( 'switch_themes' ),
@@ -59,15 +59,15 @@ final class Themes {
 		);
 
 		Registry::add(
-			'tetherpress/switch-theme',
-			__( 'Switch theme', 'tetherpress' ),
-			__( 'Make an installed theme the active theme. This changes how the whole site looks. Returns a change_id; tetherpress/undo switches back.', 'tetherpress' ),
+			'cordwp/switch-theme',
+			__( 'Switch theme', 'cordwp' ),
+			__( 'Make an installed theme the active theme. This changes how the whole site looks. Returns a change_id; cordwp/undo switches back.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'theme'   => array(
 						'type'        => 'string',
 						'minLength'   => 1,
-						'description' => 'Theme folder name from tetherpress/list-themes, like twentytwentyfive.',
+						'description' => 'Theme folder name from cordwp/list-themes, like twentytwentyfive.',
 					),
 					'dry_run' => Registry::dry_run_property(),
 				),
@@ -118,14 +118,14 @@ final class Themes {
 	public static function switch( array $input ) {
 		$theme = wp_get_theme( sanitize_file_name( (string) $input['theme'] ) );
 		if ( ! $theme->exists() ) {
-			return Shape::not_found( __( 'Theme not installed. tetherpress/list-themes lists the installed themes.', 'tetherpress' ) );
+			return Shape::not_found( __( 'Theme not installed. cordwp/list-themes lists the installed themes.', 'cordwp' ) );
 		}
 		if ( $theme->errors() ) {
 			/* translators: %s: error message. */
-			return Shape::bad( 'tetherpress_broken_theme', sprintf( __( 'This theme is broken: %s', 'tetherpress' ), $theme->errors()->get_error_message() ) );
+			return Shape::bad( 'cordwp_broken_theme', sprintf( __( 'This theme is broken: %s', 'cordwp' ), $theme->errors()->get_error_message() ) );
 		}
 		if ( ! $theme->is_allowed() ) {
-			return Shape::forbidden( __( 'This theme is not allowed on this site.', 'tetherpress' ) );
+			return Shape::forbidden( __( 'This theme is not allowed on this site.', 'cordwp' ) );
 		}
 		$slug     = $theme->get_stylesheet();
 		$previous = get_stylesheet();
@@ -148,7 +148,7 @@ final class Themes {
 			);
 		}
 		return Journal::write(
-			'tetherpress/switch-theme',
+			'cordwp/switch-theme',
 			static function ( ChangeSet $cs ) use ( $slug, $name, $previous ) {
 				$cs->capture( 'theme', 'active' );
 				$done = CoreTypes::switch_theme( $slug );

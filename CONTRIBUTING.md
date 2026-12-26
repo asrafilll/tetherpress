@@ -1,6 +1,6 @@
-# Contributing to TetherPress
+# Contributing to CordWP
 
-Thanks for helping. TetherPress is GPL-2.0-or-later and built for every WordPress user, so changes have to work on bare WordPress 6.9+, on shared hosting, and with any MCP client.
+Thanks for helping. CordWP is GPL-2.0-or-later and built for every WordPress user, so changes have to work on bare WordPress 6.9+, on shared hosting, and with any MCP client.
 
 ## Before you start
 

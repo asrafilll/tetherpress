@@ -6,16 +6,16 @@
  * Spec basis: MCP authorization (2025-06-18), RFC 9728, 8414, 7591, 7636 (S256
  * only), 8707, 7009, and Client ID Metadata Documents.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\OAuth;
+namespace CordWP\OAuth;
 
 final class OAuth {
 
-	public const CRON = 'tetherpress_oauth_cleanup';
+	public const CRON = 'cordwp_oauth_cleanup';
 
 	public static function register(): void {
 		Schema::maybe_upgrade();
@@ -43,6 +43,6 @@ final class OAuth {
 	/** Plugin deactivation: stop the cleanup job and remove the .htaccess fix. */
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( self::CRON );
-		\TetherPress\Health\Checks::unfix( 'authorization_header' );
+		\CordWP\Health\Checks::unfix( 'authorization_header' );
 	}
 }

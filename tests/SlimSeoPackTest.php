@@ -2,14 +2,14 @@
 /**
  * Slim SEO pack.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
 /**
  * @group packs
- * @covers \TetherPress\Packs\SlimSeo
+ * @covers \CordWP\Packs\SlimSeo
  */
 final class SlimSeoPackTest extends PackTestCase {
 
@@ -32,7 +32,7 @@ final class SlimSeoPackTest extends PackTestCase {
 		$raw_before = $this->raw_meta( $post, 'slim_seo' );
 
 		$result = $this->run_ability(
-			'tetherpress/slimseo-update-seo',
+			'cordwp/slimseo-update-seo',
 			array(
 				'id'          => $post,
 				'title'       => 'New title',
@@ -48,7 +48,7 @@ final class SlimSeoPackTest extends PackTestCase {
 		$this->assertSame( 1, $data['noindex'] );
 		$this->assertTrue( $result['saved']['noindex'] );
 
-		$get = $this->run_ability( 'tetherpress/slimseo-get-seo', array( 'id' => $post ) );
+		$get = $this->run_ability( 'cordwp/slimseo-get-seo', array( 'id' => $post ) );
 		$this->assertSame( 'https://example.com/c', $get['seo']['canonical'] );
 
 		$this->assertIsArray( $this->undo( $result['change_id'] ) );
@@ -61,7 +61,7 @@ final class SlimSeoPackTest extends PackTestCase {
 		$post = self::factory()->post->create();
 		update_post_meta( $post, 'slim_seo', array( 'title' => 'Only' ) );
 		$result = $this->run_ability(
-			'tetherpress/slimseo-update-seo',
+			'cordwp/slimseo-update-seo',
 			array(
 				'id'    => $post,
 				'title' => '',
@@ -77,6 +77,6 @@ final class SlimSeoPackTest extends PackTestCase {
 		$this->need_plugin();
 		$post = self::factory()->post->create();
 		$this->login( 'contributor' );
-		$this->assertWPError( $this->run_ability( 'tetherpress/slimseo-get-seo', array( 'id' => $post ) ) );
+		$this->assertWPError( $this->run_ability( 'cordwp/slimseo-get-seo', array( 'id' => $post ) ) );
 	}
 }

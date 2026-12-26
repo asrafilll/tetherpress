@@ -2,21 +2,21 @@
 /**
  * Site settings through an allowlist of safe, user-facing options.
  *
- * The allowlist is filterable (`tetherpress_allowed_options`). The denylist of
+ * The allowlist is filterable (`cordwp_allowed_options`). The denylist of
  * security-sensitive options (site address, admin email, registration, roles,
  * plugins, themes, keys and salts, cron, anything named like a key, secret or
- * token, and TetherPress's own settings) is enforced after the filter, so no
+ * token, and CordWP's own settings) is enforced after the filter, so no
  * filter can open those up.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
-use TetherPress\ChangeSet;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\Journal;
 use WP_Error;
 
 /**
@@ -24,7 +24,7 @@ use WP_Error;
  */
 final class Options {
 
-	/** Never readable or writable through TetherPress, whatever the filter says. */
+	/** Never readable or writable through CordWP, whatever the filter says. */
 	private const DENIED = array(
 		'siteurl',
 		'home',
@@ -65,7 +65,7 @@ final class Options {
 		'/(^|_)(key|keys|secret|secrets|token|tokens|salt|salts|password|passwd|pass|nonce|credentials?)$/i',
 		'/^(auth|secure_auth|logged_in|nonce)_/i',
 		'/(api_?key|secret|password|private_key|access_token|refresh_token)/i',
-		'/^tetherpress_/i',
+		'/^cordwp_/i',
 		'/^_(site_)?transient_/i',
 		'/user_roles$/i',
 	);
@@ -75,9 +75,9 @@ final class Options {
 		$can = static fn(): bool => current_user_can( 'manage_options' );
 
 		Registry::add(
-			'tetherpress/get-options',
-			__( 'Get site settings', 'tetherpress' ),
-			__( 'Read site settings such as title, tagline, time zone, date format, homepage and permalinks. Lists every setting tetherpress/update-options can change.', 'tetherpress' ),
+			'cordwp/get-options',
+			__( 'Get site settings', 'cordwp' ),
+			__( 'Read site settings such as title, tagline, time zone, date format, homepage and permalinks. Lists every setting cordwp/update-options can change.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'names' => array(
@@ -113,9 +113,9 @@ final class Options {
 		);
 
 		Registry::add(
-			'tetherpress/update-options',
-			__( 'Update site settings', 'tetherpress' ),
-			__( 'Change one or more site settings in one step, like {"blogname": "My shop", "posts_per_page": 12}. Only settings listed by tetherpress/get-options. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/update-options',
+			__( 'Update site settings', 'cordwp' ),
+			__( 'Change one or more site settings in one step, like {"blogname": "My shop", "posts_per_page": 12}. Only settings listed by cordwp/get-options. Returns a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'options' => array(
@@ -345,7 +345,7 @@ final class Options {
 		 *
 		 * @param array<string|int, mixed> $options Allowed options.
 		 */
-		$filtered = (array) apply_filters( 'tetherpress_allowed_options', self::defaults() );
+		$filtered = (array) apply_filters( 'cordwp_allowed_options', self::defaults() );
 		$out      = array();
 		foreach ( $filtered as $name => $spec ) {
 			if ( is_int( $name ) ) {
@@ -454,7 +454,7 @@ final class Options {
 		}
 
 		return Journal::write(
-			'tetherpress/update-options',
+			'cordwp/update-options',
 			static function ( ChangeSet $cs ) use ( $changed, $allowed ) {
 				global $wp_rewrite;
 				$flush = false;
@@ -517,12 +517,12 @@ final class Options {
 	 */
 	private static function validate( string $name, array $spec, $value, array $batch ) {
 		/* translators: 1: option name, 2: reason. */
-		$bad  = static fn( string $why ) => Shape::bad( 'tetherpress_bad_option', sprintf( __( 'Setting %1$s: %2$s', 'tetherpress' ), $name, $why ) );
+		$bad  = static fn( string $why ) => Shape::bad( 'cordwp_bad_option', sprintf( __( 'Setting %1$s: %2$s', 'cordwp' ), $name, $why ) );
 		$type = (string) $spec['type'];
 
 		if ( in_array( $type, array( 'int', 'page', 'category', 'image' ), true ) ) {
 			if ( ! is_int( $value ) && ! ( is_string( $value ) && preg_match( '/^\d+$/', $value ) ) ) {
-				return $bad( __( 'use a whole number.', 'tetherpress' ) );
+				return $bad( __( 'use a whole number.', 'cordwp' ) );
 			}
 			$value = (int) $value;
 		}
@@ -534,19 +534,19 @@ final class Options {
 				} elseif ( in_array( (string) $value, array( '0', '1' ), true ) ) {
 					$value = (int) $value;
 				} else {
-					return $bad( __( 'use true or false.', 'tetherpress' ) );
+					return $bad( __( 'use true or false.', 'cordwp' ) );
 				}
 				break;
 			case 'int':
 				if ( ( isset( $spec['min'] ) && $value < (int) $spec['min'] ) || ( isset( $spec['max'] ) && $value > (int) $spec['max'] ) ) {
 					/* translators: 1: minimum, 2: maximum. */
-					return $bad( sprintf( __( 'use a number from %1$d to %2$d.', 'tetherpress' ), (int) ( $spec['min'] ?? 0 ), (int) ( $spec['max'] ?? PHP_INT_MAX ) ) );
+					return $bad( sprintf( __( 'use a number from %1$d to %2$d.', 'cordwp' ), (int) ( $spec['min'] ?? 0 ), (int) ( $spec['max'] ?? PHP_INT_MAX ) ) );
 				}
 				break;
 			case 'enum':
 				if ( ! in_array( (string) $value, array_map( 'strval', (array) ( $spec['enum'] ?? array() ) ), true ) ) {
 					/* translators: %s: allowed values. */
-					return $bad( sprintf( __( 'use one of: %s.', 'tetherpress' ), implode( ', ', (array) $spec['enum'] ) ) );
+					return $bad( sprintf( __( 'use one of: %s.', 'cordwp' ), implode( ', ', (array) $spec['enum'] ) ) );
 				}
 				$value = (string) $value;
 				break;
@@ -554,43 +554,43 @@ final class Options {
 				if ( $value ) {
 					$page = get_post( $value );
 					if ( ! $page || 'page' !== $page->post_type || 'publish' !== $page->post_status ) {
-						return $bad( __( 'use the id of a published page.', 'tetherpress' ) );
+						return $bad( __( 'use the id of a published page.', 'cordwp' ) );
 					}
 				}
 				break;
 			case 'category':
 				if ( ! term_exists( $value, 'category' ) ) {
-					return $bad( __( 'use the id of an existing category.', 'tetherpress' ) );
+					return $bad( __( 'use the id of an existing category.', 'cordwp' ) );
 				}
 				break;
 			case 'image':
 				if ( $value && ! wp_attachment_is_image( $value ) ) {
-					return $bad( __( 'use the id of an image in the media library, or 0.', 'tetherpress' ) );
+					return $bad( __( 'use the id of an image in the media library, or 0.', 'cordwp' ) );
 				}
 				break;
 			case 'timezone':
 				$value = (string) $value;
 				if ( 'UTC' !== $value && ! in_array( $value, timezone_identifiers_list(), true ) ) {
-					return $bad( __( 'use a time zone name like Europe/Amsterdam, America/New_York or UTC.', 'tetherpress' ) );
+					return $bad( __( 'use a time zone name like Europe/Amsterdam, America/New_York or UTC.', 'cordwp' ) );
 				}
 				break;
 			case 'locale':
 				$value = (string) $value;
 				if ( '' !== $value && 'en_US' !== $value && ! in_array( $value, get_available_languages(), true ) ) {
 					/* translators: %s: installed locales. */
-					return $bad( sprintf( __( 'that language is not installed. Installed: %s.', 'tetherpress' ), implode( ', ', array_merge( array( 'en_US' ), get_available_languages() ) ) ) );
+					return $bad( sprintf( __( 'that language is not installed. Installed: %s.', 'cordwp' ), implode( ', ', array_merge( array( 'en_US' ), get_available_languages() ) ) ) );
 				}
 				$value = 'en_US' === $value ? '' : $value;
 				break;
 			case 'permalink':
 				$value = (string) $value;
 				if ( 'permalink_structure' === $name && '' !== $value && ! preg_match( '/%[a-z_]+%/', $value ) ) {
-					return $bad( __( 'include at least one tag like %postname%, or pass an empty string for plain links.', 'tetherpress' ) );
+					return $bad( __( 'include at least one tag like %postname%, or pass an empty string for plain links.', 'cordwp' ) );
 				}
 				break;
 			default:
 				if ( ! is_scalar( $value ) ) {
-					return $bad( __( 'use text.', 'tetherpress' ) );
+					return $bad( __( 'use text.', 'cordwp' ) );
 				}
 				$value = (string) $value;
 		}//end switch
@@ -598,7 +598,7 @@ final class Options {
 		if ( 'show_on_front' === $name && 'page' === $value ) {
 			$front = (int) ( $batch['page_on_front'] ?? get_option( 'page_on_front' ) );
 			if ( ! $front ) {
-				return $bad( __( 'choose a homepage first: pass page_on_front with a published page id.', 'tetherpress' ) );
+				return $bad( __( 'choose a homepage first: pass page_on_front with a published page id.', 'cordwp' ) );
 			}
 		}
 
@@ -646,9 +646,9 @@ final class Options {
 		$denied = array_filter( $names, array( self::class, 'is_denied' ) );
 		$msg    = $denied
 			/* translators: %s: option names. */
-			? sprintf( __( 'These settings are protected and cannot be read or changed by AI apps: %s.', 'tetherpress' ), implode( ', ', $denied ) )
+			? sprintf( __( 'These settings are protected and cannot be read or changed by AI apps: %s.', 'cordwp' ), implode( ', ', $denied ) )
 			/* translators: %s: option names. */
-			: sprintf( __( 'Not an allowed setting: %s. tetherpress/get-options lists the settings you can use.', 'tetherpress' ), implode( ', ', $names ) );
-		return new WP_Error( 'tetherpress_option_refused', $msg, array( 'status' => $denied ? 403 : 400 ) );
+			: sprintf( __( 'Not an allowed setting: %s. cordwp/get-options lists the settings you can use.', 'cordwp' ), implode( ', ', $names ) );
+		return new WP_Error( 'cordwp_option_refused', $msg, array( 'status' => $denied ? 403 : 400 ) );
 	}
 }

@@ -2,28 +2,28 @@
 /**
  * OAuth tables. Kept apart from Install so the OAuth schema versions on its own.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\OAuth;
+namespace CordWP\OAuth;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin tables named from $wpdb->prefix; values are always prepared.
 
 final class Schema {
 
 	public const VERSION = '1';
-	private const OPTION = 'tetherpress_oauth_db_version';
+	private const OPTION = 'cordwp_oauth_db_version';
 
 	public static function clients(): string {
 		global $wpdb;
-		return $wpdb->prefix . 'tetherpress_oauth_clients';
+		return $wpdb->prefix . 'cordwp_oauth_clients';
 	}
 
 	public static function tokens(): string {
 		global $wpdb;
-		return $wpdb->prefix . 'tetherpress_oauth_tokens';
+		return $wpdb->prefix . 'cordwp_oauth_tokens';
 	}
 
 	public static function maybe_upgrade(): void {

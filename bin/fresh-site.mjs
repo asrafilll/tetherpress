@@ -2,7 +2,7 @@
 /**
  * First-run walkthrough on a brand-new site with only the release zip installed
  * (TP_KEEP=1 bin/test-zip.sh), the way a non-technical administrator meets it:
- * plugin list → TetherPress menu → Connect an AI → sign-in page → Health check →
+ * plugin list → CordWP menu → Connect an AI → sign-in page → Health check →
  * turn one thing off → pause AI access → undo from Activity. Between the screens it
  * runs real MCP sessions over HTTP, once with an app key (application password) and
  * once with OAuth: list tools, create a post, update one block, undo it.
@@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
 
 const BASE = ( process.env.TP_URL || 'http://localhost:8896' ).replace( /\/$/, '' );
 const OUT = new URL( '../design/screens/', import.meta.url ).pathname;
-const MCP = `${ BASE }/wp-json/mcp/tetherpress`;
+const MCP = `${ BASE }/wp-json/mcp/cordwp`;
 const REDIRECT = 'http://127.0.0.1:33418/callback';
 mkdirSync( OUT, { recursive: true } );
 
@@ -82,9 +82,9 @@ async function contentSession( client, label ) {
 	await client.call( 'notifications/initialized' );
 	const tools = await client.call( 'tools/list' );
 	const names = ( tools.body.result?.tools || [] ).map( ( t ) => t.name );
-	check( names.includes( 'tetherpress-create-post' ) && names.includes( 'tetherpress-update-block' ) && names.includes( 'tetherpress-undo' ), `${ label }: tools/list has create-post, update-block, undo (${ names.length } tools)`, names );
+	check( names.includes( 'cordwp-create-post' ) && names.includes( 'cordwp-update-block' ) && names.includes( 'cordwp-undo' ), `${ label }: tools/list has create-post, update-block, undo (${ names.length } tools)`, names );
 
-	const created = await client.tool( 'tetherpress-create-post', {
+	const created = await client.tool( 'cordwp-create-post', {
 		title: `Opening hours (${ label })`,
 		content: '<!-- wp:heading --><h2 class="wp-block-heading">Opening hours</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Open every day from 8 to 5.</p><!-- /wp:paragraph -->',
 		status: 'draft',
@@ -92,29 +92,29 @@ async function contentSession( client, label ) {
 	const postId = created.data.id;
 	check( ! created.isError && postId && created.data.change_id, `${ label }: create a post`, created.text );
 
-	const blocks = await client.tool( 'tetherpress-get-blocks', { id: postId } );
+	const blocks = await client.tool( 'cordwp-get-blocks', { id: postId } );
 	const para = ( blocks.data.blocks || [] ).find( ( b ) => b.name === 'core/paragraph' );
 	check( ! blocks.isError && para, `${ label }: read the blocks`, blocks.text );
 
-	const updated = await client.tool( 'tetherpress-update-block', { id: postId, block_id: para?.block_id, inner_html: '<p>Open every day from 7 to 6.</p>' } );
+	const updated = await client.tool( 'cordwp-update-block', { id: postId, block_id: para?.block_id, inner_html: '<p>Open every day from 7 to 6.</p>' } );
 	check( ! updated.isError && updated.data.change_id, `${ label }: update one block`, updated.text );
 
-	const read = await client.tool( 'tetherpress-get-post', { id: postId } );
+	const read = await client.tool( 'cordwp-get-post', { id: postId } );
 	check( String( read.data.content || '' ).includes( 'from 7 to 6' ), `${ label }: the block change is saved`, read.text );
 
-	const undo = await client.tool( 'tetherpress-undo', { change_id: updated.data.change_id } );
+	const undo = await client.tool( 'cordwp-undo', { change_id: updated.data.change_id } );
 	check( ! undo.isError && undo.data.redo_id, `${ label }: undo the block change`, undo.text );
-	const back = await client.tool( 'tetherpress-get-post', { id: postId } );
+	const back = await client.tool( 'cordwp-get-post', { id: postId } );
 	check( String( back.data.content || '' ).includes( 'from 8 to 5' ), `${ label }: undo put the old text back`, back.text );
 
 	// A second block edit stays, so Activity has something to undo by hand.
-	const blocks2 = await client.tool( 'tetherpress-get-blocks', { id: postId } );
+	const blocks2 = await client.tool( 'cordwp-get-blocks', { id: postId } );
 	const para2 = ( blocks2.data.blocks || [] ).find( ( b ) => b.name === 'core/paragraph' );
-	const kept = await client.tool( 'tetherpress-update-block', { id: postId, block_id: para2?.block_id, inner_html: '<p>Open every day from 9 to 9.</p>' } );
+	const kept = await client.tool( 'cordwp-update-block', { id: postId, block_id: para2?.block_id, inner_html: '<p>Open every day from 9 to 9.</p>' } );
 	check( ! kept.isError, `${ label }: second block edit`, kept.text );
 
 	// Errors tell the AI app what to do next.
-	const missing = await client.tool( 'tetherpress-get-post', { id: 987654 } );
+	const missing = await client.tool( 'cordwp-get-post', { id: 987654 } );
 	check( missing.isError && /list-posts/.test( missing.text ), `${ label }: a missing post says how to find the right one`, missing.text );
 	return { postId, keptChange: kept.data.change_id };
 }
@@ -134,11 +134,11 @@ async function shot( name, { full = true } = {} ) {
 }
 async function settled() {
 	await page.waitForLoadState( 'networkidle' );
-	await page.waitForSelector( '#tetherpress-root main' );
-	await page.waitForFunction( () => ! document.querySelector( '#tetherpress-root [aria-busy="true"]' ) );
+	await page.waitForSelector( '#cordwp-root main' );
+	await page.waitForFunction( () => ! document.querySelector( '#cordwp-root [aria-busy="true"]' ) );
 	await sleep( 300 );
 }
-const api = ( path, method = 'GET', data ) => page.evaluate( ( [ p, m, d ] ) => window.wp.apiFetch( { path: '/tetherpress/v1/admin' + p, method: m, data: d } ), [ path, method, data ] );
+const api = ( path, method = 'GET', data ) => page.evaluate( ( [ p, m, d ] ) => window.wp.apiFetch( { path: '/cordwp/v1/admin' + p, method: m, data: d } ), [ path, method, data ] );
 
 // 1. Sign in and find the plugin.
 await page.goto( `${ BASE }/wp-login.php` );
@@ -147,17 +147,17 @@ await page.fill( '#user_pass', 'password' );
 await page.click( '#wp-submit' );
 await page.waitForLoadState( 'networkidle' );
 await page.goto( `${ BASE }/wp-admin/plugins.php` );
-check( await page.locator( 'tr[data-slug="tetherpress"].active' ).count() === 1, 'TetherPress is active on the Plugins screen' );
+check( await page.locator( 'tr[data-slug="cordwp"].active' ).count() === 1, 'CordWP is active on the Plugins screen' );
 await shot( '01-plugins', { full: false } );
 
 // 2. The menu opens Home.
-await page.click( '#toplevel_page_tetherpress > a' );
+await page.click( '#toplevel_page_cordwp > a' );
 await settled();
-check( await page.locator( '#tetherpress-root main' ).isVisible() && page.url().includes( 'page=tetherpress' ), 'TetherPress menu opens Home' );
+check( await page.locator( '#cordwp-root main' ).isVisible() && page.url().includes( 'page=cordwp' ), 'CordWP menu opens Home' );
 await shot( '02-home-first-run' );
 
 // 3. Connect an AI.
-await page.click( '#toplevel_page_tetherpress a:has-text("Connect an AI")' );
+await page.click( '#toplevel_page_cordwp a:has-text("Connect an AI")' );
 await settled();
 await shot( '03-connect-choose' );
 await page.click( '[role="radio"]:has-text("Other app")' ).catch( () => page.click( 'text=Other' ) );
@@ -166,10 +166,10 @@ await settled();
 await shot( '04-connect-other-app' );
 
 // 4. An MCP client signs in with OAuth: register, then the consent page in the browser.
-const prm = await ( await fetch( `${ BASE }/wp-json/tetherpress/v1/oauth/protected-resource` ) ).json();
+const prm = await ( await fetch( `${ BASE }/wp-json/cordwp/v1/oauth/protected-resource` ) ).json();
 const asUrl = prm.authorization_servers?.[ 0 ];
 const as = await ( await fetch( asUrl.includes( 'wp-json' ) ? `${ asUrl }/.well-known/oauth-authorization-server` : `${ BASE }/.well-known/oauth-authorization-server` ) ).json().catch( () => ( {} ) );
-const asMeta = as.authorization_endpoint ? as : await ( await fetch( `${ BASE }/wp-json/tetherpress/v1/oauth/authorization-server` ) ).json();
+const asMeta = as.authorization_endpoint ? as : await ( await fetch( `${ BASE }/wp-json/cordwp/v1/oauth/authorization-server` ) ).json();
 check( !! asMeta.authorization_endpoint, 'OAuth discovery finds the sign-in endpoints', asMeta );
 const reg = await fetch( asMeta.registration_endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify( { client_name: 'Claude', redirect_uris: [ REDIRECT ], token_endpoint_auth_method: 'none', grant_types: [ 'authorization_code', 'refresh_token' ], response_types: [ 'code' ] } ) } );
 const client = await reg.json();
@@ -202,7 +202,7 @@ check( tokenRes.status === 200 && token.access_token, 'The app gets an access to
 const oauth = await contentSession( mcpClient( `Bearer ${ token.access_token }`, 'Claude' ), 'OAuth' );
 
 // 6. App key from the Connect screen, then a real MCP session with it.
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-connect#/connect/other` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp-connect#/connect/other` );
 await settled();
 await page.click( 'button:has-text("Use an app key instead")' ).catch( () => {} );
 await sleep( 300 );
@@ -223,7 +223,7 @@ const basic = 'Basic ' + Buffer.from( `admin:${ password }` ).toString( 'base64'
 const keyed = await contentSession( mcpClient( basic, 'Cursor' ), 'App key' );
 
 // 7. Health check.
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress#/health` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp#/health` );
 await settled();
 await page.click( 'button:has-text("Run again")' );
 await page.waitForSelector( 'text=Checked again' ).catch( () => {} );
@@ -231,7 +231,7 @@ await settled();
 await shot( '07-health' );
 
 // 8. Turn one thing off, and the AI app is told.
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-abilities#/abilities` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp-abilities#/abilities` );
 await settled();
 await shot( '08-abilities' );
 await page.fill( 'input[type="search"]', 'trash' );
@@ -242,36 +242,36 @@ await trashSwitch.click();
 await page.waitForSelector( '[data-sonner-toast]:has-text("is off")', { timeout: 10000 } ).catch( () => {} );
 await shot( '09-ability-off', { full: false } );
 const abilities = await api( '/abilities' );
-const deleteOff = abilities.groups.flatMap( ( g ) => g.abilities ).find( ( a ) => a.name === 'tetherpress/delete-post' );
+const deleteOff = abilities.groups.flatMap( ( g ) => g.abilities ).find( ( a ) => a.name === 'cordwp/delete-post' );
 check( deleteOff && ! deleteOff.enabled, 'The switch turns “Delete posts and pages” off', deleteOff );
 const offClient = mcpClient( basic, 'Cursor' );
 await offClient.start();
-const refused = await offClient.tool( 'mcp-adapter-execute-ability', { ability_name: 'tetherpress/delete-post', parameters: { id: oauth.postId } } );
-check( refused.isError && /turned off/i.test( refused.text ) && /TetherPress/.test( refused.text ), `Turning off “${ trashLabel }” refuses the call with a clear reason`, refused.text );
+const refused = await offClient.tool( 'mcp-adapter-execute-ability', { ability_name: 'cordwp/delete-post', parameters: { id: oauth.postId } } );
+check( refused.isError && /turned off/i.test( refused.text ) && /CordWP/.test( refused.text ), `Turning off “${ trashLabel }” refuses the call with a clear reason`, refused.text );
 await trashSwitch.click();
 await page.waitForSelector( '[data-sonner-toast]:has-text("is on")', { timeout: 10000 } ).catch( () => {} );
 
 // 9. Pause AI access.
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-settings#/settings` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp-settings#/settings` );
 await settled();
-await page.click( '#tetherpress-root [role="switch"][aria-labelledby="tp-enabled-label"]' );
+await page.click( '#cordwp-root [role="switch"][aria-labelledby="cordwp-enabled-label"]' );
 await page.waitForSelector( 'text=AI access is paused' );
 await shot( '10-paused', { full: false } );
 const paused = await mcpClient( basic, 'Cursor' );
 await paused.start();
-const pausedCall = await paused.tool( 'tetherpress-site-info' );
+const pausedCall = await paused.tool( 'cordwp-site-info' );
 check( pausedCall.isError && /paused/i.test( pausedCall.text ), 'While paused, the AI app is told access is paused', pausedCall.text );
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress#/` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp#/` );
 await settled();
 await shot( '11-home-paused' );
 await page.click( 'button:has-text("Turn back on")' );
 await page.waitForSelector( 'text=back on' ).catch( () => {} );
 
 // 10. Undo from Activity.
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-activity#/activity` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp-activity#/activity` );
 await settled();
 await shot( '12-activity' );
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-activity#/activity/${ keyed.keptChange }` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp-activity#/activity/${ keyed.keptChange }` );
 await settled();
 await shot( '13-change-detail' );
 await page.click( 'button:has-text("Undo this change")' );
@@ -282,13 +282,13 @@ await page.waitForSelector( 'text=Change undone.' );
 await shot( '15-undone-toast', { full: false } );
 const after = await mcpClient( basic, 'Cursor' );
 await after.start();
-const post = await after.tool( 'tetherpress-get-post', { id: keyed.postId } );
+const post = await after.tool( 'cordwp-get-post', { id: keyed.postId } );
 check( String( post.data.content || '' ).includes( 'from 8 to 5' ), 'Undo from Activity put the old text back', post.text );
 
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress#/` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp#/` );
 await settled();
 await shot( '16-home-after' );
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-apps#/apps` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp-apps#/apps` );
 await settled();
 await shot( '17-connected-apps' );
 

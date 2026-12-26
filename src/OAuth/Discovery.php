@@ -9,22 +9,22 @@
  * well-known paths are answered early on `init`, before canonical redirects,
  * and the WWW-Authenticate header points at the REST copy.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\OAuth;
+namespace CordWP\OAuth;
 
 final class Discovery {
 
-	public const NS    = 'tetherpress/v1';
+	public const NS    = 'cordwp/v1';
 	public const SCOPE = 'mcp';
 	private const BASE = 'oauth';
 
 	/** The MCP endpoint, which is also the token audience (RFC 8707). */
 	public static function mcp_url(): string {
-		return untrailingslashit( rest_url( 'mcp/' . \TetherPress\Server::ROUTE ) );
+		return untrailingslashit( rest_url( 'mcp/' . \CordWP\Server::ROUTE ) );
 	}
 
 	public static function rest( string $path ): string {
@@ -94,7 +94,7 @@ final class Discovery {
 		if ( '' === $key ) {
 			return false;
 		}
-		$route      = '/mcp/' . \TetherPress\Server::ROUTE;
+		$route      = '/mcp/' . \CordWP\Server::ROUTE;
 		$candidates = array(
 			self::mcp_url(),
 			home_url( '/' . rest_get_url_prefix() . $route ),
@@ -169,7 +169,7 @@ final class Discovery {
 		$suffix = rtrim( $m[2] ?? '', '/' );
 
 		if ( 'oauth-protected-resource' === $m[1] ) {
-			$ours = '' === $suffix || str_ends_with( $suffix, '/mcp/' . \TetherPress\Server::ROUTE );
+			$ours = '' === $suffix || str_ends_with( $suffix, '/mcp/' . \CordWP\Server::ROUTE );
 			return $ours ? self::protected_resource() : null;
 		}
 

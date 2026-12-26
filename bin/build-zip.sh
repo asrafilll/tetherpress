@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds the installable release zip: dist/tetherpress-<version>.zip
+# Builds the installable release zip: dist/cordwp-<version>.zip
 #
-# The zip holds one folder, tetherpress/, with the plugin files, the built
+# The zip holds one folder, cordwp/, with the plugin files, the built
 # admin app (build/, when package.json exists) and a production vendor/
 # (composer install --no-dev, run in Docker on a temporary copy, so the
 # worktree's dev vendor/ is never touched).
@@ -12,9 +12,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 
-VERSION=$(sed -n 's/^[ *]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' tetherpress.php | head -1)
-[ -n "$VERSION" ] || { echo "Could not read Version from tetherpress.php" >&2; exit 1; }
-echo "Building TetherPress $VERSION"
+VERSION=$(sed -n 's/^[ *]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' cordwp.php | head -1)
+[ -n "$VERSION" ] || { echo "Could not read Version from cordwp.php" >&2; exit 1; }
+echo "Building CordWP $VERSION"
 
 # 1. Admin app (only once the React admin exists).
 if [ -f package.json ] && [ -z "${SKIP_NPM:-}" ]; then
@@ -26,7 +26,7 @@ fi
 # 2. Copy plugin files into a temporary stage.
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-STAGE="$WORK/tetherpress"
+STAGE="$WORK/cordwp"
 mkdir -p "$STAGE"
 rsync -a --exclude-from=.distignore "$ROOT/" "$STAGE/"
 
@@ -45,7 +45,7 @@ rm -f "$STAGE/composer.lock"
 find "$STAGE/vendor" -type d \( -name tests -o -name .github -o -name docs \) -prune -exec rm -rf {} +
 
 # 4. Sanity checks: required files present, dev files absent.
-for f in tetherpress.php uninstall.php readme.txt LICENSE src vendor/autoload_packages.php; do
+for f in cordwp.php uninstall.php readme.txt LICENSE src vendor/autoload_packages.php; do
 	[ -e "$STAGE/$f" ] || { echo "Missing from build: $f" >&2; exit 1; }
 done
 if [ -f package.json ] && [ ! -f "$STAGE/build/index.js" ]; then
@@ -67,9 +67,9 @@ fi
 
 # 5. Zip.
 mkdir -p dist
-ZIP="$ROOT/dist/tetherpress-$VERSION.zip"
+ZIP="$ROOT/dist/cordwp-$VERSION.zip"
 rm -f "$ZIP"
-(cd "$WORK" && zip -rqX "$ZIP" tetherpress)
+(cd "$WORK" && zip -rqX "$ZIP" cordwp)
 
 COUNT=$(unzip -Z1 "$ZIP" | grep -vc '/$')
 SIZE=$(du -h "$ZIP" | cut -f1)

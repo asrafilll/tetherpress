@@ -26,54 +26,54 @@ export function initial( name ) {
 export function clientInfo() {
 	return {
 		claude: {
-			subtitle: __( 'Desktop, web and mobile', 'tetherpress' ),
+			subtitle: __( 'Desktop, web and mobile', 'cordwp' ),
 			lead: __(
 				'Works in Claude on the web, the desktop app and your phone. About a minute.',
-				'tetherpress'
+				'cordwp'
 			),
 			host: 'claude.ai',
 		},
 		chatgpt: {
-			subtitle: __( 'Plus, Pro and Business plans', 'tetherpress' ),
+			subtitle: __( 'Plus, Pro and Business plans', 'cordwp' ),
 			lead: __(
 				'Works in ChatGPT on the web and the desktop app. Takes a few minutes.',
-				'tetherpress'
+				'cordwp'
 			),
 			host: 'chatgpt.com',
 		},
 		gemini: {
-			subtitle: __( 'Gemini CLI', 'tetherpress' ),
-			lead: __( 'Works in Gemini CLI on your computer.', 'tetherpress' ),
+			subtitle: __( 'Gemini CLI', 'cordwp' ),
+			lead: __( 'Works in Gemini CLI on your computer.', 'cordwp' ),
 			host: '',
 		},
 		cursor: {
-			subtitle: __( 'Code editor', 'tetherpress' ),
-			lead: __( 'Works in Cursor’s chat and agent.', 'tetherpress' ),
+			subtitle: __( 'Code editor', 'cordwp' ),
+			lead: __( 'Works in Cursor’s chat and agent.', 'cordwp' ),
 			host: 'cursor.com',
 		},
 		vscode: {
-			subtitle: __( 'With GitHub Copilot', 'tetherpress' ),
+			subtitle: __( 'With GitHub Copilot', 'cordwp' ),
 			lead: __(
 				'Works in VS Code with GitHub Copilot’s agent mode.',
-				'tetherpress'
+				'cordwp'
 			),
 			host: 'vscode.dev',
 		},
 		codex: {
-			subtitle: __( 'OpenAI’s coding agent', 'tetherpress' ),
-			lead: __( 'Works in Codex on your computer.', 'tetherpress' ),
+			subtitle: __( 'OpenAI’s coding agent', 'cordwp' ),
+			lead: __( 'Works in Codex on your computer.', 'cordwp' ),
 			host: '',
 		},
 		'claude-code': {
-			subtitle: __( 'Terminal', 'tetherpress' ),
-			lead: __( 'Works in Claude Code in your terminal.', 'tetherpress' ),
+			subtitle: __( 'Terminal', 'cordwp' ),
+			lead: __( 'Works in Claude Code in your terminal.', 'cordwp' ),
 			host: '',
 		},
 		other: {
-			subtitle: __( 'Any app that supports MCP', 'tetherpress' ),
+			subtitle: __( 'Any app that supports MCP', 'cordwp' ),
 			lead: __(
 				'For apps that don’t sign in with a browser yet.',
-				'tetherpress'
+				'cordwp'
 			),
 			host: '',
 		},

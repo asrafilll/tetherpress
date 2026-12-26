@@ -2,14 +2,14 @@
 /**
  * Small helpers shared by the built-in packs.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
-use TetherPress\Abilities\Posts;
+use CordWP\Abilities\Posts;
 use WP_Error;
 use WP_Post;
 
@@ -64,15 +64,15 @@ final class Support {
 	/** The plugin's code is not loaded (deactivated, or a version without this API). */
 	public static function unavailable( string $plugin ): WP_Error {
 		return self::error(
-			'tetherpress_pack_unavailable',
+			'cordwp_pack_unavailable',
 			/* translators: %s: plugin name. */
-			sprintf( __( '%s is not active, or this version does not offer what TetherPress needs.', 'tetherpress' ), $plugin ),
+			sprintf( __( '%s is not active, or this version does not offer what CordWP needs.', 'cordwp' ), $plugin ),
 			501
 		);
 	}
 
 	public static function forbidden( string $message = '' ): WP_Error {
-		return self::error( 'tetherpress_forbidden', '' !== $message ? $message : __( 'You cannot change this. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ), 403 );
+		return self::error( 'cordwp_forbidden', '' !== $message ? $message : __( 'You cannot change this. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'cordwp' ), 403 );
 	}
 
 	/** Permission callback for abilities that take a post id. No side effects. */
@@ -89,13 +89,13 @@ final class Support {
 	public static function post( int $id ) {
 		$post = get_post( $id );
 		if ( ! $post ) {
-			return self::error( 'tetherpress_not_found', __( 'No post with that id. Call tetherpress/list-posts (it takes a type, like page or product) to find the right one.', 'tetherpress' ), 404 );
+			return self::error( 'cordwp_not_found', __( 'No post with that id. Call cordwp/list-posts (it takes a type, like page or product) to find the right one.', 'cordwp' ), 404 );
 		}
 		if ( ! isset( Posts::post_types( false )[ $post->post_type ] ) ) {
-			return self::error( 'tetherpress_bad_type', __( 'Unknown or internal content type. tetherpress/site-info lists the types you can use.', 'tetherpress' ) );
+			return self::error( 'cordwp_bad_type', __( 'Unknown or internal content type. cordwp/site-info lists the types you can use.', 'cordwp' ) );
 		}
 		if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-			return self::forbidden( __( 'You cannot edit this post. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ) );
+			return self::forbidden( __( 'You cannot edit this post. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'cordwp' ) );
 		}
 		return $post;
 	}
@@ -120,12 +120,12 @@ final class Support {
 		}
 		if ( ! preg_match( '#^https?://[^/\s]+#i', $value ) ) {
 			/* translators: %s: field name. */
-			return self::error( 'tetherpress_bad_url', sprintf( __( '%s must be a full http(s) URL, or empty to clear it.', 'tetherpress' ), $field ) );
+			return self::error( 'cordwp_bad_url', sprintf( __( '%s must be a full http(s) URL, or empty to clear it.', 'cordwp' ), $field ) );
 		}
 		$clean = esc_url_raw( $value, array( 'http', 'https' ) );
 		if ( '' === $clean || ( ! wp_http_validate_url( $clean ) && ! filter_var( $clean, FILTER_VALIDATE_URL ) ) ) {
 			/* translators: %s: field name. */
-			return self::error( 'tetherpress_bad_url', sprintf( __( '%s must be a full http(s) URL, or empty to clear it.', 'tetherpress' ), $field ) );
+			return self::error( 'cordwp_bad_url', sprintf( __( '%s must be a full http(s) URL, or empty to clear it.', 'cordwp' ), $field ) );
 		}
 		return $clean;
 	}
@@ -142,7 +142,7 @@ final class Support {
 		}
 		if ( $id < 0 || 'attachment' !== get_post_type( $id ) || ! wp_attachment_is_image( $id ) ) {
 			/* translators: %s: field name. */
-			return self::error( 'tetherpress_bad_image', sprintf( __( '%s must be the id of an image in the media library (0 clears it).', 'tetherpress' ), $field ) );
+			return self::error( 'cordwp_bad_image', sprintf( __( '%s must be the id of an image in the media library (0 clears it).', 'cordwp' ), $field ) );
 		}
 		return $id;
 	}
@@ -158,10 +158,10 @@ final class Support {
 			return 0;
 		}
 		if ( ! is_object_in_taxonomy( (string) get_post_type( $post_id ), 'category' ) ) {
-			return self::error( 'tetherpress_bad_term', __( 'This content type has no categories.', 'tetherpress' ) );
+			return self::error( 'cordwp_bad_term', __( 'This content type has no categories.', 'cordwp' ) );
 		}
 		if ( ! has_term( $term_id, 'category', $post_id ) ) {
-			return self::error( 'tetherpress_bad_term', __( 'The primary category must be one of the categories the post is in.', 'tetherpress' ) );
+			return self::error( 'cordwp_bad_term', __( 'The primary category must be one of the categories the post is in.', 'cordwp' ) );
 		}
 		return $term_id;
 	}

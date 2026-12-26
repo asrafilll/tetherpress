@@ -2,16 +2,16 @@
 /**
  * Post abilities: validation, saved values, adjusted values, dry run parity, content types.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Abilities\Posts;
+use CordWP\Abilities\Posts;
 
 /**
- * @covers \TetherPress\Abilities\Posts
- * @covers \TetherPress\Abilities\Site
+ * @covers \CordWP\Abilities\Posts
+ * @covers \CordWP\Abilities\Site
  */
 final class PostsTest extends TestCase {
 
@@ -22,7 +22,7 @@ final class PostsTest extends TestCase {
 
 	public function test_create_returns_saved_values_and_change_id(): void {
 		$result = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'title'  => 'Hello',
 				'status' => 'publish',
@@ -39,17 +39,17 @@ final class PostsTest extends TestCase {
 
 	public function test_future_status_needs_future_date(): void {
 		$no_date = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'title'  => 'Later',
 				'status' => 'future',
 			)
 		);
 		$this->assertWPError( $no_date );
-		$this->assertSame( 'tetherpress_bad_date', $no_date->get_error_code() );
+		$this->assertSame( 'cordwp_bad_date', $no_date->get_error_code() );
 
 		$past = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'title'  => 'Later',
 				'status' => 'future',
@@ -60,7 +60,7 @@ final class PostsTest extends TestCase {
 
 		$date   = wp_date( 'Y-m-d\TH:i', time() + WEEK_IN_SECONDS );
 		$future = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'title'  => 'Later',
 				'status' => 'future',
@@ -79,7 +79,7 @@ final class PostsTest extends TestCase {
 			)
 		);
 		$refused = $this->run_ability(
-			'tetherpress/update-post',
+			'cordwp/update-post',
 			array(
 				'id'     => $draft,
 				'status' => 'future',
@@ -88,7 +88,7 @@ final class PostsTest extends TestCase {
 		$this->assertWPError( $refused );
 
 		$bad = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'title' => 'x',
 				'date'  => '2026-02-31',
@@ -99,7 +99,7 @@ final class PostsTest extends TestCase {
 
 	public function test_publish_with_future_date_reports_adjusted_status(): void {
 		$result = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'title'  => 'Soon',
 				'status' => 'publish',
@@ -112,7 +112,7 @@ final class PostsTest extends TestCase {
 
 	public function test_taken_slug_is_reported_as_adjusted(): void {
 		$first  = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'title'  => 'One',
 				'status' => 'publish',
@@ -120,7 +120,7 @@ final class PostsTest extends TestCase {
 			)
 		);
 		$second = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'title'  => 'Two',
 				'status' => 'publish',
@@ -138,7 +138,7 @@ final class PostsTest extends TestCase {
 	public function test_dry_run_runs_the_same_validation_and_diff(): void {
 		foreach ( array( true, false ) as $dry ) {
 			$empty = $this->run_ability(
-				'tetherpress/create-post',
+				'cordwp/create-post',
 				array(
 					'title'   => '  ',
 					'content' => '',
@@ -146,7 +146,7 @@ final class PostsTest extends TestCase {
 				)
 			);
 			$this->assertWPError( $empty );
-			$this->assertSame( 'tetherpress_empty', $empty->get_error_code() );
+			$this->assertSame( 'cordwp_empty', $empty->get_error_code() );
 		}
 
 		$id      = self::factory()->post->create(
@@ -160,13 +160,13 @@ final class PostsTest extends TestCase {
 			'title'   => 'After',
 			'content' => 'New body',
 		);
-		$preview = $this->run_ability( 'tetherpress/update-post', $input + array( 'dry_run' => true ) );
-		$real    = $this->run_ability( 'tetherpress/update-post', $input );
+		$preview = $this->run_ability( 'cordwp/update-post', $input + array( 'dry_run' => true ) );
+		$real    = $this->run_ability( 'cordwp/update-post', $input );
 		$this->assertSame( $preview['changed'], $real['changed'] );
 		$this->assertNotEmpty( $real['change_id'] );
 
 		$cleared = $this->run_ability(
-			'tetherpress/update-post',
+			'cordwp/update-post',
 			array(
 				'id'      => $id,
 				'title'   => '',
@@ -186,7 +186,7 @@ final class PostsTest extends TestCase {
 			)
 		);
 		$result = $this->run_ability(
-			'tetherpress/update-post',
+			'cordwp/update-post',
 			array(
 				'id'   => $id,
 				'slug' => 'renamed-slug',
@@ -195,13 +195,13 @@ final class PostsTest extends TestCase {
 		$this->assertSame( 'renamed-slug', $result['slug'] );
 		$this->assertContains( 'original-slug', get_post_meta( $id, '_wp_old_slug' ) );
 
-		$undo = $this->run_ability( 'tetherpress/undo', array( 'change_id' => $result['change_id'] ) );
+		$undo = $this->run_ability( 'cordwp/undo', array( 'change_id' => $result['change_id'] ) );
 		$this->assertIsArray( $undo, is_wp_error( $undo ) ? $undo->get_error_message() : '' );
 		clean_post_cache( $id );
 		$this->assertSame( 'original-slug', get_post( $id )->post_name );
 		$this->assertSame( array(), get_post_meta( $id, '_wp_old_slug' ), 'old-slug redirect removed again' );
 
-		$redo = $this->run_ability( 'tetherpress/undo', array( 'change_id' => $undo['redo_id'] ) );
+		$redo = $this->run_ability( 'cordwp/undo', array( 'change_id' => $undo['redo_id'] ) );
 		$this->assertIsArray( $redo, is_wp_error( $redo ) ? $redo->get_error_message() : '' );
 		clean_post_cache( $id );
 		$this->assertSame( 'renamed-slug', get_post( $id )->post_name );
@@ -209,10 +209,10 @@ final class PostsTest extends TestCase {
 	}
 
 	public function test_internal_types_are_refused_and_site_info_lists_the_same_set(): void {
-		$list = $this->run_ability( 'tetherpress/list-posts', array( 'post_type' => 'wp_template' ) );
+		$list = $this->run_ability( 'cordwp/list-posts', array( 'post_type' => 'wp_template' ) );
 		$this->assertWPError( $list );
 		$create = $this->run_ability(
-			'tetherpress/create-post',
+			'cordwp/create-post',
 			array(
 				'post_type' => 'attachment',
 				'title'     => 'x',
@@ -220,7 +220,7 @@ final class PostsTest extends TestCase {
 		);
 		$this->assertWPError( $create );
 
-		$info  = $this->run_ability( 'tetherpress/site-info' );
+		$info  = $this->run_ability( 'cordwp/site-info' );
 		$names = array_column( $info['post_types'], 'name' );
 		$this->assertSame( array_keys( Posts::post_types() ), $names );
 		$this->assertContains( 'post', $names );
@@ -241,7 +241,7 @@ final class PostsTest extends TestCase {
 		self::factory()->post->create( array( 'post_title' => 'Public one' ) );
 
 		$this->login( 'author' );
-		$result = $this->run_ability( 'tetherpress/list-posts', array() );
+		$result = $this->run_ability( 'cordwp/list-posts', array() );
 		$titles = array_column( $result['items'], 'title' );
 		$this->assertContains( 'Public one', $titles );
 		$this->assertNotContains( 'Admin private', $titles );

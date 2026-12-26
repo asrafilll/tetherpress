@@ -1,14 +1,14 @@
 <?php
 /**
  * Every AI app connected to the site, for the Connected apps screen: OAuth sign-ins
- * and application passwords created by TetherPress (named "TetherPress: ...").
+ * and application passwords created by CordWP (named "CordWP: ...").
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\OAuth;
+namespace CordWP\OAuth;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin tables named from $wpdb->prefix; values are always prepared.
 
@@ -16,7 +16,7 @@ use WP_Application_Passwords;
 
 final class Connections {
 
-	public const KEY_PREFIX = 'TetherPress: ';
+	public const KEY_PREFIX = 'CordWP: ';
 
 	/**
 	 * @return array<int, array{id:string, type:string, client_name:string, user_id:int, user_name:string, created:string, last_used:?string, label:string}>
@@ -29,7 +29,7 @@ final class Connections {
 	}
 
 	/**
-	 * Creates an application password named "TetherPress: <label>" for a user.
+	 * Creates an application password named "CordWP: <label>" for a user.
 	 *
 	 * @return array{password:string, id:string, error?:string} The password is shown once.
 	 *         On failure both password and id are empty and error says why.
@@ -37,20 +37,20 @@ final class Connections {
 	public static function create_key( int $user_id, string $label ): array {
 		$label = trim( wp_strip_all_tags( $label ) );
 		if ( '' === $label ) {
-			$label = __( 'AI app', 'tetherpress' );
+			$label = __( 'AI app', 'cordwp' );
 		}
 		if ( ! get_userdata( $user_id ) ) {
 			return array(
 				'password' => '',
 				'id'       => '',
-				'error'    => __( 'That user does not exist.', 'tetherpress' ),
+				'error'    => __( 'That user does not exist.', 'cordwp' ),
 			);
 		}
 		if ( ! wp_is_application_passwords_available_for_user( $user_id ) ) {
 			return array(
 				'password' => '',
 				'id'       => '',
-				'error'    => __( 'App keys are turned off on this site. Use the sign-in link instead.', 'tetherpress' ),
+				'error'    => __( 'App keys are turned off on this site. Use the sign-in link instead.', 'cordwp' ),
 			);
 		}
 		$created = WP_Application_Passwords::create_new_application_password( $user_id, array( 'name' => self::KEY_PREFIX . $label ) );
@@ -152,6 +152,6 @@ final class Connections {
 
 	private static function user_name( int $user_id ): string {
 		$user = get_userdata( $user_id );
-		return $user ? $user->display_name : __( 'Deleted user', 'tetherpress' );
+		return $user ? $user->display_name : __( 'Deleted user', 'cordwp' );
 	}
 }

@@ -2,17 +2,17 @@
 /**
  * A pack: abilities for one third-party plugin, loaded only when that plugin is active.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
 /**
  * What every pack provides. Built-in packs extend BasePack; other plugins may
  * implement this interface directly and add their pack with the
- * `tetherpress_packs` filter.
+ * `cordwp_packs` filter.
  */
 interface Pack {
 

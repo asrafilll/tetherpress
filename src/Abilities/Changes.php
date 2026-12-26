@@ -1,23 +1,23 @@
 <?php
 /**
- * tetherpress/list-changes and tetherpress/undo.
+ * cordwp/list-changes and cordwp/undo.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
-use TetherPress\Journal;
+use CordWP\Journal;
 
 final class Changes {
 
 	public static function register(): void {
 		Registry::add(
-			'tetherpress/list-changes',
-			__( 'List changes', 'tetherpress' ),
-			__( 'Recent changes made through TetherPress, newest first, each with a change_id you can pass to tetherpress/undo.', 'tetherpress' ),
+			'cordwp/list-changes',
+			__( 'List changes', 'cordwp' ),
+			__( 'Recent changes made through CordWP, newest first, each with a change_id you can pass to cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'limit' => array(
@@ -37,9 +37,9 @@ final class Changes {
 		);
 
 		Registry::add(
-			'tetherpress/undo',
-			__( 'Undo change', 'tetherpress' ),
-			__( 'Revert one change by change_id: restores earlier values and moves created posts to the trash. Refuses if things changed since (pass force or only). Returns redo_id; undo that to redo.', 'tetherpress' ),
+			'cordwp/undo',
+			__( 'Undo change', 'cordwp' ),
+			__( 'Revert one change by change_id: restores earlier values and moves created posts to the trash. Refuses if things changed since (pass force or only). Returns redo_id; undo that to redo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'change_id' => array(

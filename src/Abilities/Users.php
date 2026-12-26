@@ -6,12 +6,12 @@
  * Everyone else sees only people who published something, with public fields, like the REST API.
  * Password hashes, activation keys, sessions and application passwords are never returned.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
 use WP_Error;
 use WP_User;
@@ -43,9 +43,9 @@ final class Users {
 		);
 
 		Registry::add(
-			'tetherpress/list-users',
-			__( 'List users', 'tetherpress' ),
-			__( 'List people on the site (authors and, for administrators, everyone with roles and emails). Read only.', 'tetherpress' ),
+			'cordwp/list-users',
+			__( 'List users', 'cordwp' ),
+			__( 'List people on the site (authors and, for administrators, everyone with roles and emails). Read only.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'search'   => array( 'type' => 'string' ),
@@ -67,9 +67,9 @@ final class Users {
 		);
 
 		Registry::add(
-			'tetherpress/get-user',
-			__( 'Get user', 'tetherpress' ),
-			__( 'Get one person by id, or yourself when no id is given. Read only.', 'tetherpress' ),
+			'cordwp/get-user',
+			__( 'Get user', 'cordwp' ),
+			__( 'Get one person by id, or yourself when no id is given. Read only.', 'cordwp' ),
 			Registry::schema( array( 'id' => Shape::id( 'User id. Default: the connected user.' ) ) ),
 			array( self::class, 'get' ),
 			static fn(): bool => current_user_can( 'edit_posts' ),
@@ -130,7 +130,7 @@ final class Users {
 		$me   = get_current_user_id() === $id;
 		$full = $me || current_user_can( 'list_users' );
 		if ( ! $user instanceof WP_User || ( ! $full && ! count_user_posts( $id, array_keys( get_post_types( array( 'public' => true ) ) ), true ) ) ) {
-			return Shape::not_found( __( 'No user with that id, or the user has no published posts you can see. Call tetherpress/list-users to find the right one.', 'tetherpress' ) );
+			return Shape::not_found( __( 'No user with that id, or the user has no published posts you can see. Call cordwp/list-users to find the right one.', 'cordwp' ) );
 		}
 		return self::item( $user, $full );
 	}

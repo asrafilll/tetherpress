@@ -14,15 +14,15 @@
  * (an array) and may return a WP_Error. The diff and the dry run come from the same
  * code path as the real write.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Packs;
+namespace CordWP\Packs;
 
-use TetherPress\ChangeSet;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\Journal;
 use WP_Error;
 
 /**
@@ -97,7 +97,7 @@ final class MetaFields {
 			}
 			if ( ! empty( $spec['advanced'] ) && null !== $can_advanced && ! $can_advanced() ) {
 				/* translators: %s: field name. */
-				return Support::forbidden( sprintf( __( 'Your role may not change %s on this site (the SEO plugin keeps advanced settings for editors and administrators).', 'tetherpress' ), $field ) );
+				return Support::forbidden( sprintf( __( 'Your role may not change %s on this site (the SEO plugin keeps advanced settings for editors and administrators).', 'cordwp' ), $field ) );
 			}
 			$write = ( $spec['write'] )( $input[ $field ], $pending, $post_id );
 			if ( is_wp_error( $write ) ) {
@@ -108,7 +108,7 @@ final class MetaFields {
 		}
 
 		if ( ! $asked ) {
-			return Support::error( 'tetherpress_nothing_to_change', __( 'Pass at least one field to change.', 'tetherpress' ) );
+			return Support::error( 'cordwp_nothing_to_change', __( 'Pass at least one field to change.', 'cordwp' ) );
 		}
 
 		$diff   = array();

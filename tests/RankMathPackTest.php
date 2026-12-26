@@ -2,14 +2,14 @@
 /**
  * Rank Math pack.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
 /**
  * @group packs
- * @covers \TetherPress\Packs\RankMath
+ * @covers \CordWP\Packs\RankMath
  */
 final class RankMathPackTest extends PackTestCase {
 
@@ -23,13 +23,13 @@ final class RankMathPackTest extends PackTestCase {
 		$post = self::factory()->post->create();
 		update_post_meta( $post, 'rank_math_seo_score', '82' );
 
-		$get = $this->run_ability( 'tetherpress/rankmath-get-seo', array( 'id' => $post ) );
+		$get = $this->run_ability( 'cordwp/rankmath-get-seo', array( 'id' => $post ) );
 		$this->assertSame( 82, $get['seo_score']['score'] );
 		$this->assertSame( 'good', $get['seo_score']['rating'] );
 		$this->assertSame( array(), $get['seo']['robots'] );
 
 		$result = $this->run_ability(
-			'tetherpress/rankmath-update-seo',
+			'cordwp/rankmath-update-seo',
 			array(
 				'id'            => $post,
 				'title'         => '%title% %sep% Shop',
@@ -58,9 +58,9 @@ final class RankMathPackTest extends PackTestCase {
 		$this->login( 'administrator' );
 		$post = self::factory()->post->create();
 		$this->assertErrorCode(
-			'tetherpress_bad_value',
+			'cordwp_bad_value',
 			$this->run_ability(
-				'tetherpress/rankmath-update-seo',
+				'cordwp/rankmath-update-seo',
 				array(
 					'id'     => $post,
 					'robots' => array( 'index', 'noindex' ),
@@ -77,7 +77,7 @@ final class RankMathPackTest extends PackTestCase {
 		$this->login( 'author' );
 		$this->assertWPError(
 			$this->run_ability(
-				'tetherpress/rankmath-update-seo',
+				'cordwp/rankmath-update-seo',
 				array(
 					'id'    => $post,
 					'title' => 'x',

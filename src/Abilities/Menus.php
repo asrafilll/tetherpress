@@ -3,18 +3,18 @@
  * Classic navigation menus: list menus and items, add, update, remove and reorder items.
  *
  * Block themes keep their navigation in a wp_navigation post instead; edit it with
- * tetherpress/get-blocks and tetherpress/update-block.
+ * cordwp/get-blocks and cordwp/update-block.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
-use TetherPress\ChangeSet;
-use TetherPress\Journal;
-use TetherPress\JournalTypes;
+use CordWP\ChangeSet;
+use CordWP\Journal;
+use CordWP\JournalTypes;
 use WP_Error;
 use WP_Post;
 use WP_Term;
@@ -37,9 +37,9 @@ final class Menus {
 		$item = self::item_schema();
 
 		Registry::add(
-			'tetherpress/list-menus',
-			__( 'List menus', 'tetherpress' ),
-			__( 'List navigation menus and the theme locations they are shown in. Block themes use navigation posts instead (listed here too; edit them with tetherpress/get-blocks).', 'tetherpress' ),
+			'cordwp/list-menus',
+			__( 'List menus', 'cordwp' ),
+			__( 'List navigation menus and the theme locations they are shown in. Block themes use navigation posts instead (listed here too; edit them with cordwp/get-blocks).', 'cordwp' ),
 			Registry::schema( array() ),
 			array( self::class, 'list_menus' ),
 			$can,
@@ -86,9 +86,9 @@ final class Menus {
 		);
 
 		Registry::add(
-			'tetherpress/list-menu-items',
-			__( 'List menu items', 'tetherpress' ),
-			__( 'List the items of one menu in display order, with parent ids for sub-items.', 'tetherpress' ),
+			'cordwp/list-menu-items',
+			__( 'List menu items', 'cordwp' ),
+			__( 'List the items of one menu in display order, with parent ids for sub-items.', 'cordwp' ),
 			Registry::schema( array( 'menu' => $menu ), array( 'menu' ) ),
 			array( self::class, 'list_items' ),
 			$can,
@@ -121,9 +121,9 @@ final class Menus {
 		);
 
 		Registry::add(
-			'tetherpress/add-menu-item',
-			__( 'Add menu item', 'tetherpress' ),
-			__( 'Add a link to a menu: a page or post (post_id), a category or tag (term_id), or any address (url, needs a title). Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/add-menu-item',
+			__( 'Add menu item', 'cordwp' ),
+			__( 'Add a link to a menu: a page or post (post_id), a category or tag (term_id), or any address (url, needs a title). Returns a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'menu'     => $menu,
@@ -148,9 +148,9 @@ final class Menus {
 		);
 
 		Registry::add(
-			'tetherpress/update-menu-item',
-			__( 'Update menu item', 'tetherpress' ),
-			__( 'Change the label, address, parent, new-tab setting, description or classes of a menu item. Only fields you pass change. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/update-menu-item',
+			__( 'Update menu item', 'cordwp' ),
+			__( 'Change the label, address, parent, new-tab setting, description or classes of a menu item. Only fields you pass change. Returns a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'id'  => Shape::id( 'Menu item id.' ),
@@ -168,9 +168,9 @@ final class Menus {
 		);
 
 		Registry::add(
-			'tetherpress/delete-menu-item',
-			__( 'Delete menu item', 'tetherpress' ),
-			__( 'Remove an item from its menu (moved to the trash; sub-items move up a level). tetherpress/undo puts it back.', 'tetherpress' ),
+			'cordwp/delete-menu-item',
+			__( 'Delete menu item', 'cordwp' ),
+			__( 'Remove an item from its menu (moved to the trash; sub-items move up a level). cordwp/undo puts it back.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'id'      => Shape::id( 'Menu item id.' ),
@@ -193,9 +193,9 @@ final class Menus {
 		);
 
 		Registry::add(
-			'tetherpress/reorder-menu-items',
-			__( 'Reorder menu items', 'tetherpress' ),
-			__( 'Set the order (and optionally the nesting) of all items in a menu. List every item once, parents before their sub-items. Returns a change_id for tetherpress/undo.', 'tetherpress' ),
+			'cordwp/reorder-menu-items',
+			__( 'Reorder menu items', 'cordwp' ),
+			__( 'Set the order (and optionally the nesting) of all items in a menu. List every item once, parents before their sub-items. Returns a change_id for cordwp/undo.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'menu'    => $menu,
@@ -301,7 +301,7 @@ final class Menus {
 					'status' => $post->post_status,
 				);
 			}
-			$out['note'] = 'This is a block theme: its menus are navigation posts. Edit them with tetherpress/get-blocks and tetherpress/update-block (pass the navigation id).';
+			$out['note'] = 'This is a block theme: its menus are navigation posts. Edit them with cordwp/get-blocks and cordwp/update-block (pass the navigation id).';
 		}
 		return $out;
 	}
@@ -332,14 +332,14 @@ final class Menus {
 		}
 		$targets = array_filter( array( isset( $input['post_id'] ), isset( $input['term_id'] ), isset( $input['url'] ) ) );
 		if ( 1 !== count( $targets ) ) {
-			return Shape::bad( 'tetherpress_bad_target', __( 'Pass exactly one of post_id, term_id or url.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_bad_target', __( 'Pass exactly one of post_id, term_id or url.', 'cordwp' ) );
 		}
 
 		$args = array( 'menu-item-status' => 'publish' );
 		if ( isset( $input['post_id'] ) ) {
 			$post = get_post( (int) $input['post_id'] );
 			if ( ! $post || ! in_array( $post->post_status, array( 'publish', 'private', 'future' ), true ) ) {
-				return Shape::bad( 'tetherpress_bad_target', __( 'That post does not exist or is not published.', 'tetherpress' ) );
+				return Shape::bad( 'cordwp_bad_target', __( 'That post does not exist or is not published.', 'cordwp' ) );
 			}
 			$args += array(
 				'menu-item-type'      => 'post_type',
@@ -349,7 +349,7 @@ final class Menus {
 		} elseif ( isset( $input['term_id'] ) ) {
 			$term = get_term( (int) $input['term_id'] );
 			if ( ! $term instanceof WP_Term ) {
-				return Shape::bad( 'tetherpress_bad_target', __( 'That term does not exist.', 'tetherpress' ) );
+				return Shape::bad( 'cordwp_bad_target', __( 'That term does not exist.', 'cordwp' ) );
 			}
 			$args += array(
 				'menu-item-type'      => 'taxonomy',
@@ -362,7 +362,7 @@ final class Menus {
 				return $url;
 			}
 			if ( '' === trim( (string) ( $input['title'] ?? '' ) ) ) {
-				return Shape::bad( 'tetherpress_empty', __( 'A custom link needs a title.', 'tetherpress' ) );
+				return Shape::bad( 'cordwp_empty', __( 'A custom link needs a title.', 'cordwp' ) );
 			}
 			$args += array(
 				'menu-item-type' => 'custom',
@@ -392,7 +392,7 @@ final class Menus {
 
 		$menu_id = $menu->term_id;
 		return Journal::write(
-			'tetherpress/add-menu-item',
+			'cordwp/add-menu-item',
 			static function ( ChangeSet $cs ) use ( $menu_id, $args, $items, $position ) {
 				// Make room: items at or after the new position move down one place.
 				$shifted = self::renumber( $cs, array_merge( array_slice( $items, 0, $position - 1 ), array( null ), array_slice( $items, $position - 1 ) ) );
@@ -404,7 +404,7 @@ final class Menus {
 					return $id;
 				}
 				if ( ! $id ) {
-					return new WP_Error( 'tetherpress_write_failed', __( 'WordPress did not add the menu item. Nothing was changed. Try once more; if it fails again, tell the user.', 'tetherpress' ) );
+					return new WP_Error( 'cordwp_write_failed', __( 'WordPress did not add the menu item. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ) );
 				}
 				$cs->post_created( (int) $id );
 				clean_post_cache( (int) $id );
@@ -431,7 +431,7 @@ final class Menus {
 		}
 		if ( isset( $input['url'] ) ) {
 			if ( 'custom' !== self::prop( $item, 'type' ) ) {
-				return Shape::bad( 'tetherpress_bad_target', __( 'Only custom links have their own address. To link elsewhere, add a new item and delete this one.', 'tetherpress' ) );
+				return Shape::bad( 'cordwp_bad_target', __( 'Only custom links have their own address. To link elsewhere, add a new item and delete this one.', 'cordwp' ) );
 			}
 			$url = self::clean_url( (string) $input['url'] );
 			if ( is_wp_error( $url ) ) {
@@ -466,7 +466,7 @@ final class Menus {
 
 		$id = $item->ID;
 		return Journal::write(
-			'tetherpress/update-menu-item',
+			'cordwp/update-menu-item',
 			static function ( ChangeSet $cs ) use ( $id, $menu_id, $args, $extra, $diff ) {
 				foreach ( self::ITEM_META as $key ) {
 					$cs->meta_before( 'post', $id, $key );
@@ -511,7 +511,7 @@ final class Menus {
 			);
 		}
 		return Journal::write(
-			'tetherpress/delete-menu-item',
+			'cordwp/delete-menu-item',
 			static function ( ChangeSet $cs ) use ( $id, $parent, $children, $item ) {
 				foreach ( $children as $child ) {
 					$cs->meta_before( 'post', $child, '_menu_item_menu_item_parent' );
@@ -556,16 +556,16 @@ final class Menus {
 			$id = (int) $entry['id'];
 			if ( ! isset( $items[ $id ] ) ) {
 				/* translators: %d: item id. */
-				return Shape::bad( 'tetherpress_bad_item', sprintf( __( 'Item %d is not in this menu.', 'tetherpress' ), $id ) );
+				return Shape::bad( 'cordwp_bad_item', sprintf( __( 'Item %d is not in this menu.', 'cordwp' ), $id ) );
 			}
 			if ( isset( $seen[ $id ] ) ) {
 				/* translators: %d: item id. */
-				return Shape::bad( 'tetherpress_bad_item', sprintf( __( 'Item %d is listed twice.', 'tetherpress' ), $id ) );
+				return Shape::bad( 'cordwp_bad_item', sprintf( __( 'Item %d is listed twice.', 'cordwp' ), $id ) );
 			}
 			$parent = array_key_exists( 'parent', $entry ) ? (int) $entry['parent'] : (int) self::prop( $items[ $id ], 'menu_item_parent' );
 			if ( $parent && ! isset( $seen[ $parent ] ) ) {
 				/* translators: 1: item id, 2: parent id. */
-				return Shape::bad( 'tetherpress_bad_parent', sprintf( __( 'Item %1$d: its parent %2$d must be in the menu and listed before it.', 'tetherpress' ), $id, $parent ) );
+				return Shape::bad( 'cordwp_bad_parent', sprintf( __( 'Item %1$d: its parent %2$d must be in the menu and listed before it.', 'cordwp' ), $id, $parent ) );
 			}
 			$seen[ $id ]    = true;
 			$order[]        = $items[ $id ];
@@ -574,7 +574,7 @@ final class Menus {
 		$missing = array_diff( array_keys( $items ), array_keys( $seen ) );
 		if ( $missing ) {
 			/* translators: %s: item ids. */
-			return Shape::bad( 'tetherpress_bad_item', sprintf( __( 'List every item of the menu. Missing: %s.', 'tetherpress' ), implode( ', ', $missing ) ) );
+			return Shape::bad( 'cordwp_bad_item', sprintf( __( 'List every item of the menu. Missing: %s.', 'cordwp' ), implode( ', ', $missing ) ) );
 		}
 
 		$moved = 0;
@@ -603,7 +603,7 @@ final class Menus {
 
 		$menu_id = $menu->term_id;
 		return Journal::write(
-			'tetherpress/reorder-menu-items',
+			'cordwp/reorder-menu-items',
 			static function ( ChangeSet $cs ) use ( $order, $parents, $menu_id, $menu, $moved ) {
 				foreach ( $order as $item ) {
 					$id = (int) $item->ID;
@@ -680,10 +680,10 @@ final class Menus {
 			if ( $parent ) {
 				$ids = array_map( static fn( WP_Post $p ): int => (int) $p->ID, $items );
 				if ( $parent === $item_id || ! in_array( $parent, $ids, true ) ) {
-					return Shape::bad( 'tetherpress_bad_parent', __( 'The parent must be another item in the same menu.', 'tetherpress' ) );
+					return Shape::bad( 'cordwp_bad_parent', __( 'The parent must be another item in the same menu.', 'cordwp' ) );
 				}
 				if ( $item_id && in_array( $parent, self::descendants( $items, $item_id ), true ) ) {
-					return Shape::bad( 'tetherpress_bad_parent', __( 'An item cannot move under its own sub-item.', 'tetherpress' ) );
+					return Shape::bad( 'cordwp_bad_parent', __( 'An item cannot move under its own sub-item.', 'cordwp' ) );
 				}
 			}
 			$args['menu-item-parent-id'] = $parent;
@@ -742,7 +742,7 @@ final class Menus {
 	private static function clean_url( string $url ) {
 		$clean = esc_url_raw( trim( $url ) );
 		if ( '' === $clean ) {
-			return Shape::bad( 'tetherpress_bad_url', __( 'That address is not a valid link.', 'tetherpress' ) );
+			return Shape::bad( 'cordwp_bad_url', __( 'That address is not a valid link.', 'cordwp' ) );
 		}
 		return $clean;
 	}
@@ -756,7 +756,7 @@ final class Menus {
 	private static function menu( $ref ) {
 		$menu = wp_get_nav_menu_object( is_numeric( $ref ) ? (int) $ref : (string) $ref );
 		if ( ! $menu instanceof WP_Term ) {
-			return Shape::not_found( __( 'Menu not found. tetherpress/list-menus lists the menus.', 'tetherpress' ) );
+			return Shape::not_found( __( 'Menu not found. cordwp/list-menus lists the menus.', 'cordwp' ) );
 		}
 		return $menu;
 	}
@@ -775,10 +775,10 @@ final class Menus {
 	private static function menu_item( int $id ) {
 		$post = get_post( $id );
 		if ( ! $post || 'nav_menu_item' !== $post->post_type || 'trash' === $post->post_status ) {
-			return Shape::not_found( __( 'Menu item not found. tetherpress/list-menu-items lists the ids.', 'tetherpress' ) );
+			return Shape::not_found( __( 'Menu item not found. cordwp/list-menu-items lists the ids.', 'cordwp' ) );
 		}
 		$item = wp_setup_nav_menu_item( $post );
-		return $item instanceof WP_Post ? $item : Shape::not_found( __( 'Menu item not found. tetherpress/list-menu-items lists the ids.', 'tetherpress' ) );
+		return $item instanceof WP_Post ? $item : Shape::not_found( __( 'Menu item not found. cordwp/list-menu-items lists the ids.', 'cordwp' ) );
 	}
 
 	/**

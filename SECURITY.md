@@ -1,6 +1,6 @@
 # Security
 
-TetherPress lets AI apps change WordPress sites, so we take reports seriously.
+CordWP lets AI apps change WordPress sites, so we take reports seriously.
 
 ## Reporting a problem
 
@@ -10,4 +10,4 @@ Include what you found, how to reproduce it, and which version you tested. We ai
 
 ## Supported versions
 
-TetherPress is in early development (0.x). Only the latest release gets fixes.
+CordWP is in early development (0.x). Only the latest release gets fixes.

@@ -116,7 +116,7 @@ jobs:
           TP_TEST_PORT=$port TP_TEST_TESTS_PORT=$((port + 1)) bash bin/test-zip.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: tetherpress-zip
-          path: dist/tetherpress-*.zip
+          name: cordwp-zip
+          path: dist/cordwp-*.zip
           if-no-files-found: error
           retention-days: 14

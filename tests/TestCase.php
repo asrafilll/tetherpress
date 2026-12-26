@@ -1,15 +1,15 @@
 <?php
 /**
- * Shared helpers for TetherPress tests.
+ * Shared helpers for CordWP tests.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Audit;
-use TetherPress\Gate;
-use TetherPress\Install;
+use CordWP\Audit;
+use CordWP\Gate;
+use CordWP\Install;
 
 /**
  * Base test case: every test runs as an agent request, inside the suite's transaction.
@@ -18,10 +18,10 @@ abstract class TestCase extends \WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		add_filter( 'tetherpress_journal_in_transaction', '__return_true' );
-		add_filter( 'tetherpress_is_agent_request', '__return_true' );
-		update_option( 'tetherpress_enabled', '1' );
-		update_option( 'tetherpress_disabled_abilities', array() );
+		add_filter( 'cordwp_journal_in_transaction', '__return_true' );
+		add_filter( 'cordwp_is_agent_request', '__return_true' );
+		update_option( 'cordwp_enabled', '1' );
+		update_option( 'cordwp_disabled_abilities', array() );
 		Audit::reset();
 		Gate::reset();
 	}

@@ -64,7 +64,7 @@ function Todo( { todo, onAction, onDismiss, busy } ) {
 						className="rounded text-13 font-medium text-ink3 hover:text-ink"
 						onClick={ () => onDismiss( todo ) }
 					>
-						{ __( 'Dismiss', 'tetherpress' ) }
+						{ __( 'Dismiss', 'cordwp' ) }
 					</button>
 				) }
 			</div>
@@ -80,7 +80,7 @@ export function LatestRow( { item, onUndo } ) {
 			<a
 				href={ href( `/activity/${ item.id }` ) }
 				className={ cn(
-					'tp-focus-inset min-w-0 flex-1 truncate text-14 font-medium after:absolute after:inset-0 after:content-[""]',
+					'cordwp-focus-inset min-w-0 flex-1 truncate text-14 font-medium after:absolute after:inset-0 after:content-[""]',
 					muted ? 'text-ink3 line-through' : 'text-ink'
 				) }
 				title={ item.title }
@@ -103,7 +103,7 @@ function HomeSkeleton() {
 		<div
 			className="flex flex-col gap-7"
 			aria-busy="true"
-			aria-label={ __( 'Loading', 'tetherpress' ) }
+			aria-label={ __( 'Loading', 'cordwp' ) }
 		>
 			<Skeleton className="h-6 w-32" />
 			<Card className="flex items-center gap-4 px-5 py-4">
@@ -156,14 +156,14 @@ export default function Home() {
 				  } ).then( () => {
 						setEnabled( true );
 						notify.success(
-							__( 'AI access is back on.', 'tetherpress' )
+							__( 'AI access is back on.', 'cordwp' )
 						);
 				  } )
 				: api( `/health/fix/${ a.id }`, { method: 'POST' } ).then( () =>
 						notify.success(
 							__(
 								'Fixed. AI apps can sign in now.',
-								'tetherpress'
+								'cordwp'
 							)
 						)
 				  );
@@ -179,7 +179,7 @@ export default function Home() {
 		} ) );
 		api( `/todos/${ todo.id }/dismiss`, { method: 'POST' } )
 			.then( () =>
-				notify.success( __( 'Hidden from Needs you.', 'tetherpress' ) )
+				notify.success( __( 'Hidden from Needs you.', 'cordwp' ) )
 			)
 			.catch( ( e ) => {
 				notify.error( errorMessage( e ) );
@@ -210,14 +210,14 @@ export default function Home() {
 		<div className="flex flex-col gap-7 px-10 py-7 max-md:px-4 max-md:py-5">
 			<section
 				className="flex flex-col gap-7"
-				aria-labelledby="tp-needs-you"
+				aria-labelledby="cordwp-needs-you"
 			>
 				<div className="flex items-center gap-2.5">
 					<h2
-						id="tp-needs-you"
+						id="cordwp-needs-you"
 						className="font-display text-18 font-bold text-ink"
 					>
-						{ __( 'Needs you', 'tetherpress' ) }
+						{ __( 'Needs you', 'cordwp' ) }
 					</h2>
 					{ todos.length > 0 && (
 						<span
@@ -225,7 +225,7 @@ export default function Home() {
 							aria-label={ sprintf(
 								/* translators: %d: count. */ __(
 									'%d things',
-									'tetherpress'
+									'cordwp'
 								),
 								todos.length
 							) }
@@ -260,7 +260,7 @@ export default function Home() {
 						<p className="text-14 font-medium text-ink2">
 							{ __(
 								'Nothing needs you right now.',
-								'tetherpress'
+								'cordwp'
 							) }
 						</p>
 					</Card>
@@ -269,21 +269,21 @@ export default function Home() {
 
 			<section
 				className="flex flex-col gap-7"
-				aria-labelledby="tp-latest"
+				aria-labelledby="cordwp-latest"
 			>
 				<div className="flex items-center gap-2.5">
 					<h2
-						id="tp-latest"
+						id="cordwp-latest"
 						className="flex-1 font-display text-18 font-bold text-ink"
 					>
-						{ __( 'Latest activity', 'tetherpress' ) }
+						{ __( 'Latest activity', 'cordwp' ) }
 					</h2>
 					{ latest.length > 0 && (
 						<a
 							href={ href( '/activity' ) }
 							className="inline-flex items-center gap-1 text-13 font-semibold text-accent hover:text-accent-ink"
 						>
-							{ __( 'See all activity', 'tetherpress' ) }
+							{ __( 'See all activity', 'cordwp' ) }
 							<ArrowRight
 								className="h-3.5 w-3.5"
 								aria-hidden="true"
@@ -305,7 +305,7 @@ export default function Home() {
 					<div className="">
 						<EmptyState
 							icon={ History }
-							title={ __( 'No changes yet', 'tetherpress' ) }
+							title={ __( 'No changes yet', 'cordwp' ) }
 							action={
 								user.canConnect && (
 									<Button
@@ -314,7 +314,7 @@ export default function Home() {
 									>
 										{ __(
 											'Connect an AI app',
-											'tetherpress'
+											'cordwp'
 										) }
 									</Button>
 								)
@@ -322,7 +322,7 @@ export default function Home() {
 						>
 							{ __(
 								'When an AI app edits a post, uploads an image or changes a setting, you’ll see it here with a button to undo it.',
-								'tetherpress'
+								'cordwp'
 							) }
 						</EmptyState>
 					</div>

@@ -1,5 +1,5 @@
 {
-	"name": "tetherpress/tetherpress",
+	"name": "cordwp/cordwp",
 	"description": "Open-source MCP server for WordPress with scoped access, a change journal and undo.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
@@ -10,7 +10,7 @@
 	},
 	"autoload": {
 		"psr-4": {
-			"TetherPress\\": "src/"
+			"CordWP\\": "src/"
 		}
 	},
 	"config": {

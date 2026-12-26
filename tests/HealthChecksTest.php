@@ -2,21 +2,21 @@
 /**
  * Health check: a site that cannot call itself is "not checked", never a scary failure.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
-namespace TetherPress\Tests;
+namespace CordWP\Tests;
 
-use TetherPress\Health\Checks;
+use CordWP\Health\Checks;
 
 /**
- * @covers \TetherPress\Health\Checks
+ * @covers \CordWP\Health\Checks
  */
 final class HealthChecksTest extends TestCase {
 
 	public function tear_down(): void {
 		remove_all_filters( 'pre_http_request' );
-		delete_transient( 'tetherpress_health' );
+		delete_transient( 'cordwp_health' );
 		parent::tear_down();
 	}
 

@@ -1,21 +1,21 @@
 <?php
 /**
- * tetherpress/site-info
+ * cordwp/site-info
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
 final class Site {
 
 	public static function register(): void {
 		Registry::add(
-			'tetherpress/site-info',
-			__( 'Site info', 'tetherpress' ),
-			__( 'Basic facts about this WordPress site: name, URL, WordPress version, language, theme, content types and (for admins) active plugins. Call this first.', 'tetherpress' ),
+			'cordwp/site-info',
+			__( 'Site info', 'cordwp' ),
+			__( 'Basic facts about this WordPress site: name, URL, WordPress version, language, theme, content types and (for admins) active plugins. Call this first.', 'cordwp' ),
 			Registry::schema( array() ),
 			array( self::class, 'execute' ),
 			static fn(): bool => current_user_can( 'edit_posts' ),
@@ -52,11 +52,11 @@ final class Site {
 				'block_theme' => $theme->is_block_theme(),
 			),
 			'post_types'  => $types,
-			'tetherpress' => array(
-				'version'    => TETHERPRESS_VERSION,
-				'turned_off' => \TetherPress\Settings::disabled_abilities(),
+			'cordwp'      => array(
+				'version'    => CORDWP_VERSION,
+				'turned_off' => \CordWP\Settings::disabled_abilities(),
 				'packs'      => self::packs(),
-				'note'       => 'Every write is recorded. Use tetherpress/list-changes to see changes and tetherpress/undo to revert one.',
+				'note'       => 'Every write is recorded. Use cordwp/list-changes to see changes and cordwp/undo to revert one.',
 			),
 		);
 
@@ -86,8 +86,8 @@ final class Site {
 	 */
 	private static function packs(): array {
 		$out = array();
-		foreach ( \TetherPress\Packs\Packs::all() as $pack ) {
-			if ( \TetherPress\Packs\Packs::STATUS_ACTIVE === $pack['status'] ) {
+		foreach ( \CordWP\Packs\Packs::all() as $pack ) {
+			if ( \CordWP\Packs\Packs::STATUS_ACTIVE === $pack['status'] ) {
 				$out[] = array(
 					'id'        => $pack['id'],
 					'label'     => $pack['label'],

@@ -1,22 +1,22 @@
 # Undo and history
 
-TetherPress saves every change an AI app makes, together with what it looked like before. You can see each change and undo it.
+CordWP saves every change an AI app makes, together with what it looked like before. You can see each change and undo it.
 
 ## See what changed
 
-- **TetherPress → Home** shows the latest changes and anything that needs your attention.
-- **TetherPress → Activity** lists every AI action on the site, newest first. Each line shows what was done, which app did it, and when.
+- **CordWP → Home** shows the latest changes and anything that needs your attention.
+- **CordWP → Activity** lists every AI action on the site, newest first. Each line shows what was done, which app did it, and when.
 
 Open a change to see its details:
 
 - the before and after, with removed words in red and added words in green
 - who asked for it, and in which app
 - what the AI app said about the change
-- what TetherPress saved before the change
+- what CordWP saved before the change
 
 ## Undo a change
 
-1. Open the change in **TetherPress → Activity** (or press **Undo** next to it on the Home screen).
+1. Open the change in **CordWP → Activity** (or press **Undo** next to it on the Home screen).
 2. Press **Undo this change** and confirm.
 
 The item goes back to how it was before the AI app changed it. A change can touch several things at once, for example the alt text of 23 images. Undo puts all of them back together.
@@ -25,7 +25,7 @@ If you undo something by mistake, open the same change again and redo it.
 
 ### When someone edited it afterwards
 
-If a person or another app changed the same item after the AI app did, TetherPress tells you before it undoes anything. Undoing the AI change would also remove that later edit, so check the item first. The Home screen shows these cases under **Needs you**.
+If a person or another app changed the same item after the AI app did, CordWP tells you before it undoes anything. Undoing the AI change would also remove that later edit, so check the item first. The Home screen shows these cases under **Needs you**.
 
 ### Posts the AI app created
 
@@ -61,10 +61,10 @@ Some actions have nothing to put back, for example clearing a cache or sending a
 
 ## How long history is kept
 
-The options for the change history are under **TetherPress → Settings → History**. Changes older than the length you pick there are removed once a day, and can no longer be undone.
+The options for the change history are under **CordWP → Settings → History**. Changes older than the length you pick there are removed once a day, and can no longer be undone.
 
-If you delete TetherPress from the Plugins screen, the history, activity log and settings stay in the database, so reinstalling picks up where you left off. Connections always end. To remove everything with the plugin, turn on **Settings → Advanced → Remove all TetherPress data when I delete the plugin** first. Your posts and pages stay as they are either way.
+If you delete CordWP from the Plugins screen, the history, activity log and settings stay in the database, so reinstalling picks up where you left off. Connections always end. To remove everything with the plugin, turn on **Settings → Advanced → Remove all CordWP data when I delete the plugin** first. Your posts and pages stay as they are either way.
 
 ## Weekly summary email
 
-Turn on **Settings → History → Email me a weekly summary** to get a short email every Monday morning. Every administrator of the site gets it. It lists the changes each AI app made in the past 7 days, calls that failed, and anything that needs you, with a link to the TetherPress Home screen. In a week without AI activity, no email is sent.
+Turn on **Settings → History → Email me a weekly summary** to get a short email every Monday morning. Every administrator of the site gets it. It lists the changes each AI app made in the past 7 days, calls that failed, and anything that needs you, with a link to the CordWP Home screen. In a week without AI activity, no email is sent.

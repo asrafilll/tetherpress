@@ -1,26 +1,26 @@
 <?php
 /**
- * REST API for the admin app: /wp-json/tetherpress/v1/admin/*
+ * REST API for the admin app: /wp-json/cordwp/v1/admin/*
  *
  * Only people in wp-admin may use it (cookie auth with the REST nonce). Requests
  * from AI apps are refused, so an app can never switch its own limits off.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Admin;
+namespace CordWP\Admin;
 
-use TetherPress\Gate;
-use TetherPress\Settings;
+use CordWP\Gate;
+use CordWP\Settings;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Server;
 
 final class RestController {
 
-	public const NS = 'tetherpress/v1';
+	public const NS = 'cordwp/v1';
 
 	public static function register_routes(): void {
 		$read  = WP_REST_Server::READABLE;
@@ -181,14 +181,14 @@ final class RestController {
 	/** @return true|WP_Error */
 	public static function allowed( string $who ) {
 		if ( Gate::is_agent_request() ) {
-			return new WP_Error( 'tetherpress_people_only', __( 'These settings can only be changed by a person in wp-admin.', 'tetherpress' ), array( 'status' => 403 ) );
+			return new WP_Error( 'cordwp_people_only', __( 'These settings can only be changed by a person in wp-admin.', 'cordwp' ), array( 'status' => 403 ) );
 		}
 		$ok = match ( $who ) {
 			'admin'    => Access::is_admin(),
 			'connect'  => Access::can_connect(),
 			default    => Access::can_view_activity(),
 		};
-		return $ok ? true : new WP_Error( 'rest_forbidden', __( 'You don’t have permission to do this.', 'tetherpress' ), array( 'status' => rest_authorization_required_code() ) );
+		return $ok ? true : new WP_Error( 'rest_forbidden', __( 'You don’t have permission to do this.', 'cordwp' ), array( 'status' => rest_authorization_required_code() ) );
 	}
 
 	/** @return array<string, mixed> */
@@ -243,7 +243,7 @@ final class RestController {
 			$csv = (string) stream_get_contents( $fh );
 			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			return array(
-				'filename' => 'tetherpress-activity-' . wp_date( 'Y-m-d' ) . '.csv',
+				'filename' => 'cordwp-activity-' . wp_date( 'Y-m-d' ) . '.csv',
 				'csv'      => $csv,
 			);
 		}//end if
@@ -310,7 +310,7 @@ final class RestController {
 				'only'  => (array) $req['only'],
 			)
 		);
-		if ( is_wp_error( $res ) && 'tetherpress_conflict' === $res->get_error_code() ) {
+		if ( is_wp_error( $res ) && 'cordwp_conflict' === $res->get_error_code() ) {
 			$res->add_data(
 				array(
 					'status'    => 409,
@@ -433,7 +433,7 @@ final class RestController {
 	public static function create_key( WP_REST_Request $req ) {
 		$label = sanitize_text_field( (string) $req['label'] );
 		if ( '' === $label ) {
-			return new WP_Error( 'tetherpress_bad_value', __( 'Give the key a name, like “Zed on my laptop”.', 'tetherpress' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cordwp_bad_value', __( 'Give the key a name, like “Zed on my laptop”.', 'cordwp' ), array( 'status' => 400 ) );
 		}
 		$res = Apps::create_key( get_current_user_id(), $label );
 		if ( is_wp_error( $res ) ) {

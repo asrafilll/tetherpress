@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// End-to-end check of TetherPress OAuth sign-in against a local wp-env site. No dependencies.
+// End-to-end check of CordWP OAuth sign-in against a local wp-env site. No dependencies.
 // Usage: TP_URL=http://localhost:8888 node bin/oauth-smoke.mjs
 // Needs WP-CLI for state changes; defaults to wp-env. Override with TP_WP="wp --path=/srv/www".
 
@@ -21,8 +21,8 @@ globalThis.fetch = async (url, opts) => {
 const base = (process.env.TP_URL || 'http://localhost:8888').replace(/\/$/, '');
 const WP = process.env.TP_WP || 'npx -y @wordpress/env@10 run cli wp';
 const ADMIN = { user: process.env.TP_ADMIN_USER || 'admin', pass: process.env.TP_ADMIN_PASS || 'password' };
-const SUB = { user: 'tp-smoke-subscriber', pass: 'tp-smoke-' + randomBytes(6).toString('hex') };
-const mcpUrl = `${base}/wp-json/mcp/tetherpress`;
+const SUB = { user: 'cordwp-smoke-subscriber', pass: 'cordwp-smoke-' + randomBytes(6).toString('hex') };
+const mcpUrl = `${base}/wp-json/mcp/cordwp`;
 const REDIRECT = 'http://127.0.0.1:33418/callback';
 
 let failures = 0;
@@ -150,7 +150,7 @@ async function main() {
 	check(r401.status === 401, `MCP without token answers 401 (got ${r401.status})`);
 	const prmUrl = (www.match(/resource_metadata="([^"]+)"/) || [])[1];
 	check(!!prmUrl && www.startsWith('Bearer'), 'WWW-Authenticate: Bearer resource_metadata=...', www);
-	const abil401 = await fetch(`${base}/wp-json/wp-abilities/v1/abilities/tetherpress/site-info/run`);
+	const abil401 = await fetch(`${base}/wp-json/wp-abilities/v1/abilities/cordwp/site-info/run`);
 	check(abil401.status === 401 && /resource_metadata=/.test(abil401.headers.get('www-authenticate') || ''), 'Abilities REST without auth: 401 + WWW-Authenticate');
 
 	// 2. Discovery.
@@ -158,7 +158,7 @@ async function main() {
 	check(prm.resource === mcpUrl && prm.authorization_servers?.length === 1, 'protected resource metadata (REST)', prm);
 	const wkPrm = await fetch(`${base}/.well-known/oauth-protected-resource`);
 	check(wkPrm.status === 200 && (await json(wkPrm)).resource === mcpUrl, '/.well-known/oauth-protected-resource');
-	const wkPrmSuffix = await fetch(`${base}/.well-known/oauth-protected-resource/wp-json/mcp/tetherpress`);
+	const wkPrmSuffix = await fetch(`${base}/.well-known/oauth-protected-resource/wp-json/mcp/cordwp`);
 	check(wkPrmSuffix.status === 200, '/.well-known/oauth-protected-resource/<resource path>');
 	const issuer = prm.authorization_servers[0];
 	const issuerPath = new URL(issuer).pathname;
@@ -203,7 +203,7 @@ async function main() {
 	check(badRedirect.status === 400 && !badRedirect.location && /can’t be used/.test(badRedirect.html), 'unregistered redirect_uri: error page, no redirect', { status: badRedirect.status, location: badRedirect.location });
 	const otherPort = await openConsent(admin, { response_type: 'code', client_id: clientId, redirect_uri: 'http://127.0.0.1:5999/callback', code_challenge: pkce().challenge, code_challenge_method: 'S256' });
 	check(otherPort.status === 200 && /wants to work on/.test(otherPort.html), 'loopback redirect on another port is accepted (RFC 8252)');
-	const unknown = await openConsent(admin, { response_type: 'code', client_id: 'tp_doesnotexist', redirect_uri: REDIRECT, code_challenge: pkce().challenge, code_challenge_method: 'S256' });
+	const unknown = await openConsent(admin, { response_type: 'code', client_id: 'cordwp_doesnotexist', redirect_uri: REDIRECT, code_challenge: pkce().challenge, code_challenge_method: 'S256' });
 	check(unknown.status === 400 && !unknown.location, 'unknown client_id: error page, no redirect');
 	const noPkce = await openConsent(admin, { response_type: 'code', client_id: clientId, redirect_uri: REDIRECT, state: 'xyz' });
 	const noPkceLoc = noPkce.location ? new URL(noPkce.location) : null;
@@ -214,12 +214,12 @@ async function main() {
 	// 6. Consent page and Cancel.
 	const { challenge } = pkce();
 	const consent = await openConsent(admin, { response_type: 'code', client_id: clientId, redirect_uri: REDIRECT, code_challenge: challenge, code_challenge_method: 'S256', state: 's1', resource: mcpUrl });
-	check(consent.status === 200 && /Smoke Test App wants to work on/.test(consent.html) && /Secured by TetherPress/.test(consent.html), 'consent page shows app and site');
+	check(consent.status === 200 && /Smoke Test App wants to work on/.test(consent.html) && /Secured by CordWP/.test(consent.html), 'consent page shows app and site');
 	check(consent.headers.get('x-frame-options') === 'DENY' && /frame-ancestors 'none'/.test(consent.headers.get('content-security-policy') || ''), 'consent page cannot be framed');
 	check(!/fonts\.googleapis|cdn\.|<script/i.test(consent.html), 'consent page loads nothing external and runs no script');
 	const fields = hiddenFields(consent.html);
-	check(!!fields.tp_consent_nonce, 'consent form carries a nonce');
-	const forged = await decide(admin, { ...fields, tp_consent_nonce: 'bad' }, 'allow');
+	check(!!fields.cordwp_consent_nonce, 'consent form carries a nonce');
+	const forged = await decide(admin, { ...fields, cordwp_consent_nonce: 'bad' }, 'allow');
 	check(forged.status === 400 && !forged.location, 'POST with a bad nonce is refused, no redirect');
 	const cancel = await decide(admin, fields, 'cancel');
 	check(new URL(cancel.location || 'http://x').searchParams.get('error') === 'access_denied', 'Cancel redirects with error=access_denied', cancel.location);
@@ -230,7 +230,7 @@ async function main() {
 	check(flow.iss === issuer, 'redirect carries iss (RFC 9207)');
 	const wrongPkce = await tokenRequest({ grant_type: 'authorization_code', code: flow.code, client_id: clientId, redirect_uri: REDIRECT, code_verifier: pkce().verifier, resource: mcpUrl });
 	check(wrongPkce.status === 400 && wrongPkce.body.error === 'invalid_grant', 'wrong PKCE verifier refused', wrongPkce.body);
-	const wrongClient = await tokenRequest({ grant_type: 'authorization_code', code: flow.code, client_id: 'tp_other', redirect_uri: REDIRECT, code_verifier: flow.verifier });
+	const wrongClient = await tokenRequest({ grant_type: 'authorization_code', code: flow.code, client_id: 'cordwp_other', redirect_uri: REDIRECT, code_verifier: flow.verifier });
 	check(wrongClient.status >= 400, 'code cannot be used by another client');
 	const tok = await tokenRequest({ grant_type: 'authorization_code', code: flow.code, client_id: clientId, redirect_uri: REDIRECT, code_verifier: flow.verifier, resource: mcpUrl });
 	check(tok.status === 200 && tok.body.access_token && tok.body.refresh_token && tok.body.token_type === 'Bearer' && tok.body.expires_in === 3600, 'code exchange returns access + refresh tokens', tok.body);
@@ -238,15 +238,15 @@ async function main() {
 
 	// 8. Use the token.
 	const init = await mcp(tok.body.access_token, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'oauth-smoke', version: '0' } });
-	check(init.status === 200 && init.body.result?.serverInfo?.name === 'TetherPress', 'MCP initialize with Bearer token', init.body);
-	const call = await mcp(tok.body.access_token, 'tools/call', { name: 'tetherpress-site-info', arguments: {} }, init.session);
+	check(init.status === 200 && init.body.result?.serverInfo?.name === 'CordWP', 'MCP initialize with Bearer token', init.body);
+	const call = await mcp(tok.body.access_token, 'tools/call', { name: 'cordwp-site-info', arguments: {} }, init.session);
 	const callText = (call.body.result?.content || []).map((c) => c.text || '').join('');
-	check(call.status === 200 && !call.body.result?.isError && /tetherpress/.test(callText), 'tools/call tetherpress-site-info with Bearer token', call.body);
-	const viaQuery = await mcp(tok.body.access_token, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'oauth-smoke', version: '0' } }, null, `${base}/?rest_route=/mcp/tetherpress`);
+	check(call.status === 200 && !call.body.result?.isError && /cordwp/.test(callText), 'tools/call cordwp-site-info with Bearer token', call.body);
+	const viaQuery = await mcp(tok.body.access_token, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'oauth-smoke', version: '0' } }, null, `${base}/?rest_route=/mcp/cordwp`);
 	check(viaQuery.status === 200, 'Bearer works on the ?rest_route= form');
-	const abilities = await fetch(`${base}/wp-json/wp-abilities/v1/abilities/tetherpress/site-info/run`, { headers: { Authorization: `Bearer ${tok.body.access_token}` } });
+	const abilities = await fetch(`${base}/wp-json/wp-abilities/v1/abilities/cordwp/site-info/run`, { headers: { Authorization: `Bearer ${tok.body.access_token}` } });
 	check(abilities.status === 200, `Bearer works on the Abilities REST API (status ${abilities.status})`);
-	const bogus = await mcp('tpa_' + 'f'.repeat(64), 'initialize');
+	const bogus = await mcp('cordwp_a_' + 'f'.repeat(64), 'initialize');
 	check(bogus.status === 401 && /error="invalid_token"/.test(bogus.www || ''), 'invalid token: 401 with error="invalid_token"', bogus.www);
 	const otherRoute = await fetch(`${base}/wp-json/wp/v2/users/me`, { headers: { Authorization: `Bearer ${tok.body.access_token}` } });
 	check(otherRoute.status === 401, 'token is not accepted outside MCP and Abilities routes');
@@ -274,7 +274,7 @@ async function main() {
 	// 10. Revocation endpoint.
 	const flow3 = await getCode(admin, clientId);
 	const t3 = (await tokenRequest({ grant_type: 'authorization_code', code: flow3.code, client_id: clientId, redirect_uri: REDIRECT, code_verifier: flow3.verifier })).body;
-	const conns = JSON.parse(wp(`eval 'echo wp_json_encode( \\TetherPress\\OAuth\\Connections::all() );'`).trim().split('\n').pop());
+	const conns = JSON.parse(wp(`eval 'echo wp_json_encode( \\CordWP\\OAuth\\Connections::all() );'`).trim().split('\n').pop());
 	const mine = conns.find((c) => c.type === 'oauth' && c.client_name === 'Smoke Test App');
 	check(!!mine && mine.user_name && mine.id.startsWith('oauth:'), 'Connections::all() lists the OAuth grant', conns.slice(0, 3));
 	const rev = await fetch(asMeta.revocation_endpoint, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: t3.refresh_token, client_id: clientId }) });
@@ -287,25 +287,25 @@ async function main() {
 	// Connections::revoke and app keys.
 	const flow4 = await getCode(admin, clientId);
 	const t4 = (await tokenRequest({ grant_type: 'authorization_code', code: flow4.code, client_id: clientId, redirect_uri: REDIRECT, code_verifier: flow4.verifier })).body;
-	const keyOut = wp(`eval '$k = \\TetherPress\\OAuth\\Connections::create_key( 1, "Smoke key" ); $all = \\TetherPress\\OAuth\\Connections::all(); $g = array_values( array_filter( $all, fn( $c ) => "oauth" === $c["type"] ) ); echo wp_json_encode( array( "key" => $k, "has_key" => (bool) array_filter( $all, fn( $c ) => $c["id"] === $k["id"] ), "revoked_key" => \\TetherPress\\OAuth\\Connections::revoke( $k["id"] ), "revoked_grant" => \\TetherPress\\OAuth\\Connections::revoke( $g[0]["id"] ) ) );'`).trim().split('\n').pop();
+	const keyOut = wp(`eval '$k = \\CordWP\\OAuth\\Connections::create_key( 1, "Smoke key" ); $all = \\CordWP\\OAuth\\Connections::all(); $g = array_values( array_filter( $all, fn( $c ) => "oauth" === $c["type"] ) ); echo wp_json_encode( array( "key" => $k, "has_key" => (bool) array_filter( $all, fn( $c ) => $c["id"] === $k["id"] ), "revoked_key" => \\CordWP\\OAuth\\Connections::revoke( $k["id"] ), "revoked_grant" => \\CordWP\\OAuth\\Connections::revoke( $g[0]["id"] ) ) );'`).trim().split('\n').pop();
 	const keyRes = JSON.parse(keyOut);
-	check(keyRes.key.password && keyRes.key.id.startsWith('key:1:') && keyRes.has_key, 'Connections::create_key() makes a "TetherPress: " app key that all() lists', keyRes);
+	check(keyRes.key.password && keyRes.key.id.startsWith('key:1:') && keyRes.has_key, 'Connections::create_key() makes a "CordWP: " app key that all() lists', keyRes);
 	check(keyRes.revoked_key === true && keyRes.revoked_grant === true, 'Connections::revoke() ends a key and a grant', keyRes);
 	const afterConnRevoke = await mcp(t4.access_token, 'initialize');
 	check(afterConnRevoke.status === 401, 'token of a revoked connection stops working');
 
 	// 11. App-scheme redirect shows the Done page.
-	const appReg = await register({ client_name: 'Desk App', redirect_uris: ['tetherpress-smoke://oauth/callback'] });
-	const appFlow = await getCode(admin, appReg.body.client_id, 'tetherpress-smoke://oauth/callback');
-	check(appFlow.allowed.status === 200 && /Desk App is connected/.test(appFlow.allowed.html) && /tetherpress-smoke:\/\/oauth\/callback\?code=/.test(appFlow.allowed.html), 'app-scheme redirect shows "connected, you can close this tab"', appFlow.allowed.html.slice(0, 300));
+	const appReg = await register({ client_name: 'Desk App', redirect_uris: ['cordwp-smoke://oauth/callback'] });
+	const appFlow = await getCode(admin, appReg.body.client_id, 'cordwp-smoke://oauth/callback');
+	check(appFlow.allowed.status === 200 && /Desk App is connected/.test(appFlow.allowed.html) && /cordwp-smoke:\/\/oauth\/callback\?code=/.test(appFlow.allowed.html), 'app-scheme redirect shows "connected, you can close this tab"', appFlow.allowed.html.slice(0, 300));
 
 	// 12. Paused.
-	wp('option update tetherpress_enabled 0');
+	wp('option update cordwp_enabled 0');
 	try {
 		const paused = await openConsent(admin, { response_type: 'code', client_id: clientId, redirect_uri: REDIRECT, code_challenge: pkce().challenge, code_challenge_method: 'S256' });
 		check(paused.status === 403 && /AI access is paused/.test(paused.html), 'paused site shows the Paused state', paused.status);
 	} finally {
-		wp('option update tetherpress_enabled 1');
+		wp('option update cordwp_enabled 1');
 	}
 
 	// 13. Subscriber has no rights.
@@ -315,15 +315,15 @@ async function main() {
 		const sub = await login(SUB.user, SUB.pass);
 		const noRights = await openConsent(sub, { response_type: 'code', client_id: clientId, redirect_uri: REDIRECT, code_challenge: pkce().challenge, code_challenge_method: 'S256' });
 		check(noRights.status === 403 && /can’t connect AI apps/.test(noRights.html) && /Editor/.test(noRights.html), 'subscriber sees the No rights state', noRights.status);
-		wp('option update tetherpress_connect_role administrator');
+		wp('option update cordwp_connect_role administrator');
 		wp(`user set-role ${SUB.user} editor`);
 		const editor = await openConsent(sub, { response_type: 'code', client_id: clientId, redirect_uri: REDIRECT, code_challenge: pkce().challenge, code_challenge_method: 'S256' });
 		check(editor.status === 403 && /Administrator role/.test(editor.html), 'editor is refused when only administrators may connect');
-		wp('option delete tetherpress_connect_role');
+		wp('option delete cordwp_connect_role');
 		const editorOk = await openConsent(sub, { response_type: 'code', client_id: clientId, redirect_uri: REDIRECT, code_challenge: pkce().challenge, code_challenge_method: 'S256' });
 		check(editorOk.status === 200 && /wants to work on/.test(editorOk.html), 'editor may connect by default');
 	} finally {
-		try { wp('option delete tetherpress_connect_role'); } catch { /* fine */ }
+		try { wp('option delete cordwp_connect_role'); } catch { /* fine */ }
 		wp(`user delete ${SUB.user} --yes`);
 	}
 

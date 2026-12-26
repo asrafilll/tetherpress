@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Screenshots every TetherPress admin screen and state for comparison with
+ * Screenshots every CordWP admin screen and state for comparison with
  * design/exports/v2. Run against a seeded local site (bin/demo/seed.sh).
  *
  * Usage: TP_URL=http://localhost:8894 [CHROME_PATH=...] node bin/screens.mjs [name-filter]
@@ -44,13 +44,13 @@ async function session( user, viewport = { width: 1440, height: 900 } ) {
 	return page;
 }
 
-async function go( page, route, slug = 'tetherpress' ) {
+async function go( page, route, slug = 'cordwp' ) {
 	// A fresh load every time, so data is fetched again and no toast carries over.
 	await page.goto( 'about:blank' );
 	await page.goto( `${ BASE }/wp-admin/admin.php?page=${ slug }#${ route }` );
 	await page.waitForLoadState( 'networkidle' );
-	await page.waitForSelector( '#tetherpress-root main' );
-	await page.waitForFunction( () => ! document.querySelector( '#tetherpress-root [aria-busy="true"]' ) );
+	await page.waitForSelector( '#cordwp-root main' );
+	await page.waitForFunction( () => ! document.querySelector( '#cordwp-root [aria-busy="true"]' ) );
 	await sleep( 350 );
 }
 
@@ -63,10 +63,10 @@ async function shot( page, name, { full = true } = {} ) {
 	console.log( 'saved', name );
 }
 
-const api = ( page, path, method = 'GET', data ) => page.evaluate( ( [ p, m, d ] ) => window.wp.apiFetch( { path: '/tetherpress/v1/admin' + p, method: m, data: d } ), [ path, method, data ] );
+const api = ( page, path, method = 'GET', data ) => page.evaluate( ( [ p, m, d ] ) => window.wp.apiFetch( { path: '/cordwp/v1/admin' + p, method: m, data: d } ), [ path, method, data ] );
 
 // --- Admin -------------------------------------------------------------------
-wp( 'user meta delete 1 tetherpress_dismissed_todos' );
+wp( 'user meta delete 1 cordwp_dismissed_todos' );
 let page = await session( 'admin' );
 
 await go( page, '/' );
@@ -78,7 +78,7 @@ await shot( page, '04-activity' );
 // Keyboard focus is visible.
 await page.keyboard.press( 'Tab' );
 for ( let i = 0; i < 40; i++ ) {
-	const inApp = await page.evaluate( () => !! document.activeElement?.closest( '#tetherpress-root main' ) );
+	const inApp = await page.evaluate( () => !! document.activeElement?.closest( '#cordwp-root main' ) );
 	if ( inApp ) {
 		break;
 	}
@@ -93,22 +93,22 @@ await page.waitForLoadState( 'networkidle' );
 await shot( page, '04-activity-no-results' );
 
 // Loading skeleton and error state.
-await page.route( '**/tetherpress/v1/admin/changes**', async ( route ) => {
+await page.route( '**/cordwp/v1/admin/changes**', async ( route ) => {
 	await sleep( 4000 );
 	await route.continue().catch( () => {} );
 } );
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-activity#/activity` );
-await page.waitForSelector( '#tetherpress-root [aria-busy="true"]' );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp-activity#/activity` );
+await page.waitForSelector( '#cordwp-root [aria-busy="true"]' );
 await shot( page, '04-activity-loading', { full: false } );
-await page.unroute( '**/tetherpress/v1/admin/changes**', { behavior: 'ignoreErrors' } );
+await page.unroute( '**/cordwp/v1/admin/changes**', { behavior: 'ignoreErrors' } );
 expectErrors = true;
-await page.route( '**/tetherpress/v1/admin/changes**', ( route ) => route.fulfill( { status: 500, contentType: 'application/json', body: JSON.stringify( { code: 'internal_server_error', message: 'The database didn’t answer in time. Try again in a minute.' } ) } ) );
+await page.route( '**/cordwp/v1/admin/changes**', ( route ) => route.fulfill( { status: 500, contentType: 'application/json', body: JSON.stringify( { code: 'internal_server_error', message: 'The database didn’t answer in time. Try again in a minute.' } ) } ) );
 await page.goto( 'about:blank' );
-await page.goto( `${ BASE }/wp-admin/admin.php?page=tetherpress-activity#/activity` );
+await page.goto( `${ BASE }/wp-admin/admin.php?page=cordwp-activity#/activity` );
 await page.waitForSelector( '[role="alert"]' );
 await shot( page, '04-activity-error', { full: false } );
 expectErrors = false;
-await page.unroute( '**/tetherpress/v1/admin/changes**' );
+await page.unroute( '**/cordwp/v1/admin/changes**' );
 
 // Change detail: About us (clean), Menu & Harga (edited since), a failure.
 const list = await api( page, '/changes?range=all&per_page=25' );
@@ -139,7 +139,7 @@ await sleep( 400 );
 await shot( page, '05-change-detail-undone-toast', { full: false } );
 
 // Abilities.
-wp( 'option delete tetherpress_known_abilities' );
+wp( 'option delete cordwp_known_abilities' );
 await go( page, '/abilities' );
 await shot( page, '06-abilities' );
 // Groups start closed; one opens on click, and search opens every group with a match.
@@ -151,7 +151,7 @@ await shot( page, '06-abilities-search' );
 await page.fill( 'input[type="search"]', '' );
 await page.click( 'button:has-text("Open all groups")' );
 await shot( page, '06-abilities-all-open' );
-wp( `eval 'update_option( "tetherpress_known_abilities", array_values( array_filter( array_map( fn( $a ) => $a->get_name(), wp_get_abilities() ), fn( $n ) => ! str_starts_with( $n, "yoast/" ) ) ) );'` );
+wp( `eval 'update_option( "cordwp_known_abilities", array_values( array_filter( array_map( fn( $a ) => $a->get_name(), wp_get_abilities() ), fn( $n ) => ! str_starts_with( $n, "yoast/" ) ) ) );'` );
 await go( page, '/abilities' );
 await shot( page, '06-abilities-new-plugin-found' );
 await page.click( 'button:has-text("Dismiss")' );
@@ -168,7 +168,7 @@ await shot( page, '06-abilities-all-off' );
 await page.click( 'button:has-text("Turn all on")' );
 await page.waitForSelector( 'text=Everything is on again.' );
 // One switch off, so a group shows "x of y on".
-wp( `option update tetherpress_disabled_abilities '["woocommerce/refund-order","woocommerce/delete-product"]' --format=json` );
+wp( `option update cordwp_disabled_abilities '["woocommerce/refund-order","woocommerce/delete-product"]' --format=json` );
 
 // Connected apps.
 await go( page, '/apps' );
@@ -208,27 +208,27 @@ await page.waitForSelector( 'text=Checked again' );
 await shot( page, '09-health' );
 
 // Connect: choose, one-click (Claude), connected, steps (ChatGPT), app key.
-await go( page, '/connect', 'tetherpress-connect' );
+await go( page, '/connect', 'cordwp-connect' );
 await shot( page, '02-connect-choose-app' );
-await go( page, '/connect/claude', 'tetherpress-connect' );
+await go( page, '/connect/claude', 'cordwp-connect' );
 await shot( page, '02-connect-claude' );
 await sleep( 3500 );
-wp( 'user application-password create admin "TetherPress: Claude (sign-in)" --porcelain' );
+wp( 'user application-password create admin "CordWP: Claude (sign-in)" --porcelain' );
 await page.waitForSelector( 'text=Claude is connected', { timeout: 20000 } );
 await sleep( 300 );
 await shot( page, '02-connect-connected', { full: false } );
-await go( page, '/connect/chatgpt', 'tetherpress-connect' );
+await go( page, '/connect/chatgpt', 'cordwp-connect' );
 await shot( page, '02-connect-chatgpt-steps' );
-await go( page, '/connect/other', 'tetherpress-connect' );
+await go( page, '/connect/other', 'cordwp-connect' );
 await page.click( 'button:has-text("Use an app key instead")' );
 await shot( page, '02-connect-another-app' );
-await page.fill( '#tp-key-name', 'Zed editor on my laptop' );
+await page.fill( '#cordwp-key-name', 'Zed editor on my laptop' );
 await page.click( 'button:has-text("Create key")' );
 await page.waitForSelector( 'text=Copy it now' );
 await shot( page, '02-connect-another-app-key' );
 
 // Home with the to-do that has "Fix it for me", then nothing to do, then paused.
-wp( 'user meta delete 1 tetherpress_dismissed_todos' );
+wp( 'user meta delete 1 cordwp_dismissed_todos' );
 const home = await api( page, '/home' );
 for ( const t of home.todos ) {
 	if ( t.dismissible ) {
@@ -241,7 +241,7 @@ await api( page, '/settings', 'POST', { enabled: false } );
 await go( page, '/' );
 await shot( page, '01-home-paused' );
 await api( page, '/settings', 'POST', { enabled: true } );
-wp( 'user meta delete 1 tetherpress_dismissed_todos' );
+wp( 'user meta delete 1 cordwp_dismissed_todos' );
 
 // Empty Connected apps: disconnect everything (last, it removes the keys).
 await go( page, '/apps' );
@@ -258,7 +258,7 @@ await page.context().close();
 
 // --- Phone width -------------------------------------------------------------
 page = await session( 'admin', { width: 390, height: 844 } );
-await go( page, '/activity', 'tetherpress-activity' );
+await go( page, '/activity', 'cordwp-activity' );
 await shot( page, '04-activity-mobile-390' );
 await page.context().close();
 
@@ -266,7 +266,7 @@ await page.context().close();
 page = await session( 'tamu' );
 await go( page, '/' );
 await shot( page, '01-home-empty-contributor' );
-await go( page, '/activity', 'tetherpress-activity' );
+await go( page, '/activity', 'cordwp-activity' );
 await shot( page, '04-activity-empty' );
 await page.context().close();
 

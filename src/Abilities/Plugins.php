@@ -2,18 +2,18 @@
 /**
  * Plugins: list with status and available updates, turn on, turn off.
  *
- * Installing, updating and deleting code is not part of 1.0. TetherPress never turns itself off.
+ * Installing, updating and deleting code is not part of 1.0. CordWP never turns itself off.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
-use TetherPress\ChangeSet;
-use TetherPress\CoreTypes;
-use TetherPress\Journal;
+use CordWP\ChangeSet;
+use CordWP\CoreTypes;
+use CordWP\Journal;
 use WP_Error;
 
 /**
@@ -38,9 +38,9 @@ final class Plugins {
 		);
 
 		Registry::add(
-			'tetherpress/list-plugins',
-			__( 'List plugins', 'tetherpress' ),
-			__( 'List installed plugins: name, version, whether each is on, and whether an update is available.', 'tetherpress' ),
+			'cordwp/list-plugins',
+			__( 'List plugins', 'cordwp' ),
+			__( 'List installed plugins: name, version, whether each is on, and whether an update is available.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'status' => array(
@@ -81,9 +81,9 @@ final class Plugins {
 		);
 
 		Registry::add(
-			'tetherpress/activate-plugin',
-			__( 'Activate plugin', 'tetherpress' ),
-			__( 'Turn on an installed plugin. Returns a change_id; tetherpress/undo turns it off again.', 'tetherpress' ),
+			'cordwp/activate-plugin',
+			__( 'Activate plugin', 'cordwp' ),
+			__( 'Turn on an installed plugin. Returns a change_id; cordwp/undo turns it off again.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'plugin'  => $plugin,
@@ -98,9 +98,9 @@ final class Plugins {
 		);
 
 		Registry::add(
-			'tetherpress/deactivate-plugin',
-			__( 'Deactivate plugin', 'tetherpress' ),
-			__( 'Turn off a plugin (it stays installed). Returns a change_id; tetherpress/undo turns it back on. TetherPress cannot turn itself off.', 'tetherpress' ),
+			'cordwp/deactivate-plugin',
+			__( 'Deactivate plugin', 'cordwp' ),
+			__( 'Turn off a plugin (it stays installed). Returns a change_id; cordwp/undo turns it back on. CordWP cannot turn itself off.', 'cordwp' ),
 			Registry::schema(
 				array(
 					'plugin'  => $plugin,
@@ -164,13 +164,13 @@ final class Plugins {
 			return $file;
 		}
 		if ( ! current_user_can( $active ? 'activate_plugin' : 'deactivate_plugin', $file ) ) {
-			return Shape::forbidden( __( 'You cannot turn this plugin on or off. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'tetherpress' ) );
+			return Shape::forbidden( __( 'You cannot turn this plugin on or off. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'cordwp' ) );
 		}
 		if ( ! $active && CoreTypes::is_self( $file ) ) {
-			return Shape::forbidden( __( 'TetherPress cannot turn itself off. An administrator can pause AI access or deactivate it in wp-admin.', 'tetherpress' ) );
+			return Shape::forbidden( __( 'CordWP cannot turn itself off. An administrator can pause AI access or deactivate it in wp-admin.', 'cordwp' ) );
 		}
 		if ( is_multisite() && is_plugin_active_for_network( $file ) ) {
-			return Shape::forbidden( __( 'This plugin is turned on for the whole network. Only a network administrator can change that.', 'tetherpress' ) );
+			return Shape::forbidden( __( 'This plugin is turned on for the whole network. Only a network administrator can change that.', 'cordwp' ) );
 		}
 		$name = (string) CoreTypes::plugins()[ $file ]['Name'];
 		if ( ( 'active' === CoreTypes::plugin_current( $file ) ) === $active ) {
@@ -197,7 +197,7 @@ final class Plugins {
 				'message' => $active ? 'Will turn this plugin on.' : 'Will turn this plugin off.',
 			);
 		}
-		$ability = $active ? 'tetherpress/activate-plugin' : 'tetherpress/deactivate-plugin';
+		$ability = $active ? 'cordwp/activate-plugin' : 'cordwp/deactivate-plugin';
 		return Journal::write(
 			$ability,
 			static function ( ChangeSet $cs ) use ( $file, $name, $active ) {
@@ -234,6 +234,6 @@ final class Plugins {
 				return $file;
 			}
 		}
-		return Shape::not_found( __( 'Plugin not installed. tetherpress/list-plugins lists the installed plugins.', 'tetherpress' ) );
+		return Shape::not_found( __( 'Plugin not installed. cordwp/list-plugins lists the installed plugins.', 'cordwp' ) );
 	}
 }

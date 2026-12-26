@@ -2,12 +2,12 @@
 /**
  * Small schema and result helpers shared by the abilities.
  *
- * @package TetherPress
+ * @package CordWP
  */
 
 declare(strict_types=1);
 
-namespace TetherPress\Abilities;
+namespace CordWP\Abilities;
 
 use WP_Error;
 
@@ -91,7 +91,7 @@ final class Shape {
 				'dry_run'   => array( 'type' => 'boolean' ),
 				'change_id' => array(
 					'type'        => 'string',
-					'description' => 'Pass to tetherpress/undo to revert this change.',
+					'description' => 'Pass to cordwp/undo to revert this change.',
 				),
 				'message'   => array( 'type' => 'string' ),
 				'adjusted'  => self::list_of( array( 'type' => 'object' ) ),
@@ -158,11 +158,11 @@ final class Shape {
 
 	/** Error for a post id that does not exist, with the tool that lists the right ones. */
 	public static function no_post(): WP_Error {
-		return self::not_found( __( 'No post with that id. Call tetherpress/list-posts (it takes a type, like page) to find the right one.', 'tetherpress' ) );
+		return self::not_found( __( 'No post with that id. Call cordwp/list-posts (it takes a type, like page) to find the right one.', 'cordwp' ) );
 	}
 
 	public static function not_found( string $message ): WP_Error {
-		return new WP_Error( 'tetherpress_not_found', $message, array( 'status' => 404 ) );
+		return new WP_Error( 'cordwp_not_found', $message, array( 'status' => 404 ) );
 	}
 
 	/** Bad input (400). */
@@ -172,7 +172,7 @@ final class Shape {
 
 	/** Not allowed (403). */
 	public static function forbidden( string $message ): WP_Error {
-		return new WP_Error( 'tetherpress_forbidden', $message, array( 'status' => 403 ) );
+		return new WP_Error( 'cordwp_forbidden', $message, array( 'status' => 403 ) );
 	}
 
 	/** Shortens long strings in diffs. */

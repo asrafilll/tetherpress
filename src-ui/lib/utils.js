@@ -42,7 +42,7 @@ export function num( n ) {
 
 export function boot() {
 	return (
-		window.tetherpressAdmin || {
+		window.cordwpAdmin || {
 			route: '/',
 			pages: {},
 			site: {},
@@ -59,7 +59,7 @@ export function listText( items ) {
 	}
 	return sprintf(
 		/* translators: 1: list of items separated by commas, 2: the last item. */
-		__( '%1$s and %2$s', 'tetherpress' ),
+		__( '%1$s and %2$s', 'cordwp' ),
 		items.slice( 0, -1 ).join( ', ' ),
 		items[ items.length - 1 ]
 	);
