@@ -242,11 +242,14 @@ final class Polylang extends BasePack {
 		$group = self::group( $post->ID );
 		$items = array();
 		foreach ( $group as $lang => $id ) {
-			$member         = get_post( $id );
+			$member = get_post( $id );
+			// A translation the user may not read (another person's draft, say) shows only its id.
+			$readable       = $member && current_user_can( 'read_post', (int) $id );
 			$items[ $lang ] = array(
-				'id'     => $id,
-				'title'  => $member ? $member->post_title : '',
-				'status' => $member ? $member->post_status : '',
+				'id'       => $id,
+				'title'    => $readable ? $member->post_title : '',
+				'status'   => $readable ? $member->post_status : '',
+				'readable' => $readable,
 			);
 		}
 		$languages = self::languages();

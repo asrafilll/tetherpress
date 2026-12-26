@@ -77,6 +77,11 @@ final class Changes {
 		}
 		$changes = array();
 		foreach ( Journal::recent( $filters )['items'] as $item ) {
+			// Hide sets that touch posts this user can no longer edit (titles stay private).
+			$set = Journal::get( (string) $item['change_id'] );
+			if ( ! $set || ! Journal::can_view( $set ) ) {
+				continue;
+			}
 			$changes[] = array(
 				'change_id'  => $item['change_id'],
 				'ability'    => $item['ability'],

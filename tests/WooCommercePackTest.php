@@ -144,6 +144,54 @@ final class WooCommercePackTest extends PackTestCase {
 		$this->assertSame( '10', $get['regular_price'] );
 	}
 
+	public function test_list_hides_other_peoples_draft_products_and_undo_does_not_publish(): void {
+		$this->need_plugin();
+		add_role( 'cordwp_vendor', 'Vendor', array_fill_keys( array( 'read', 'edit_products', 'edit_published_products', 'delete_products', 'delete_published_products' ), true ) );
+		$me = $this->login( 'cordwp_vendor' );
+
+		$other_draft = $this->product(
+			array(
+				'name'   => 'Hidden Vendor Draft',
+				'status' => 'draft',
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'          => $other_draft,
+				'post_author' => self::factory()->user->create( array( 'role' => 'shop_manager' ) ),
+			)
+		);
+		$mine = $this->product(
+			array(
+				'name'   => 'Hidden Vendor Mine',
+				'status' => 'publish',
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'          => $mine,
+				'post_author' => $me,
+			)
+		);
+
+		$list = $this->run_ability( 'cordwp/woocommerce-list-products', array( 'search' => 'Hidden Vendor' ) );
+		$this->assertIsArray( $list, is_wp_error( $list ) ? $list->get_error_message() : '' );
+		$this->assertSame( array( $mine ), array_column( $list['items'], 'id' ) );
+
+		// The vendor may take its own product offline, but undo must not publish it again.
+		$can = \CordWP\Journal::adapter( WooCommerce::TYPE_PRODUCT )['can'];
+		$this->assertTrue( $can( (string) $mine, 'restore', array( 'status' => 'publish' ) ), 'already published: nothing to publish' );
+		wp_update_post(
+			array(
+				'ID'          => $mine,
+				'post_status' => 'draft',
+			)
+		);
+		$this->assertWPError( $can( (string) $mine, 'restore', array( 'status' => 'publish' ) ) );
+		$this->assertTrue( $can( (string) $mine, 'restore', array( 'status' => 'draft' ) ) );
+		remove_role( 'cordwp_vendor' );
+	}
+
 	public function test_variable_product_prices_are_refused(): void {
 		$this->need_plugin();
 		$this->login( 'administrator' );

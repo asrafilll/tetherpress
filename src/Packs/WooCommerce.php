@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CordWP\Packs;
 
+use CordWP\Abilities\Visibility;
 use CordWP\ChangeSet;
 use CordWP\Journal;
 use WP_Error;
@@ -363,11 +364,13 @@ final class WooCommerce extends BasePack {
 			}
 			$args['category'] = array( $term->slug );
 		}
-		$result = wc_get_products( $args );
+		// Drafts, pending and private products of other people only for roles that may edit or read them.
+		$type   = get_post_type_object( 'product' );
+		$result = $type ? Visibility::scoped( $type, static fn() => wc_get_products( $args ) ) : wc_get_products( $args );
 		$items  = array();
 		$list   = is_object( $result ) && isset( $result->products ) ? (array) $result->products : (array) $result;
 		foreach ( $list as $product ) {
-			if ( $product instanceof \WC_Product ) {
+			if ( $product instanceof \WC_Product && Visibility::can_read( $product->get_id() ) ) {
 				$items[] = self::summary( $product );
 			}
 		}
@@ -1035,11 +1038,20 @@ final class WooCommerce extends BasePack {
 					/* translators: %s: product name. */
 					return $product instanceof \WC_Product ? sprintf( __( 'Product “%s”', 'cordwp' ), $product->get_name() ) : sprintf( 'Product #%d', (int) $key );
 				},
-				'can'     => static function ( string $key ) {
+				'can'     => static function ( string $key, string $action = 'restore', $state = null ) {
 					if ( ! self::available() ) {
 						return Support::unavailable( 'WooCommerce' );
 					}
-					return current_user_can( 'edit_post', (int) $key ) ? true : Support::forbidden();
+					$id = (int) $key;
+					if ( ! current_user_can( 'remove' === $action ? 'delete_post' : 'edit_post', $id ) ) {
+						return Support::forbidden();
+					}
+					// Undo never publishes for someone who cannot publish products.
+					$status = is_array( $state ) ? (string) ( $state['status'] ?? '' ) : '';
+					if ( 'restore' === $action && in_array( $status, array( 'publish', 'future', 'private' ), true ) && get_post_status( $id ) !== $status && ! current_user_can( 'publish_products' ) ) {
+						return Support::forbidden( __( 'Undo would publish this product again, and you cannot publish products. Ask a shop manager to undo it.', 'cordwp' ) );
+					}
+					return true;
 				},
 				'flush'   => static function ( string $key ): void {
 					clean_post_cache( (int) $key );

@@ -160,9 +160,10 @@ final class ChangeLog {
 	 * @return array{items: array<int, array<string, mixed>>, total: int}
 	 */
 	private static function journal_items( array $filters, int $need ): array {
-		$items = array();
-		$total = 0;
-		$have  = 0;
+		$items  = array();
+		$total  = 0;
+		$have   = 0;
+		$hidden = 0;
 		for ( $page = 1; $have < $need; $page++ ) {
 			$res   = Journal::recent(
 				$filters + array(
@@ -173,6 +174,10 @@ final class ChangeLog {
 			$total = $res['total'];
 			foreach ( $res['items'] as $set ) {
 				$full = Journal::get( (string) $set['change_id'] );
+				if ( $full && ! Journal::can_view( $full ) ) {
+					++$hidden;
+					continue;
+				}
 				if ( $full ) {
 					$items[] = self::item_from_set( $full );
 					++$have;
@@ -181,10 +186,10 @@ final class ChangeLog {
 			if ( count( $res['items'] ) < min( 100, $need ) ) {
 				break;
 			}
-		}
+		}//end for
 		return array(
 			'items' => array_slice( $items, 0, $need ),
-			'total' => $total,
+			'total' => max( 0, $total - $hidden ),
 		);
 	}
 
@@ -434,7 +439,7 @@ final class ChangeLog {
 		}
 
 		$set = Journal::get( $id );
-		if ( ! $set || ( $scope && (int) $set['user_id'] !== $scope ) ) {
+		if ( ! $set || ( $scope && (int) $set['user_id'] !== $scope ) || ! Journal::can_view( $set ) ) {
 			return self::not_found();
 		}
 		$item = self::item_from_set( $set );

@@ -229,7 +229,9 @@ final class Media {
 		);
 		$items = array();
 		foreach ( $query->posts as $post ) {
-			if ( $post instanceof WP_Post ) {
+			// Like the REST API: a file attached to a post the user may not read (another
+			// person's draft, say) is left out, so its title and the post id do not leak.
+			if ( $post instanceof WP_Post && ( 0 === (int) $post->post_parent || ! get_post( (int) $post->post_parent ) || Visibility::can_read( (int) $post->post_parent ) ) ) {
 				$items[] = self::item( $post );
 			}
 		}
@@ -248,6 +250,9 @@ final class Media {
 		$post = self::attachment( (int) $input['id'] );
 		if ( is_wp_error( $post ) ) {
 			return $post;
+		}
+		if ( (int) $post->post_parent > 0 && get_post( (int) $post->post_parent ) && ! Visibility::can_read( (int) $post->post_parent ) ) {
+			return Shape::forbidden( __( 'This file belongs to a post you cannot read. Tell the user that someone with more rights in WordPress, like an editor, has to do this.', 'cordwp' ) );
 		}
 		$out  = self::item( $post );
 		$meta = wp_get_attachment_metadata( $post->ID );

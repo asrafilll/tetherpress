@@ -103,6 +103,41 @@ final class PolylangPackTest extends PackTestCase {
 		$this->assertSame( '', Polylang::post_language( $post ) );
 	}
 
+	public function test_translations_of_other_people_show_only_their_id(): void {
+		$this->need_plugin();
+		$me = $this->login( 'author' );
+		$en = $this->post_in(
+			'en',
+			array(
+				'post_author' => $me,
+				'post_status' => 'publish',
+				'post_title'  => 'My English post',
+			)
+		);
+		$de = $this->post_in(
+			'de',
+			array(
+				'post_author' => self::factory()->user->create( array( 'role' => 'editor' ) ),
+				'post_status' => 'draft',
+				'post_title'  => 'Secret German draft',
+			)
+		);
+		pll_save_post_translations(
+			array(
+				'en' => $en,
+				'de' => $de,
+			)
+		);
+		$result = $this->run_ability( 'cordwp/polylang-get-translations', array( 'id' => $en ) );
+		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
+		$translations = (array) $result['translations'];
+		$this->assertSame( 'My English post', $translations['en']['title'] );
+		$this->assertSame( $de, $translations['de']['id'] );
+		$this->assertSame( '', $translations['de']['title'] );
+		$this->assertFalse( $translations['de']['readable'] );
+		$this->assertStringNotContainsString( 'Secret', (string) wp_json_encode( $result ) );
+	}
+
 	public function test_link_translations_and_undo_restores_old_groups(): void {
 		$this->need_plugin();
 		$this->login( 'editor' );

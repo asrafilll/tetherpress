@@ -150,15 +150,24 @@ final class CoreTypes {
 				/* translators: 1: comment author. 2: post label. */
 				return sprintf( __( 'Comment by %1$s on %2$s', 'cordwp' ), wp_html_excerpt( $author, 60, '…' ), JournalTypes::post_label( $row['comment_post_ID'] ) );
 			},
-			'can'     => static function ( string $key, string $action ) {
-				if ( null === self::comment_current( $key ) ) {
+			'can'     => static function ( string $key, string $action, $state = null ) {
+				$current = self::comment_current( $key );
+				if ( null === $current ) {
 					if ( 'remove' === $action ) {
 						return true;
 					}
 					/* translators: %d: comment id. */
 					return new WP_Error( 'cordwp_missing_comment', sprintf( __( 'Comment %d no longer exists, so this change cannot be undone.', 'cordwp' ), (int) $key ) );
 				}
-				return current_user_can( 'edit_comment', (int) $key ) ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot change this comment. Ask an administrator to do it.', 'cordwp' ) );
+				if ( ! current_user_can( 'edit_comment', (int) $key ) ) {
+					return new WP_Error( 'cordwp_forbidden', __( 'You cannot change this comment. Ask an administrator to do it.', 'cordwp' ) );
+				}
+				// Undo never moves a comment to a post the user cannot edit.
+				$post_id = is_array( $state ) ? (int) ( $state['comment_post_ID'] ?? 0 ) : 0;
+				if ( 'restore' === $action && $post_id && (int) $current['comment_post_ID'] !== $post_id && ! current_user_can( 'edit_post', $post_id ) ) {
+					return new WP_Error( 'cordwp_forbidden', __( 'Undo would move this comment back to a post you cannot edit. Ask an administrator to do it.', 'cordwp' ) );
+				}
+				return true;
 			},
 			'flush'   => static function ( string $key ): void {
 				clean_comment_cache( (int) $key );

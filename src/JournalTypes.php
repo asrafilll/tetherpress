@@ -88,19 +88,7 @@ final class JournalTypes {
 			'normalize' => static function ( $value ) {
 				return is_array( $value ) ? array_intersect_key( $value, array_flip( self::POST_FIELDS ) ) : $value;
 			},
-			'can'       => static function ( string $key, string $action ) {
-				$id = (int) $key;
-				if ( ! get_post( $id ) ) {
-					if ( 'remove' === $action ) {
-						return true;
-					}
-					/* translators: %d: post id. */
-					return new WP_Error( 'cordwp_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'cordwp' ), $id ) );
-				}
-				$cap = 'remove' === $action ? 'delete_post' : 'edit_post';
-				/* translators: %d: post id. */
-				return current_user_can( $cap, $id ) ? true : new WP_Error( 'cordwp_forbidden', sprintf( __( 'You cannot change post %d. Ask an administrator to do it.', 'cordwp' ), $id ) );
-			},
+			'can'       => array( self::class, 'post_can' ),
 			'flush'     => static function ( string $key ): void {
 				clean_post_cache( (int) $key );
 			},
@@ -109,6 +97,69 @@ final class JournalTypes {
 				return array_map( static fn( string $k ): array => array( 'meta:post', $key . ':' . $k ), $keys );
 			},
 		);
+	}
+
+	/**
+	 * Whether the current user may undo a change to a post. Undo never lets anyone do what
+	 * they could not do directly: putting back a published, scheduled or private status
+	 * needs the type's publish right, and handing the post back to another author needs
+	 * the right to edit other people's posts.
+	 *
+	 * @param string        $key    Post id.
+	 * @param string        $action restore or remove.
+	 * @param mixed         $state  State the undo would restore.
+	 * @param string[]|null $fields Only these fields are restored (partial undo), or null for all.
+	 * @return true|WP_Error
+	 */
+	public static function post_can( string $key, string $action, $state = null, ?array $fields = null ) {
+		$id   = (int) $key;
+		$post = get_post( $id );
+		if ( ! $post ) {
+			if ( 'remove' === $action ) {
+				return true;
+			}
+			/* translators: %d: post id. */
+			return new WP_Error( 'cordwp_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'cordwp' ), $id ) );
+		}
+		$cap = 'remove' === $action ? 'delete_post' : 'edit_post';
+		if ( ! current_user_can( $cap, $id ) ) {
+			/* translators: %d: post id. */
+			return new WP_Error( 'cordwp_forbidden', sprintf( __( 'You cannot change post %d. Ask an administrator to do it.', 'cordwp' ), $id ), array( 'status' => 403 ) );
+		}
+		if ( 'restore' !== $action || ! is_array( $state ) ) {
+			return true;
+		}
+		$type     = get_post_type_object( $post->post_type );
+		$restores = static fn( string $field ): bool => array_key_exists( $field, $state ) && ( null === $fields || in_array( $field, $fields, true ) );
+
+		$status = (string) ( $state['post_status'] ?? '' );
+		if ( $restores( 'post_status' ) && $status !== $post->post_status && in_array( $status, array( 'publish', 'future', 'private' ), true ) ) {
+			if ( ! $type || ! current_user_can( $type->cap->publish_posts ) ) {
+				return new WP_Error(
+					'cordwp_forbidden',
+					sprintf(
+						/* translators: 1: post title, 2: status like publish or private. */
+						__( 'Undo would set “%1$s” back to %2$s, and you cannot publish this content type. Ask an editor to undo it, or pass only=[...] with the fields to undo except status.', 'cordwp' ),
+						wp_strip_all_tags( (string) $post->post_title ),
+						$status
+					),
+					array( 'status' => 403 )
+				);
+			}
+		}
+
+		$author = (int) ( $state['post_author'] ?? 0 );
+		if ( $restores( 'post_author' ) && $author !== (int) $post->post_author && get_current_user_id() !== $author ) {
+			if ( ! $type || ! current_user_can( $type->cap->edit_others_posts ) ) {
+				return new WP_Error(
+					'cordwp_forbidden',
+					/* translators: %s: post title. */
+					sprintf( __( 'Undo would give “%s” back to another author, and you cannot edit other people\'s posts. Ask an editor to undo it.', 'cordwp' ), wp_strip_all_tags( (string) $post->post_title ) ),
+					array( 'status' => 403 )
+				);
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -256,6 +307,13 @@ final class JournalTypes {
 					return new WP_Error( 'cordwp_missing_post', sprintf( __( 'Post %d no longer exists, so this change cannot be undone.', 'cordwp' ), $id ) );
 				}
 				$ok = isset( $caps[ $meta_type ] ) ? current_user_can( $caps[ $meta_type ], $id ) : current_user_can( 'manage_options' );
+				// Registered custom fields are written with an edit_post_meta check (update-post), so
+				// their undo honours the field's own rule too (register_meta auth callbacks): undo
+				// cannot write a field the user could not write directly.
+				list( , $meta_key ) = self::split_meta_key( $key );
+				if ( $ok && 'post' === $meta_type && '' !== $meta_key && ( registered_meta_key_exists( 'post', $meta_key, (string) get_post_type( $id ) ) || registered_meta_key_exists( 'post', $meta_key ) ) ) {
+					$ok = current_user_can( 'edit_post_meta', $id, $meta_key );
+				}
 				return $ok ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot change this field. Ask an administrator to do it.', 'cordwp' ) );
 			},
 			'flush'   => static function ( string $key ) use ( $meta_type ): void {

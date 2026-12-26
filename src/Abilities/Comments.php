@@ -212,7 +212,9 @@ final class Comments {
 		);
 		$items    = array();
 		foreach ( (array) $comments as $comment ) {
-			if ( $comment instanceof WP_Comment ) {
+			// Like the REST API: comments the user cannot edit (on another person's draft or
+			// private post, for a role without those rights) are left out.
+			if ( $comment instanceof WP_Comment && current_user_can( 'edit_comment', (int) $comment->comment_ID ) ) {
 				$items[] = self::item( $comment );
 			}
 		}

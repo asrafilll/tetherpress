@@ -264,24 +264,29 @@ final class Posts {
 		}
 
 		// 'any' would skip the readable check for private posts, so list the statuses.
+		// Visibility::scoped() limits drafts, pending, scheduled and private posts of other
+		// people to users whose role may edit (or, for private, read) them.
 		$status = (string) ( $input['status'] ?? 'any' );
-		$query  = new \WP_Query(
-			array(
-				'post_type'      => $type->name,
-				'post_status'    => 'any' === $status ? self::STATUSES : $status,
-				'perm'           => 'readable',
-				's'              => (string) ( $input['search'] ?? '' ),
-				'posts_per_page' => (int) ( $input['per_page'] ?? 20 ),
-				'paged'          => (int) ( $input['page'] ?? 1 ),
-				'orderby'        => 'modified',
-				'order'          => 'DESC',
-				'no_found_rows'  => false,
+		$query  = Visibility::scoped(
+			$type,
+			static fn(): \WP_Query => new \WP_Query(
+				array(
+					'post_type'      => $type->name,
+					'post_status'    => 'any' === $status ? self::STATUSES : $status,
+					'perm'           => 'readable',
+					's'              => (string) ( $input['search'] ?? '' ),
+					'posts_per_page' => (int) ( $input['per_page'] ?? 20 ),
+					'paged'          => (int) ( $input['page'] ?? 1 ),
+					'orderby'        => 'modified',
+					'order'          => 'DESC',
+					'no_found_rows'  => false,
+				)
 			)
 		);
 
 		$items = array();
 		foreach ( $query->posts as $post ) {
-			if ( $post instanceof WP_Post ) {
+			if ( $post instanceof WP_Post && Visibility::can_read( $post->ID ) ) {
 				$items[] = self::summary( $post ) + array( 'can_edit' => current_user_can( 'edit_post', $post->ID ) );
 			}
 		}

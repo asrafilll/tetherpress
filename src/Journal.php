@@ -562,6 +562,49 @@ final class Journal {
 	}
 
 	/**
+	 * Whether the current user may see a change set (from get()). Administrators see every
+	 * set. Everyone else sees only their own sets, and only while they can still edit every
+	 * post the set touched, so history never shows titles or content of posts they cannot edit.
+	 *
+	 * @param array<string, mixed> $set Change set from get().
+	 */
+	public static function can_view( array $set ): bool {
+		if ( current_user_can( 'manage_options' ) ) {
+			return true;
+		}
+		if ( get_current_user_id() !== (int) ( $set['user_id'] ?? 0 ) ) {
+			return false;
+		}
+		foreach ( (array) ( $set['rows'] ?? array() ) as $row ) {
+			$post_id = self::row_post_id( (array) $row );
+			if ( $post_id > 0 && get_post( $post_id ) && ! current_user_can( 'edit_post', $post_id ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The post a journal row belongs to, or 0.
+	 *
+	 * @param array<string, mixed> $row Row from get().
+	 */
+	private static function row_post_id( array $row ): int {
+		$type = (string) ( $row['object_type'] ?? '' );
+		if ( 'post' === $type || 'meta:post' === $type ) {
+			return (int) ( $row['object_id'] ?? 0 );
+		}
+		if ( 'post_terms' === $type ) {
+			return (int) strtok( (string) ( $row['key'] ?? '' ), ':' );
+		}
+		if ( 'comment' === $type ) {
+			$comment = get_comment( (int) ( $row['object_id'] ?? 0 ) );
+			return $comment ? (int) $comment->comment_post_ID : 0;
+		}
+		return 0;
+	}
+
+	/**
 	 * Objects in a change set that changed after it was written (current state differs from its after-state).
 	 *
 	 * Each entry: row, object_type, object_id, key, label, fields (posts: field => [after, current]) or
@@ -756,7 +799,9 @@ final class Journal {
 				return new WP_Error( 'cordwp_unknown_type', $e->getMessage() );
 			}
 			if ( isset( $adapter['can'] ) ) {
-				$can = ( $adapter['can'] )( $step['key'], $step['remove'] ? 'remove' : 'restore', $step['before'] );
+				// Undo must never let a user do what they could not do directly, so the adapter
+				// also sees the state it would restore and, for a partial undo, which fields.
+				$can = ( $adapter['can'] )( $step['key'], $step['remove'] ? 'remove' : 'restore', $step['before'], $step['fields'] );
 				if ( true !== $can ) {
 					return is_wp_error( $can ) ? $can : new WP_Error( 'cordwp_forbidden', __( 'You cannot undo this change. Ask an administrator to do it.', 'cordwp' ), array( 'status' => 403 ) );
 				}
@@ -767,7 +812,7 @@ final class Journal {
 			if ( null !== $conflict ) {
 				$conflicts[] = $conflict;
 			}
-		}
+		}//end foreach
 
 		$described = array_map( array( self::class, 'describe' ), $plan );
 
