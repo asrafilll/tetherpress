@@ -4,7 +4,7 @@ CordWP is an open-source MCP server for WordPress. It lets an AI agent work on y
 
 It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Code and others), on any WordPress 6.9+ site, on ordinary shared hosting. No account, no licence key, nothing sent home.
 
-> Status: 1.1.0, in review for the WordPress.org plugin directory. Until 1.1.0 the plugin was called TetherPress; see [CHANGELOG.md](CHANGELOG.md) if you run a 1.0.x install from GitHub.
+> Status: 1.1.0, in review for the WordPress.org plugin directory. The plugin got a new name in 1.1.0; if you run a 1.0.x install from GitHub, see [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does today
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * The sign-in page an AI app opens: Allow, Done, Paused, No rights and Error states.
- * Matches design/tetherpress.lembar "Sign-in · Allow v2" and the Sign-in state row.
+ * Matches the "Sign-in · Allow v2" screen and the Sign-in state row in the design file (design/ in the repository).
  *
  * No external fonts, scripts or CDNs. The styles are a registered style handle with
  * wp_add_inline_style(), printed in the head with wp_print_styles(); text is escaped.

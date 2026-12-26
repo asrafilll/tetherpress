@@ -10,6 +10,9 @@ CordWP is a GPL open-source MCP server plugin for WordPress, for every WordPress
 - **Honest results.** Never return success for work that did not happen. Unimplemented paths return a `not_implemented` error.
 - **Short tool descriptions.** Plain language, no walls of "MUST". Small default tool list; the rest through discovery.
 - **No lock-in.** No licence checks, accounts, upsells or phone-home.
+- **No remote administration** (WordPress.org review, 2026-12-27). No ability may install, activate, deactivate, update or delete plugins or themes, switch the theme, create, edit or sign in users, or change security settings (site address, emails, registration, roles, search engine visibility). Plugins and themes are read-only lists. `PluginsThemesTest::test_no_remote_administration_abilities` enforces it.
+- **Same rights as wp-admin.** Reads never show other people's unpublished work to roles that cannot read it (`Abilities\Visibility`), and undo never does what the user could not do directly (each journal adapter's `can()` sees the state it would restore).
+- **Stay on our screens** (Guideline 11). No dashboard widgets, banners or upsells; notices only on the Plugins screen (setup problems) or CordWP's own screens. CSS and JS go through `wp_enqueue_*` / `wp_add_inline_*`, never a hand-written `<style>` or `<script>`.
 
 ## Clean-room rule
 

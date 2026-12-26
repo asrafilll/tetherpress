@@ -209,7 +209,7 @@ CordWP keeps to its own screens (Guideline 11). No dashboard widgets, upsells or
 
 ## Public names (hooks, stored data, routes)
 
-Every name CordWP puts into WordPress starts with `cordwp` (renamed from `tetherpress` / `tp_` in 1.1.0; there is no migration, see CHANGELOG).
+Every name CordWP puts into WordPress starts with `cordwp` (all names changed with the rename in 1.1.0; there is no migration, see CHANGELOG).
 
 **Filters**
 
