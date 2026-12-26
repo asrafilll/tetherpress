@@ -47,7 +47,7 @@ final class Packs {
 	 */
 	public static function builtin(): array {
 		$out = array();
-		foreach ( array( new Yoast(), new RankMath(), new SlimSeo(), new Polylang(), new WooCommerce(), new Acf(), new Kadence() ) as $pack ) {
+		foreach ( array( new YoastPack(), new RankMathPack(), new SlimSeoPack(), new PolylangPack(), new WooCommercePack(), new AcfPack(), new KadencePack() ) as $pack ) {
 			$out[ $pack->id() ] = $pack;
 		}
 		return $out;

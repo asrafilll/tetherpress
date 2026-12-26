@@ -20,7 +20,7 @@ use WP_Post;
 /**
  * Polylang.
  */
-final class Polylang extends BasePack {
+final class PolylangPack extends BasePack {
 
 	public const TYPE_LANGUAGE = 'cordwp-pll-language';
 	public const TYPE_GROUP    = 'cordwp-pll-group';

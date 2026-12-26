@@ -19,7 +19,7 @@ use WP_Error;
 /**
  * Kadence Blocks.
  */
-final class Kadence extends BasePack {
+final class KadencePack extends BasePack {
 
 	private const NAMESPACE_PREFIX = 'kadence/';
 

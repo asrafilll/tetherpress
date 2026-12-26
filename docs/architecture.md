@@ -162,6 +162,12 @@ Writes in a third-party pack must use `Journal::write()` and record before-state
 - Tools: the CordWP core abilities (`Registry::CORE`) plus mcp-adapter's discover / get-info / execute for everything else.
 - The server description doubles as the MCP `instructions` sent at initialize.
 
+### Bundled code: only mcp-adapter
+
+The release zip ships CordWP's own code, Composer's autoloader files, the Jetpack Autoloader (`automattic/jetpack-autoloader`) and one library: `wordpress/mcp-adapter`. Pack classes are named `<Plugin>Pack` (`AcfPack`, `YoastPack`, …) so no file looks like a copy of the plugin it talks to; packs call those plugins' public APIs and bundle none of their code.
+
+mcp-adapter is loaded the way its project documents for plugins that bundle it: through the Jetpack Autoloader, which loads one copy of `wordpress/mcp-adapter` for the whole site, the newest version shipped by any plugin that uses it (the canonical MCP Adapter plugin uses it too). Two copies therefore never collide. A copy that another plugin loaded without the Jetpack Autoloader wins, because PHP cannot load a class twice; `Plugin::mcp_adapter_ok()` then checks that `WP\MCP\Core\McpAdapter` exists and is at least `Plugin::MCP_ADAPTER_MIN` (0.7.0) before the MCP server starts, and otherwise shows one notice on the Plugins screen. We considered prefixing it with Strauss into `CordWP\Vendor\`, but that only renames PHP classes: mcp-adapter also registers global names (the `mcp_adapter_init` hook, the `mcp-adapter/*` abilities, the `WP_MCP_*` constants, the `wp mcp-adapter` command), so a scoped copy next to the canonical plugin would register those twice and cause the collision it is meant to prevent.
+
 ## OAuth sign-in (`src/OAuth/`)
 
 Lets any MCP client connect with "paste the link, press Allow". Built from the MCP authorization spec (2025-06-18) and RFCs 9728, 8414, 7591, 7636, 8707, 7009, plus Client ID Metadata Documents.

@@ -23,6 +23,9 @@ final class Plugin {
 
 	private static bool $silence_next_deprecation = false;
 
+	/** Oldest mcp-adapter whose server API CordWP uses. */
+	public const MCP_ADAPTER_MIN = '0.7.0';
+
 	/** Runs on plugins_loaded. */
 	public static function boot(): void {
 		if ( self::$booted ) {
@@ -33,6 +36,17 @@ final class Plugin {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
 			add_action( 'admin_notices', array( self::class, 'notice_needs_wp_69' ) );
 			return;
+		}
+
+		// mcp-adapter is loaded through the Jetpack Autoloader, the way the mcp-adapter project
+		// documents for plugins that bundle it: the Jetpack Autoloader loads one copy of
+		// wordpress/mcp-adapter for the whole site, the newest version any plugin ships (the
+		// canonical MCP Adapter plugin included), so two copies never collide. A copy that another
+		// plugin loaded without the Jetpack Autoloader wins, because PHP cannot load a class twice;
+		// CordWP then checks that it exists and is new enough before it starts the MCP server.
+		$mcp_ok = self::mcp_adapter_ok();
+		if ( ! $mcp_ok ) {
+			add_action( 'admin_notices', array( self::class, 'notice_old_mcp_adapter' ) );
 		}
 
 		Install::maybe_upgrade();
@@ -47,11 +61,16 @@ final class Plugin {
 		// apply on every path. When AI access is off, the gate refuses agent calls.
 		Gate::register();
 		Audit::register();
-		Server::register();
+		if ( $mcp_ok ) {
+			Server::register();
+		}
 		OAuth\OAuth::register();
 		Health\Checks::register();
 		Admin\Admin::register();
 
+		if ( ! $mcp_ok ) {
+			return;
+		}
 		self::silence_bundled_notice();
 
 		// Starts mcp-adapter. If the canonical MCP Adapter plugin is active it has
@@ -101,6 +120,21 @@ final class Plugin {
 			return;
 		}
 		echo '<div class="notice notice-error"><p>' . esc_html__( 'CordWP needs WordPress 6.9 or newer (the Abilities API).', 'cordwp' ) . '</p></div>';
+	}
+
+	/** Whether the loaded mcp-adapter (ours or another plugin's copy) exists and is new enough. */
+	public static function mcp_adapter_ok(): bool {
+		$class = \WP\MCP\Core\McpAdapter::class;
+		return class_exists( $class ) && defined( $class . '::VERSION' ) && version_compare( (string) constant( $class . '::VERSION' ), self::MCP_ADAPTER_MIN, '>=' );
+	}
+
+	/** Shown on the Plugins screen when another plugin loaded an mcp-adapter that is too old. */
+	public static function notice_old_mcp_adapter(): void {
+		if ( ! self::on_plugins_screen() ) {
+			return;
+		}
+		/* translators: %s: version number. */
+		echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'CordWP cannot start its MCP server: another plugin loaded an older copy of MCP Adapter. CordWP needs MCP Adapter %s or newer. Update or turn off the plugin that bundles the older copy.', 'cordwp' ), self::MCP_ADAPTER_MIN ) ) . '</p></div>';
 	}
 
 	/** True on the Plugins screen for people who can manage plugins: the one place setup notices appear. */

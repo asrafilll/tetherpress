@@ -9,7 +9,7 @@ namespace CordWP\Tests;
 
 /**
  * @group packs
- * @covers \CordWP\Packs\SlimSeo
+ * @covers \CordWP\Packs\SlimSeoPack
  */
 final class SlimSeoPackTest extends PackTestCase {
 

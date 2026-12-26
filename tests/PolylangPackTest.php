@@ -7,11 +7,11 @@
 
 namespace CordWP\Tests;
 
-use CordWP\Packs\Polylang;
+use CordWP\Packs\PolylangPack;
 
 /**
  * @group packs
- * @covers \CordWP\Packs\Polylang
+ * @covers \CordWP\Packs\PolylangPack
  */
 final class PolylangPackTest extends PackTestCase {
 
@@ -75,7 +75,7 @@ final class PolylangPackTest extends PackTestCase {
 			)
 		);
 		$this->assertSame( 'fr', $preview['changed']['language']['after'] );
-		$this->assertSame( '', Polylang::post_language( $post ) );
+		$this->assertSame( '', PolylangPack::post_language( $post ) );
 
 		$result = $this->run_ability(
 			'cordwp/polylang-set-language',
@@ -85,7 +85,7 @@ final class PolylangPackTest extends PackTestCase {
 			)
 		);
 		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
-		$this->assertSame( 'fr', Polylang::post_language( $post ) );
+		$this->assertSame( 'fr', PolylangPack::post_language( $post ) );
 
 		$this->assertErrorCode(
 			'cordwp_bad_language',
@@ -100,7 +100,7 @@ final class PolylangPackTest extends PackTestCase {
 
 		$undo = $this->undo( $result['change_id'] );
 		$this->assertIsArray( $undo, is_wp_error( $undo ) ? $undo->get_error_message() : '' );
-		$this->assertSame( '', Polylang::post_language( $post ) );
+		$this->assertSame( '', PolylangPack::post_language( $post ) );
 	}
 
 	public function test_translations_of_other_people_show_only_their_id(): void {
@@ -191,9 +191,9 @@ final class PolylangPackTest extends PackTestCase {
 				'en' => $en,
 				'fr' => $fr,
 			),
-			Polylang::group( $fr )
+			PolylangPack::group( $fr )
 		);
-		$this->assertSame( array( 'de' => $de ), Polylang::group( $de ) );
+		$this->assertSame( array( 'de' => $de ), PolylangPack::group( $de ) );
 
 		$undo = $this->undo( $result['change_id'] );
 		$this->assertIsArray( $undo, is_wp_error( $undo ) ? $undo->get_error_message() : '' );
@@ -202,9 +202,9 @@ final class PolylangPackTest extends PackTestCase {
 				'de' => $de,
 				'en' => $en,
 			),
-			Polylang::group( $en )
+			PolylangPack::group( $en )
 		);
-		$this->assertSame( array( 'fr' => $fr ), Polylang::group( $fr ) );
+		$this->assertSame( array( 'fr' => $fr ), PolylangPack::group( $fr ) );
 	}
 
 	public function test_create_translation_draft_with_undo(): void {
@@ -231,8 +231,8 @@ final class PolylangPackTest extends PackTestCase {
 		$this->assertSame( 'draft', $copy->post_status );
 		$this->assertSame( 'Hello', $copy->post_title );
 		$this->assertStringContainsString( 'Hi there', $copy->post_content );
-		$this->assertSame( 'fr', Polylang::post_language( $copy->ID ) );
-		$this->assertSame( $copy->ID, Polylang::group( $source )['fr'] );
+		$this->assertSame( 'fr', PolylangPack::post_language( $copy->ID ) );
+		$this->assertSame( $copy->ID, PolylangPack::group( $source )['fr'] );
 
 		$this->assertErrorCode(
 			'cordwp_translation_exists',
@@ -248,7 +248,7 @@ final class PolylangPackTest extends PackTestCase {
 		$undo = $this->undo( $result['change_id'] );
 		$this->assertIsArray( $undo, is_wp_error( $undo ) ? $undo->get_error_message() : '' );
 		$this->assertSame( 'trash', get_post_status( $copy->ID ) );
-		$this->assertSame( array( 'en' => $source ), Polylang::group( $source ) );
+		$this->assertSame( array( 'en' => $source ), PolylangPack::group( $source ) );
 	}
 
 	public function test_permission_denied(): void {
@@ -279,7 +279,7 @@ final class PolylangPackTest extends PackTestCase {
 		}
 		$this->login( 'administrator' );
 		$post = self::factory()->post->create();
-		$this->assert_type_refuses_without_plugin( Polylang::TYPE_GROUP, (string) $post );
-		$this->assert_type_refuses_without_plugin( Polylang::TYPE_LANGUAGE, (string) $post );
+		$this->assert_type_refuses_without_plugin( PolylangPack::TYPE_GROUP, (string) $post );
+		$this->assert_type_refuses_without_plugin( PolylangPack::TYPE_LANGUAGE, (string) $post );
 	}
 }

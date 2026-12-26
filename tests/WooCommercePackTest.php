@@ -7,11 +7,11 @@
 
 namespace CordWP\Tests;
 
-use CordWP\Packs\WooCommerce;
+use CordWP\Packs\WooCommercePack;
 
 /**
  * @group packs
- * @covers \CordWP\Packs\WooCommerce
+ * @covers \CordWP\Packs\WooCommercePack
  */
 final class WooCommercePackTest extends PackTestCase {
 
@@ -179,7 +179,7 @@ final class WooCommercePackTest extends PackTestCase {
 		$this->assertSame( array( $mine ), array_column( $list['items'], 'id' ) );
 
 		// The vendor may take its own product offline, but undo must not publish it again.
-		$can = \CordWP\Journal::adapter( WooCommerce::TYPE_PRODUCT )['can'];
+		$can = \CordWP\Journal::adapter( WooCommercePack::TYPE_PRODUCT )['can'];
 		$this->assertTrue( $can( (string) $mine, 'restore', array( 'status' => 'publish' ) ), 'already published: nothing to publish' );
 		wp_update_post(
 			array(
@@ -290,9 +290,9 @@ final class WooCommercePackTest extends PackTestCase {
 	}
 
 	public function test_mask_helpers(): void {
-		$this->assertSame( 'j***@e***.uk', WooCommerce::mask_email( 'john@example.co.uk' ) );
-		$this->assertSame( '', WooCommerce::mask_email( '' ) );
-		$this->assertSame( '***4321', WooCommerce::mask_phone( '(555) 987-4321' ) );
+		$this->assertSame( 'j***@e***.uk', WooCommercePack::mask_email( 'john@example.co.uk' ) );
+		$this->assertSame( '', WooCommercePack::mask_email( '' ) );
+		$this->assertSame( '***4321', WooCommercePack::mask_phone( '(555) 987-4321' ) );
 	}
 
 	public function test_undo_refuses_without_woocommerce(): void {
@@ -300,7 +300,7 @@ final class WooCommercePackTest extends PackTestCase {
 			$this->markTestSkipped( 'Runs only without the pack plugins.' );
 		}
 		$this->login( 'administrator' );
-		$this->assert_type_refuses_without_plugin( WooCommerce::TYPE_PRODUCT, '123' );
-		$this->assert_type_refuses_without_plugin( WooCommerce::TYPE_ORDER_STATUS, '123' );
+		$this->assert_type_refuses_without_plugin( WooCommercePack::TYPE_PRODUCT, '123' );
+		$this->assert_type_refuses_without_plugin( WooCommercePack::TYPE_ORDER_STATUS, '123' );
 	}
 }

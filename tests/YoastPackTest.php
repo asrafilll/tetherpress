@@ -9,7 +9,7 @@ namespace CordWP\Tests;
 
 /**
  * @group packs
- * @covers \CordWP\Packs\Yoast
+ * @covers \CordWP\Packs\YoastPack
  * @covers \CordWP\Packs\MetaFields
  */
 final class YoastPackTest extends PackTestCase {

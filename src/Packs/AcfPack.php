@@ -20,7 +20,7 @@ use WP_Error;
 /**
  * Advanced Custom Fields.
  */
-final class Acf extends BasePack {
+final class AcfPack extends BasePack {
 
 	/** Field types that can be written, with how they are checked. */
 	public const WRITABLE = array( 'text', 'textarea', 'wysiwyg', 'number', 'range', 'email', 'url', 'select', 'radio', 'button_group', 'checkbox', 'true_false', 'image', 'date_picker' );

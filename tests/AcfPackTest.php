@@ -7,11 +7,11 @@
 
 namespace CordWP\Tests;
 
-use CordWP\Packs\Acf;
+use CordWP\Packs\AcfPack;
 
 /**
  * @group packs
- * @covers \CordWP\Packs\Acf
+ * @covers \CordWP\Packs\AcfPack
  */
 final class AcfPackTest extends PackTestCase {
 
@@ -243,6 +243,6 @@ final class AcfPackTest extends PackTestCase {
 			'type'    => 'checkbox',
 			'choices' => array( 'a' => 'A', 'b' => 'B' ), // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		);
-		$this->assertSame( array( 'a', 'b' ), Acf::validate( $field, array( 'A', 'b' ) ) );
+		$this->assertSame( array( 'a', 'b' ), AcfPack::validate( $field, array( 'A', 'b' ) ) );
 	}
 }

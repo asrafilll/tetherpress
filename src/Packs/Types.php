@@ -25,7 +25,7 @@ final class Types {
 			return;
 		}
 		self::$done = true;
-		Polylang::register_types();
-		WooCommerce::register_types();
+		PolylangPack::register_types();
+		WooCommercePack::register_types();
 	}
 }

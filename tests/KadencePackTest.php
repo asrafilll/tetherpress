@@ -11,7 +11,7 @@ use CordWP\Packs\BlockPath;
 
 /**
  * @group packs
- * @covers \CordWP\Packs\Kadence
+ * @covers \CordWP\Packs\KadencePack
  * @covers \CordWP\Packs\BlockPath
  */
 final class KadencePackTest extends PackTestCase {

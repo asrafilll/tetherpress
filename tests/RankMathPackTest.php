@@ -9,7 +9,7 @@ namespace CordWP\Tests;
 
 /**
  * @group packs
- * @covers \CordWP\Packs\RankMath
+ * @covers \CordWP\Packs\RankMathPack
  */
 final class RankMathPackTest extends PackTestCase {
 

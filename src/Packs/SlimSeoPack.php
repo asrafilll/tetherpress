@@ -17,7 +17,7 @@ use WP_Error;
 /**
  * Slim SEO.
  */
-final class SlimSeo extends BasePack {
+final class SlimSeoPack extends BasePack {
 
 	private const KEY = 'slim_seo';
 

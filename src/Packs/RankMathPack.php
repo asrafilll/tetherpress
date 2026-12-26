@@ -16,7 +16,7 @@ use WP_Error;
 /**
  * Rank Math SEO.
  */
-final class RankMath extends BasePack {
+final class RankMathPack extends BasePack {
 
 	/** Robots directives Rank Math stores per post. */
 	public const ROBOTS = array( 'index', 'noindex', 'nofollow', 'noarchive', 'noimageindex', 'nosnippet' );

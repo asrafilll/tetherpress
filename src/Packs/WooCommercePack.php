@@ -21,7 +21,7 @@ use WP_Error;
 /**
  * WooCommerce.
  */
-final class WooCommerce extends BasePack {
+final class WooCommercePack extends BasePack {
 
 	public const TYPE_PRODUCT      = 'cordwp-wc-product';
 	public const TYPE_ORDER_STATUS = 'cordwp-wc-order-status';

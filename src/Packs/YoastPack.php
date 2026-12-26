@@ -19,7 +19,7 @@ use WP_Error;
 /**
  * Yoast SEO.
  */
-final class Yoast extends BasePack {
+final class YoastPack extends BasePack {
 
 	private const PREFIX = '_yoast_wpseo_';
 
