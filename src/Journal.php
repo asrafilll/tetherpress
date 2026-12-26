@@ -474,13 +474,13 @@ final class Journal {
 		$sql_where = implode( ' AND ', $where );
 
 		$total_sql = "SELECT COUNT(DISTINCT change_set) FROM %i WHERE {$sql_where}";
-		$total     = (int) $wpdb->get_var( $wpdb->prepare( $total_sql, array_merge( array( $table ), $args ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Built from fixed fragments with placeholders.
+		$total     = (int) $wpdb->get_var( $wpdb->prepare( $total_sql, array_merge( array( $table ), $args ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Built from fixed fragments with placeholders; values go through prepare().
 
 		$list_sql = "SELECT change_set, MAX(id) AS last_id, MAX(ability) AS ability, MAX(user_id) AS user_id, MAX(client) AS client,
 			MIN(created_at) AS created_at, MAX(undone_at) AS undone_at, MAX(undone_by) AS undone_by, MAX(redo_id) AS redo_id,
 			MAX(undo_of) AS undo_of, COUNT(*) AS objects, GROUP_CONCAT(label ORDER BY id SEPARATOR '\n') AS labels
 			FROM %i WHERE {$sql_where} GROUP BY change_set ORDER BY last_id DESC LIMIT %d OFFSET %d";
-		$rows     = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( array( $table ), $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Built from fixed fragments with placeholders.
+		$rows     = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( array( $table ), $args, array( $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Built from fixed fragments with placeholders; values go through prepare().
 
 		$items = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $r ) {

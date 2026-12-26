@@ -239,7 +239,7 @@ final class ChangeLog {
 		}
 		$sql = 'FROM %i a WHERE ' . implode( ' AND ', $where );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Plugin tables; fixed fragments with placeholders.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin tables; $sql is fixed fragments with placeholders, every value goes through prepare().
 		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) {$sql}", $args ) );
 		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT a.* {$sql} ORDER BY a.id DESC LIMIT %d", array_merge( $args, array( $need ) ) ), ARRAY_A );
 		// phpcs:enable
