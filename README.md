@@ -29,9 +29,9 @@ Every write returns a `change_id` for `cordwp/undo` and accepts `dry_run`. **Bol
 | Site settings | `get-options`, `update-options` (allowlist of safe settings; site address, admin email, roles, keys and similar are always refused) |
 | Comments | `list-comments`, `moderate-comments` (approve, unapprove, spam, trash), `reply-to-comment`, `update-comment` |
 | Users | `list-users`, `get-user` (read only; emails only for people who can list users) |
-| Plugins and themes | `list-plugins`, `activate-plugin`, `deactivate-plugin` (never CordWP itself), `list-themes`, `switch-theme` |
+| Plugins and themes | `list-plugins`, `list-themes` (read only) |
 
-All names start with `cordwp/` (MCP tool names use `-`: `cordwp-update-block`). Installing, updating or deleting plugins and themes is not part of 1.0. Block themes keep their menus in navigation posts; edit those with `get-blocks` and `update-block`.
+All names start with `cordwp/` (MCP tool names use `-`: `cordwp-update-block`). CordWP never installs, activates, deactivates, updates or deletes plugins or themes, never switches the theme and never manages users: those stay in wp-admin. Block themes keep their menus in navigation posts; edit those with `get-blocks` and `update-block`.
 
 ### Plugin packs
 

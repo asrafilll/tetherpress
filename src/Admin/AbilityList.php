@@ -31,7 +31,7 @@ final class AbilityList {
 		'comments'   => array( 'list-comments', 'moderate-comments', 'reply-to-comment', 'update-comment' ),
 		'settings'   => array( 'site-info', 'get-options', 'update-options' ),
 		'users'      => array( 'list-users', 'get-user' ),
-		'extensions' => array( 'list-plugins', 'activate-plugin', 'deactivate-plugin', 'list-themes', 'switch-theme' ),
+		'extensions' => array( 'list-plugins', 'list-themes' ),
 		'history'    => array( 'list-changes', 'undo' ),
 	);
 
@@ -176,10 +176,7 @@ final class AbilityList {
 			'cordwp/list-users'         => __( 'See who has an account', 'cordwp' ),
 			'cordwp/get-user'           => __( 'Read a user’s profile', 'cordwp' ),
 			'cordwp/list-plugins'       => __( 'See installed plugins', 'cordwp' ),
-			'cordwp/activate-plugin'    => __( 'Turn plugins on', 'cordwp' ),
-			'cordwp/deactivate-plugin'  => __( 'Turn plugins off', 'cordwp' ),
 			'cordwp/list-themes'        => __( 'See installed themes', 'cordwp' ),
-			'cordwp/switch-theme'       => __( 'Switch the theme', 'cordwp' ),
 			'cordwp/list-changes'       => __( 'Read the change history', 'cordwp' ),
 			'cordwp/undo'               => __( 'Undo changes', 'cordwp' ),
 			// Built into WordPress 6.9 (category "site" and "user").
@@ -205,7 +202,7 @@ final class AbilityList {
 			'comments'   => array( __( 'Comments', 'cordwp' ), __( 'What visitors write under your posts', 'cordwp' ) ),
 			'settings'   => array( __( 'Site settings', 'cordwp' ), __( 'Site title, tagline and other settings', 'cordwp' ) ),
 			'users'      => array( __( 'Users', 'cordwp' ), __( 'People with an account (read only)', 'cordwp' ) ),
-			'extensions' => array( __( 'Plugins and themes', 'cordwp' ), __( 'Turn plugins on or off and switch themes', 'cordwp' ) ),
+			'extensions' => array( __( 'Plugins and themes', 'cordwp' ), __( 'See which plugins and themes are installed', 'cordwp' ) ),
 			'history'    => array( __( 'History and undo', 'cordwp' ), __( 'What AI apps changed, and taking it back', 'cordwp' ) ),
 		);
 		return $areas[ $area ] ?? array( __( 'More CordWP tools', 'cordwp' ), '' );

@@ -2,11 +2,14 @@
 /**
  * Site settings through an allowlist of safe, user-facing options.
  *
+ * Only content-presentation settings are on the allowlist: title, tagline,
+ * dates, reading, homepage, permalinks, discussion, media sizes, site icon.
  * The allowlist is filterable (`cordwp_allowed_options`). The denylist of
- * security-sensitive options (site address, admin email, registration, roles,
- * plugins, themes, keys and salts, cron, anything named like a key, secret or
- * token, and CordWP's own settings) is enforced after the filter, so no
- * filter can open those up.
+ * security-sensitive options (site address and anything named like a URL,
+ * path or email, admin email, registration, default role, search engine
+ * visibility, roles, plugins, themes, updates, keys and salts, cron, anything
+ * named like a key, secret or token, and CordWP's own settings) is enforced
+ * after the filter, so no filter can open those up.
  *
  * @package CordWP
  */
@@ -30,8 +33,15 @@ final class Options {
 		'home',
 		'admin_email',
 		'new_admin_email',
+		'admin_email_lifespan',
 		'users_can_register',
 		'default_role',
+		'blog_public',
+		'ping_sites',
+		'moderation_notify',
+		'comments_notify',
+		'uploads_use_yearmonth_folders',
+		'wp_page_for_privacy_policy',
 		'active_plugins',
 		'active_sitewide_plugins',
 		'recently_activated',
@@ -68,6 +78,8 @@ final class Options {
 		'/^cordwp_/i',
 		'/^_(site_)?transient_/i',
 		'/user_roles$/i',
+		'/^auto_(core_)?update/i',
+		'/(^|_)(email|mail|url|uri|domain|host|path)s?($|_)/i',
 	);
 
 	/** Registers the abilities. */
@@ -278,10 +290,6 @@ final class Options {
 			),
 			'show_avatars'                 => array(
 				'label' => 'Show avatars',
-				'type'  => 'bool',
-			),
-			'blog_public'                  => array(
-				'label' => 'Search engines may index the site (1) or are asked not to (0)',
 				'type'  => 'bool',
 			),
 			'default_category'             => array(

@@ -25,7 +25,7 @@ Once connected, you can ask the AI app to do things on your site in plain words:
 * Add, rename, move and remove menu links.
 * Change everyday settings such as the site title, tagline, time zone, homepage and permalinks. Settings that control security, like the site address or the admin email, stay out of reach.
 * Approve, reply to, edit or clean up comments.
-* See who writes on the site, list plugins and themes, turn plugins on or off, and switch the theme.
+* See who writes on the site, and which plugins and themes are installed (read only).
 
 **Everything is allowed, and everything can be undone.**
 

@@ -173,25 +173,13 @@ async function groups(names) {
 	// Plugins and themes
 	const plugins = await exec('cordwp/list-plugins');
 	check(Array.isArray(plugins.data?.plugins), 'plugins: list-plugins', plugins);
-	const self = (plugins.data?.plugins || []).find((p) => /cordwp\.php$/.test(p.plugin));
-	const selfOff = self ? await exec('cordwp/deactivate-plugin', { plugin: self.plugin }) : { error: 'not found' };
-	check(!!selfOff.error, 'plugins: CordWP cannot turn itself off', selfOff);
-	const hello = (plugins.data?.plugins || []).find((p) => p.plugin === 'hello.php' && !p.active);
-	if (hello) {
-		const on = await exec('cordwp/activate-plugin', { plugin: 'hello.php' });
-		const offAgain = await undo(on.data?.change_id);
-		check(on.data?.active === true && !offAgain.error, 'plugins: activate-plugin and undo', [on, offAgain]);
+	for (const gone of ['cordwp/activate-plugin', 'cordwp/deactivate-plugin', 'cordwp/switch-theme']) {
+		const r = await exec(gone, gone.endsWith('theme') ? { theme: 'twentytwentyfour' } : { plugin: 'hello.php' });
+		check(!!r.error, `no remote administration: ${gone} does not exist`, r);
 	}
 	const themes = await exec('cordwp/list-themes');
 	const active = (themes.data?.themes || []).find((t) => t.active);
-	const other = (themes.data?.themes || []).find((t) => !t.active && t.allowed);
 	check(!!active, 'themes: list-themes', themes);
-	if (active && other) {
-		const sw = await exec('cordwp/switch-theme', { theme: other.theme });
-		const swUndo = await undo(sw.data?.change_id);
-		const again = await exec('cordwp/list-themes');
-		check(sw.data?.change_id && !swUndo.error && (again.data?.themes || []).find((t) => t.active)?.theme === active.theme, 'themes: switch-theme and undo', [sw, swUndo]);
-	}
 
 	await tool('cordwp-undo', { change_id: page.data?.change_id, force: true });
 }

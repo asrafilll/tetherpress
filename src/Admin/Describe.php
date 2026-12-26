@@ -218,7 +218,6 @@ final class Describe {
 			'page_comments'                => __( 'Split comments into pages', 'cordwp' ),
 			'comments_per_page'            => __( 'Comments per page', 'cordwp' ),
 			'show_avatars'                 => __( 'Show avatars', 'cordwp' ),
-			'blog_public'                  => __( 'Search engines may index the site', 'cordwp' ),
 			'default_category'             => __( 'Default category', 'cordwp' ),
 			'site_icon'                    => __( 'Site icon', 'cordwp' ),
 			'thumbnail_size_w'             => __( 'Thumbnail width', 'cordwp' ),

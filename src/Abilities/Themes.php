@@ -1,8 +1,9 @@
 <?php
 /**
- * Themes: list with status and available updates, switch the active theme.
+ * Themes: a read-only list with status and available updates.
  *
- * Installing, updating and deleting themes is not part of 1.0.
+ * CordWP never installs, updates, deletes or switches themes: that is remote
+ * administration, and it stays in wp-admin.
  *
  * @package CordWP
  */
@@ -11,14 +12,10 @@ declare(strict_types=1);
 
 namespace CordWP\Abilities;
 
-use CordWP\ChangeSet;
-use CordWP\CoreTypes;
-use CordWP\Journal;
-use WP_Error;
 use WP_Theme;
 
 /**
- * Theme abilities. Undo uses the `theme` journal type from CoreTypes.
+ * Theme abilities (read only).
  */
 final class Themes {
 
@@ -57,34 +54,6 @@ final class Themes {
 				array( 'themes' )
 			)
 		);
-
-		Registry::add(
-			'cordwp/switch-theme',
-			__( 'Switch theme', 'cordwp' ),
-			__( 'Make an installed theme the active theme. This changes how the whole site looks. Returns a change_id; cordwp/undo switches back.', 'cordwp' ),
-			Registry::schema(
-				array(
-					'theme'   => array(
-						'type'        => 'string',
-						'minLength'   => 1,
-						'description' => 'Theme folder name from cordwp/list-themes, like twentytwentyfive.',
-					),
-					'dry_run' => Registry::dry_run_property(),
-				),
-				array( 'theme' )
-			),
-			array( self::class, 'switch' ),
-			static fn(): bool => current_user_can( 'switch_themes' ),
-			array( 'idempotent' => true ),
-			Shape::write_out(
-				array(
-					'theme'    => array( 'type' => 'string' ),
-					'name'     => array( 'type' => 'string' ),
-					'previous' => array( 'type' => 'string' ),
-				),
-				array( 'theme' )
-			)
-		);
 	}
 
 	/** @return array<string, mixed> */
@@ -109,59 +78,5 @@ final class Themes {
 			);
 		}
 		return array( 'themes' => $out );
-	}
-
-	/**
-	 * @param array<string, mixed> $input Input.
-	 * @return array<string, mixed>|WP_Error
-	 */
-	public static function switch( array $input ) {
-		$theme = wp_get_theme( sanitize_file_name( (string) $input['theme'] ) );
-		if ( ! $theme->exists() ) {
-			return Shape::not_found( __( 'Theme not installed. cordwp/list-themes lists the installed themes.', 'cordwp' ) );
-		}
-		if ( $theme->errors() ) {
-			/* translators: %s: error message. */
-			return Shape::bad( 'cordwp_broken_theme', sprintf( __( 'This theme is broken: %s', 'cordwp' ), $theme->errors()->get_error_message() ) );
-		}
-		if ( ! $theme->is_allowed() ) {
-			return Shape::forbidden( __( 'This theme is not allowed on this site.', 'cordwp' ) );
-		}
-		$slug     = $theme->get_stylesheet();
-		$previous = get_stylesheet();
-		$name     = (string) $theme->get( 'Name' );
-		if ( $slug === $previous ) {
-			return array(
-				'dry_run'  => ! empty( $input['dry_run'] ),
-				'theme'    => $slug,
-				'name'     => $name,
-				'previous' => $previous,
-				'message'  => 'This theme is already active.',
-			);
-		}
-		if ( ! empty( $input['dry_run'] ) ) {
-			return array(
-				'dry_run'  => true,
-				'theme'    => $slug,
-				'name'     => $name,
-				'previous' => $previous,
-			);
-		}
-		return Journal::write(
-			'cordwp/switch-theme',
-			static function ( ChangeSet $cs ) use ( $slug, $name, $previous ) {
-				$cs->capture( 'theme', 'active' );
-				$done = CoreTypes::switch_theme( $slug );
-				if ( is_wp_error( $done ) ) {
-					return $done;
-				}
-				return array(
-					'dry_run'  => false,
-					'theme'    => $slug,
-					'name'     => $name,
-					'previous' => $previous,
-				);
-			}
-		);
 	}
 }

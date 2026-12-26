@@ -30,7 +30,7 @@ final class OptionsTest extends TestCase {
 		$names = array_column( $result['options'], 'name' );
 		$this->assertContains( 'blogname', $names );
 		$this->assertContains( 'permalink_structure', $names );
-		foreach ( array( 'siteurl', 'home', 'admin_email', 'users_can_register', 'default_role', 'active_plugins', 'template', 'cron' ) as $denied ) {
+		foreach ( array( 'siteurl', 'home', 'admin_email', 'users_can_register', 'default_role', 'blog_public', 'active_plugins', 'template', 'cron' ) as $denied ) {
 			$this->assertNotContains( $denied, $names );
 		}
 
@@ -47,18 +47,22 @@ final class OptionsTest extends TestCase {
 		add_filter(
 			'cordwp_allowed_options',
 			static function ( array $options ): array {
-				$options['siteurl']           = array( 'type' => 'string' );
-				$options['my_plugin_api_key'] = array( 'type' => 'string' );
-				$options['shop_secret']       = array( 'type' => 'string' );
-				$options['auth_salt']         = array( 'type' => 'string' );
-				$options['cordwp_enabled']    = array( 'type' => 'string' );
-				$options[]                    = 'shop_greeting';
+				$options['siteurl']            = array( 'type' => 'string' );
+				$options['my_plugin_api_key']  = array( 'type' => 'string' );
+				$options['shop_secret']        = array( 'type' => 'string' );
+				$options['auth_salt']          = array( 'type' => 'string' );
+				$options['cordwp_enabled']     = array( 'type' => 'string' );
+				$options['blog_public']        = array( 'type' => 'bool' );
+				$options['default_role']       = array( 'type' => 'string' );
+				$options['shop_support_email'] = array( 'type' => 'string' );
+				$options['shop_logo_url']      = array( 'type' => 'string' );
+				$options[]                     = 'shop_greeting';
 				return $options;
 			}
 		);
 		$allowed = array_keys( Options::allowed() );
 		$this->assertContains( 'shop_greeting', $allowed );
-		foreach ( array( 'siteurl', 'my_plugin_api_key', 'shop_secret', 'auth_salt', 'cordwp_enabled' ) as $denied ) {
+		foreach ( array( 'siteurl', 'my_plugin_api_key', 'shop_secret', 'auth_salt', 'cordwp_enabled', 'blog_public', 'default_role', 'shop_support_email', 'shop_logo_url' ) as $denied ) {
 			$this->assertNotContains( $denied, $allowed, $denied );
 		}
 
@@ -133,7 +137,7 @@ final class OptionsTest extends TestCase {
 			array( 'show_on_front' => 'nonsense' ),
 			array( 'timezone_string' => 'Mars/Base' ),
 			array( 'page_on_front' => 999999 ),
-			array( 'blog_public' => 'maybe' ),
+			array( 'show_avatars' => 'maybe' ),
 			array( 'permalink_structure' => '/no-tags/' ),
 		);
 		foreach ( $cases as $options ) {

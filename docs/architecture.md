@@ -68,13 +68,15 @@ Plain options with defaults in `Settings::DEFAULTS`, read through getters: `cord
 
 ## Abilities (`src/Abilities/`)
 
-One class per group, registered by `Registry::abilities()`: `Site`, `Posts`, `Changes`, `Media`, `Terms`, `Menus`, `Options`, `Comments`, `Users`, `Blocks`, `Plugins`, `Themes`. `Registry::add()` takes an optional output schema; WordPress validates every result against it, so the schemas stay honest (`Shape` holds the shared fragments, and output objects refuse unknown keys). Every write runs its validation first, returns the same diff on `dry_run`, then writes inside `Journal::write()` and returns the values read back after the write.
+One class per group, registered by `Registry::abilities()`: `Site`, `Posts`, `Changes`, `Media`, `Terms`, `Menus`, `Options`, `Comments`, `Users`, `Blocks`, `Plugins`, `Themes`. `Plugins` and `Themes` only list what is installed. `Registry::add()` takes an optional output schema; WordPress validates every result against it, so the schemas stay honest (`Shape` holds the shared fragments, and output objects refuse unknown keys). Every write runs its validation first, returns the same diff on `dry_run`, then writes inside `Journal::write()` and returns the values read back after the write.
+
+**No remote administration.** No ability installs, activates, deactivates, updates or deletes plugins or themes, switches the theme, creates, edits or signs in users, or changes security settings. `activate-plugin`, `deactivate-plugin` and `switch-theme` existed up to 1.0.x and were removed in 1.1.0 (WordPress.org review). A test (`PluginsThemesTest::test_no_remote_administration_abilities`) fails if a `cordwp/` ability that touches plugins, themes or users is not a read-only list or get.
 
 ### Direct tools (`Registry::CORE`)
 
 Ten abilities are direct MCP tools, so small models can act without a discovery round trip: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `get-blocks`, `update-block`, `upload-media`, `list-changes`, `undo`. Together with the three mcp-adapter tools that is 13 tools.
 
-Rule for joining the list: the ability is needed in most content sessions, and nothing else on the list can do its job. Block editing (read the tree, change one block) and putting an image in the media library meet it. Everything else is reachable through `mcp-adapter-discover-abilities` / `get-ability-info` / `execute-ability`: terms, menus, settings, comments, users, plugins and themes are occasional tasks, and listing them all would double the tool list every client loads at start. `delete-post`, `list-media` and the other reads stay behind discovery for the same reason. The server instructions name the groups so the model knows to discover them.
+Rule for joining the list: the ability is needed in most content sessions, and nothing else on the list can do its job. Block editing (read the tree, change one block) and putting an image in the media library meet it. Everything else is reachable through `mcp-adapter-discover-abilities` / `get-ability-info` / `execute-ability`: terms, menus, settings, comments, users and the plugin and theme lists are occasional tasks, and listing them all would double the tool list every client loads at start. `delete-post`, `list-media` and the other reads stay behind discovery for the same reason. The server instructions name the groups so the model knows to discover them.
 
 ### Journal types for the new objects (`src/CoreTypes.php`)
 
@@ -82,8 +84,6 @@ Registered with `Journal::register_type()` at boot, like a third-party type:
 
 - `post_terms` (`post_id:taxonomy` → sorted term ids). The built-in `term` type leaves links out of its comparison, so assignments get their own type.
 - `comment` (raw row: content, author fields, status, parent, dates, user). Restore uses `wp_update_comment()`, then writes back what filters changed and recounts the post. Remove (undo of a reply) moves to the trash and never deletes, also when the site turned trash off. Related rows: the trash meta.
-- `plugin` (plugin file → `active` / `inactive`). Restore calls `activate_plugin()` / `deactivate_plugins()`, so activation hooks run. CordWP refuses to turn itself off.
-- `theme` (`active` → stylesheet). Restore calls `switch_theme()`.
 
 Media and menu items are posts, so they use the built-in `post` and `meta:post` types. Trash goes through `JournalTypes::post_remove()`, which never deletes for good.
 
@@ -101,7 +101,7 @@ Media and menu items are posts, so they use the built-in `post` and `meta:post` 
 
 ### Site settings
 
-`get-options` / `update-options` work on an allowlist (`Options::defaults()`: title, tagline, time zone, date and time format, week start, language, reading, homepage, permalinks, discussion, media sizes, site icon, default category), each with a type and limits. The list is filterable with `cordwp_allowed_options` (name => spec, or plain names handled as text). A denylist is applied after the filter and cannot be lifted: `siteurl`, `home`, `admin_email`, `users_can_register`, `default_role`, plugin and theme options, cron, upload paths, mail server settings, user roles, transients, `cordwp_*`, and any name that looks like a key, secret, token, salt, password or nonce. Values go through the type check, then WordPress's own `sanitize_option()`.
+`get-options` / `update-options` work on an allowlist of content-presentation settings (`Options::defaults()`: title, tagline, time zone, date and time format, week start, language, reading, homepage, permalinks, discussion, media sizes, site icon, default category), each with a type and limits. Search engine visibility (`blog_public`) left the list in 1.1.0. Permalink changes flush rewrite rules softly (`flush_rewrite_rules( false )`, never writing `.htaccess`) and undo restores the old rules. The list is filterable with `cordwp_allowed_options` (name => spec, or plain names handled as text). A denylist is applied after the filter and cannot be lifted: `siteurl`, `home`, `admin_email`, `users_can_register`, `default_role`, `blog_public`, `ping_sites`, notification settings, plugin and theme options, automatic update settings, cron, upload paths, mail server settings, user roles, transients, `cordwp_*`, any name with an `email`, `mail`, `url`, `uri`, `domain`, `host` or `path` part, and any name that looks like a key, secret, token, salt, password or nonce. Values go through the type check, then WordPress's own `sanitize_option()`.
 
 ### Users
 

@@ -1,8 +1,9 @@
 <?php
 /**
- * Plugins: list with status and available updates, turn on, turn off.
+ * Plugins: a read-only list with status and available updates.
  *
- * Installing, updating and deleting code is not part of 1.0. CordWP never turns itself off.
+ * CordWP never installs, updates, deletes, activates or deactivates plugins:
+ * that is remote administration, and it stays in wp-admin.
  *
  * @package CordWP
  */
@@ -11,32 +12,15 @@ declare(strict_types=1);
 
 namespace CordWP\Abilities;
 
-use CordWP\ChangeSet;
 use CordWP\CoreTypes;
-use CordWP\Journal;
-use WP_Error;
 
 /**
- * Plugin abilities. Undo uses the `plugin` journal type from CoreTypes.
+ * Plugin abilities (read only).
  */
 final class Plugins {
 
 	/** Registers the abilities. */
 	public static function register(): void {
-		$plugin = array(
-			'type'        => 'string',
-			'minLength'   => 1,
-			'description' => 'Plugin file like akismet/akismet.php, or its folder name like akismet.',
-		);
-		$out    = Shape::write_out(
-			array(
-				'plugin' => array( 'type' => 'string' ),
-				'name'   => array( 'type' => 'string' ),
-				'active' => array( 'type' => 'boolean' ),
-			),
-			array( 'plugin' )
-		);
-
 		Registry::add(
 			'cordwp/list-plugins',
 			__( 'List plugins', 'cordwp' ),
@@ -70,7 +54,6 @@ final class Plugins {
 								'network_active'   => array( 'type' => 'boolean' ),
 								'update_available' => array( 'type' => 'boolean' ),
 								'new_version'      => Shape::maybe( 'string' ),
-								'can_turn_off'     => array( 'type' => 'boolean' ),
 							),
 							array( 'plugin', 'name', 'active' )
 						)
@@ -78,43 +61,6 @@ final class Plugins {
 				),
 				array( 'plugins' )
 			)
-		);
-
-		Registry::add(
-			'cordwp/activate-plugin',
-			__( 'Activate plugin', 'cordwp' ),
-			__( 'Turn on an installed plugin. Returns a change_id; cordwp/undo turns it off again.', 'cordwp' ),
-			Registry::schema(
-				array(
-					'plugin'  => $plugin,
-					'dry_run' => Registry::dry_run_property(),
-				),
-				array( 'plugin' )
-			),
-			static fn( array $input ) => self::set( $input, true ),
-			static fn(): bool => current_user_can( 'activate_plugins' ),
-			array( 'idempotent' => true ),
-			$out
-		);
-
-		Registry::add(
-			'cordwp/deactivate-plugin',
-			__( 'Deactivate plugin', 'cordwp' ),
-			__( 'Turn off a plugin (it stays installed). Returns a change_id; cordwp/undo turns it back on. CordWP cannot turn itself off.', 'cordwp' ),
-			Registry::schema(
-				array(
-					'plugin'  => $plugin,
-					'dry_run' => Registry::dry_run_property(),
-				),
-				array( 'plugin' )
-			),
-			static fn( array $input ) => self::set( $input, false ),
-			static fn(): bool => current_user_can( 'activate_plugins' ),
-			array(
-				'idempotent'  => true,
-				'destructive' => true,
-			),
-			$out
 		);
 	}
 
@@ -141,7 +87,6 @@ final class Plugins {
 				'network_active'   => $network,
 				'update_available' => null !== $update,
 				'new_version'      => is_object( $update ) && isset( $update->new_version ) ? (string) $update->new_version : null,
-				'can_turn_off'     => $active && ! $network && ! CoreTypes::is_self( $file ),
 			);
 			if ( ( 'active' === $status && ! $active ) || ( 'inactive' === $status && $active ) || ( 'update_available' === $status && null === $update ) ) {
 				continue;
@@ -149,91 +94,5 @@ final class Plugins {
 			$out[] = $item;
 		}//end foreach
 		return array( 'plugins' => $out );
-	}
-
-	/**
-	 * Turns a plugin on or off.
-	 *
-	 * @param array<string, mixed> $input  Input.
-	 * @param bool                 $active Target state.
-	 * @return array<string, mixed>|WP_Error
-	 */
-	public static function set( array $input, bool $active ) {
-		$file = self::resolve( (string) $input['plugin'] );
-		if ( is_wp_error( $file ) ) {
-			return $file;
-		}
-		if ( ! current_user_can( $active ? 'activate_plugin' : 'deactivate_plugin', $file ) ) {
-			return Shape::forbidden( __( 'You cannot turn this plugin on or off. Tell the user that someone with more rights in WordPress, like an administrator, has to do this.', 'cordwp' ) );
-		}
-		if ( ! $active && CoreTypes::is_self( $file ) ) {
-			return Shape::forbidden( __( 'CordWP cannot turn itself off. An administrator can pause AI access or deactivate it in wp-admin.', 'cordwp' ) );
-		}
-		if ( is_multisite() && is_plugin_active_for_network( $file ) ) {
-			return Shape::forbidden( __( 'This plugin is turned on for the whole network. Only a network administrator can change that.', 'cordwp' ) );
-		}
-		$name = (string) CoreTypes::plugins()[ $file ]['Name'];
-		if ( ( 'active' === CoreTypes::plugin_current( $file ) ) === $active ) {
-			return array(
-				'dry_run' => ! empty( $input['dry_run'] ),
-				'plugin'  => $file,
-				'name'    => $name,
-				'active'  => $active,
-				'message' => $active ? 'Already active.' : 'Already inactive.',
-			);
-		}
-		if ( $active ) {
-			$valid = validate_plugin( $file );
-			if ( is_wp_error( $valid ) ) {
-				return $valid;
-			}
-		}
-		if ( ! empty( $input['dry_run'] ) ) {
-			return array(
-				'dry_run' => true,
-				'plugin'  => $file,
-				'name'    => $name,
-				'active'  => $active,
-				'message' => $active ? 'Will turn this plugin on.' : 'Will turn this plugin off.',
-			);
-		}
-		$ability = $active ? 'cordwp/activate-plugin' : 'cordwp/deactivate-plugin';
-		return Journal::write(
-			$ability,
-			static function ( ChangeSet $cs ) use ( $file, $name, $active ) {
-				$cs->capture( 'plugin', $file );
-				$done = CoreTypes::set_plugin_state( $file, $active );
-				if ( is_wp_error( $done ) ) {
-					return $done;
-				}
-				return array(
-					'dry_run' => false,
-					'plugin'  => $file,
-					'name'    => $name,
-					'active'  => 'active' === CoreTypes::plugin_current( $file ),
-				);
-			}
-		);
-	}
-
-	/**
-	 * Plugin file from a file path or folder name.
-	 *
-	 * @return string|WP_Error
-	 */
-	private static function resolve( string $ref ) {
-		$ref     = trim( $ref );
-		$plugins = CoreTypes::plugins();
-		if ( isset( $plugins[ $ref ] ) ) {
-			return $ref;
-		}
-		$slug = sanitize_title( $ref );
-		foreach ( array_keys( $plugins ) as $file ) {
-			$file = (string) $file;
-			if ( strtok( $file, '/' ) === $slug || basename( $file, '.php' ) === $slug ) {
-				return $file;
-			}
-		}
-		return Shape::not_found( __( 'Plugin not installed. cordwp/list-plugins lists the installed plugins.', 'cordwp' ) );
 	}
 }

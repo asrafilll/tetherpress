@@ -4,8 +4,6 @@
  *
  * - post_terms  "post_id:taxonomy" => sorted term ids linked to a post in one taxonomy.
  * - comment     comment id         => raw comment row (content, author, status, parent…).
- * - plugin      plugin file        => 'active' | 'inactive' (null when not installed).
- * - theme       'active'           => stylesheet of the active theme.
  *
  * They are registered through Journal::register_type(), the same way any other
  * plugin adds a type, so undo, redo and conflict detection work unchanged.
@@ -49,8 +47,6 @@ final class CoreTypes {
 		$types = array(
 			'post_terms' => self::post_terms(),
 			'comment'    => self::comment(),
-			'plugin'     => self::plugin(),
-			'theme'      => self::theme(),
 		);
 		foreach ( $types as $type => $adapter ) {
 			if ( ! Journal::has_type( $type ) ) {
@@ -258,73 +254,6 @@ final class CoreTypes {
 		return is_wp_error( $done ) ? $done : true;
 	}
 
-	/* ----------------------------------------------------------------- plugin */
-
-	/** @return array<string, callable> */
-	private static function plugin(): array {
-		return array(
-			'current' => array( self::class, 'plugin_current' ),
-			'restore' => static function ( string $file, $before ) {
-				return self::set_plugin_state( $file, 'active' === $before );
-			},
-			'remove'  => static fn( string $file ) => self::set_plugin_state( $file, false ),
-			'label'   => static function ( string $file ): string {
-				$plugins = self::plugins();
-				$name    = isset( $plugins[ $file ] ) ? (string) $plugins[ $file ]['Name'] : $file;
-				/* translators: %s: plugin name. */
-				return sprintf( __( 'Plugin “%s”', 'cordwp' ), $name );
-			},
-			'can'     => static function ( string $file ) {
-				return current_user_can( 'activate_plugin', $file ) ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot turn plugins on or off. Ask an administrator to do it.', 'cordwp' ) );
-			},
-			'flush'   => static function (): void {
-				JournalTypes::option_flush( 'active_plugins' );
-			},
-		);
-	}
-
-	/** 'active', 'inactive', or null when the plugin is not installed. */
-	public static function plugin_current( string $file ): ?string {
-		if ( ! isset( self::plugins()[ $file ] ) ) {
-			return null;
-		}
-		return in_array( $file, (array) get_option( 'active_plugins', array() ), true ) ? 'active' : 'inactive';
-	}
-
-	/**
-	 * Turns a plugin on or off with the WordPress API (hooks run).
-	 *
-	 * @return true|WP_Error
-	 */
-	public static function set_plugin_state( string $file, bool $active ) {
-		if ( ! function_exists( 'activate_plugin' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-		if ( self::is_self( $file ) ) {
-			return new WP_Error( 'cordwp_forbidden', __( 'CordWP cannot turn itself off.', 'cordwp' ) );
-		}
-		if ( null === self::plugin_current( $file ) ) {
-			/* translators: %s: plugin file. */
-			return new WP_Error( 'cordwp_missing_plugin', sprintf( __( 'Plugin %s is not installed.', 'cordwp' ), $file ) );
-		}
-		if ( $active ) {
-			$result = activate_plugin( $file, '', false, false );
-			if ( is_wp_error( $result ) ) {
-				return $result;
-			}
-		} else {
-			deactivate_plugins( $file, false, false );
-		}
-		JournalTypes::option_flush( 'active_plugins' );
-		$now = self::plugin_current( $file );
-		return ( $active ? 'active' : 'inactive' ) === $now ? true : new WP_Error( 'cordwp_write_failed', __( 'WordPress did not change the plugin state. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ) );
-	}
-
-	/** Whether a plugin file is CordWP itself. */
-	public static function is_self( string $file ): bool {
-		return defined( 'CORDWP_FILE' ) && plugin_basename( CORDWP_FILE ) === $file;
-	}
-
 	/**
 	 * Installed plugins.
 	 *
@@ -335,47 +264,5 @@ final class CoreTypes {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 		return get_plugins();
-	}
-
-	/* ------------------------------------------------------------------ theme */
-
-	/** @return array<string, callable> */
-	private static function theme(): array {
-		return array(
-			'current' => static function (): ?string {
-				$row = JournalTypes::option_current( 'stylesheet' );
-				return null === $row ? null : $row['value'];
-			},
-			'restore' => static function ( string $key, $before ) {
-				unset( $key );
-				return self::switch_theme( (string) $before );
-			},
-			'remove'  => static fn() => new WP_Error( 'cordwp_restore_failed', __( 'The active theme cannot be removed.', 'cordwp' ) ),
-			'label'   => static fn(): string => __( 'Active theme', 'cordwp' ),
-			'can'     => static fn() => current_user_can( 'switch_themes' ) ? true : new WP_Error( 'cordwp_forbidden', __( 'You cannot switch themes. Ask an administrator to do it.', 'cordwp' ) ),
-			'flush'   => static function (): void {
-				foreach ( array( 'stylesheet', 'template', 'current_theme' ) as $name ) {
-					JournalTypes::option_flush( $name );
-				}
-			},
-		);
-	}
-
-	/**
-	 * Switches to an installed theme with the WordPress API.
-	 *
-	 * @return true|WP_Error
-	 */
-	public static function switch_theme( string $stylesheet ) {
-		$theme = wp_get_theme( $stylesheet );
-		if ( ! $theme->exists() || $theme->errors() ) {
-			/* translators: %s: theme folder. */
-			return new WP_Error( 'cordwp_missing_theme', sprintf( __( 'Theme %s is not installed or is broken.', 'cordwp' ), $stylesheet ) );
-		}
-		switch_theme( $theme->get_stylesheet() );
-		foreach ( array( 'stylesheet', 'template', 'current_theme' ) as $name ) {
-			JournalTypes::option_flush( $name );
-		}
-		return get_option( 'stylesheet' ) === $theme->get_stylesheet() ? true : new WP_Error( 'cordwp_write_failed', __( 'WordPress did not switch the theme. Nothing was changed. Try once more; if it fails again, tell the user.', 'cordwp' ) );
 	}
 }
