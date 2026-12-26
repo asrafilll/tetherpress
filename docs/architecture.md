@@ -207,6 +207,45 @@ CordWP keeps to its own screens (Guideline 11). No dashboard widgets, upsells or
 
 `Checks::fix( 'authorization_header' )` writes a `# BEGIN CordWP` block at the top of `.htaccess` (Apache only) with `SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1` inside `<IfModule mod_setenvif.c>`; it never writes `CGIPassAuth`. `Checks::unfix()` removes it, and so does plugin deactivation. `fix( 'tables' )` recreates missing tables.
 
+## Public names (hooks, stored data, routes)
+
+Every name CordWP puts into WordPress starts with `cordwp` (renamed from `tetherpress` / `tp_` in 1.1.0; there is no migration, see CHANGELOG).
+
+**Filters**
+
+| Filter | What it changes |
+|---|---|
+| `cordwp_packs` | The list of packs (add your own `CordWP\Packs\Pack`). |
+| `cordwp_allowed_options` | Settings `get-options` / `update-options` may touch (the denylist still applies). |
+| `cordwp_post_types` | Content types the post abilities work on. |
+| `cordwp_taxonomies` | Taxonomies the term abilities work on. |
+| `cordwp_is_agent_request` | Whether the current request counts as an AI app (the Gate applies). |
+| `cordwp_gate_cli` | Whether a WP-CLI run counts as an AI app (default: `wp mcp-adapter serve`). |
+| `cordwp_ability_tier` | Risk label (read / write / manage) shown in the activity log; never blocks. |
+| `cordwp_audit_client` | AI app name stored on activity and journal rows. |
+| `cordwp_journal_in_transaction` | Tell the journal a transaction is already open (tests). |
+| `cordwp_server_tools` | Direct MCP tools of the `cordwp` server. |
+| `cordwp_can_connect` | Whether the signed-in user may connect an AI app. |
+| `cordwp_connect_links` | Per-app connect instructions on the Connect screen. |
+| `cordwp_oauth_client_ip` | Client IP used for the registration limit (behind proxies). |
+| `cordwp_weekly_email_recipients` | Who gets the weekly summary. |
+
+**Actions:** `cordwp_before_undo_claim` (fires right before an undo claims its change set).
+
+**Options:** `cordwp_enabled`, `cordwp_disabled_abilities`, `cordwp_history_days`, `cordwp_show_reads`, `cordwp_connect_role`, `cordwp_remove_data`, `cordwp_dev_log`, `cordwp_weekly_email`, `cordwp_packs_disabled`, `cordwp_known_abilities`, `cordwp_health_checked`, `cordwp_db_version`, `cordwp_oauth_db_version`.
+
+**Transients:** `cordwp_health` (health check cache), `cordwp_oauth_reg_<hash>` (registrations per IP), `cordwp_oauth_cimd_<hash>` (client metadata document cache).
+
+**User meta:** `cordwp_dismissed_todos`.
+
+**Tables:** `{prefix}cordwp_changes`, `{prefix}cordwp_audit`, `{prefix}cordwp_oauth_clients`, `{prefix}cordwp_oauth_tokens`, `{prefix}cordwp_oauth_codes`.
+
+**Cron hooks:** `cordwp_prune_history`, `cordwp_weekly_email`, `cordwp_oauth_cleanup`.
+
+**Constants:** `CORDWP_VERSION`, `CORDWP_FILE`, `CORDWP_DIR`.
+
+**Routes and ids:** REST namespace `cordwp/v1` (admin, health, OAuth and `.well-known` routes), MCP server id `cordwp` at `/wp-json/mcp/cordwp`, ability names and category `cordwp/*` / `cordwp`, pack categories `cordwp-pack-<id>`, journal types `cordwp-pll-*` and `cordwp-wc-*`, admin menu slug `cordwp`, script and style handles `cordwp-admin`, `cordwp-admin-bar`, `cordwp-consent`, admin bar node `cordwp-status`, CSS prefix `cordwp-` (app root `#cordwp-root`), OAuth token prefixes `cordwp_a_` / `cordwp_r_` / `cordwp_c_` and client ids `cordwp_…`, `.htaccess` block `# BEGIN CordWP`.
+
 ## Roadmap
 
 1. Admin screens, designed in `design/tetherpress.lembar` (latest version of each row): Home (needs you + latest 10), Connect an AI, sign-in page, Activity, change detail, Abilities, Connected apps, Settings, Health check.

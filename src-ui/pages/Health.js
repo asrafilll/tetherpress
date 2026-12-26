@@ -91,10 +91,7 @@ export default function Health() {
 				setData( next );
 				notify.success(
 					next.passed === next.total
-						? __(
-								'Checked again. Everything works.',
-								'cordwp'
-						  )
+						? __( 'Checked again. Everything works.', 'cordwp' )
 						: __( 'Checked again.', 'cordwp' )
 				);
 			} )

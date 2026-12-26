@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       CordWP
  * Plugin URI:        https://github.com/asrafilll/tetherpress
- * Description:       Open-source MCP server for WordPress. Any AI app can work on your site, with a full change history and one-call undo.
- * Version:           1.0.1
+ * Description:       Open-source MCP server for WordPress. AI apps work on your content as the user who connected them, with a change history and one-click undo for most changes.
+ * Version:           1.1.0
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            Asrafil Rizal
@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CORDWP_VERSION', '1.0.1' );
+define( 'CORDWP_VERSION', '1.1.0' );
 define( 'CORDWP_FILE', __FILE__ );
 define( 'CORDWP_DIR', plugin_dir_path( __FILE__ ) );
 

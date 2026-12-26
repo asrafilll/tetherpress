@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
+Changes from the WordPress.org plugin review.
+
+### Changed
+
+- **Renamed from TetherPress to CordWP** (slug `cordwp`, main file `cordwp.php`, release folder `cordwp/`). Every public name moved with it: text domain `cordwp`, PHP namespace `CordWP\`, constants `CORDWP_*`, filters and actions `cordwp_*` (for example `tetherpress_packs` is now `cordwp_packs`), options, transients, user meta, tables and cron hooks `cordwp_*`, REST namespace `cordwp/v1`, MCP server `mcp/cordwp`, ability names and categories `cordwp/*`, admin slug, handles and CSS classes `cordwp-*`. The short `tp_` / `tp-` prefixes (OAuth transients, nonce field, client ids, token prefixes, CSS classes) are now `cordwp_` / `cordwp-`. The full list is in `docs/architecture.md` under "Public names".
+- **Upgrading from TetherPress 1.0.x (GitHub installs):** there is no automatic migration. Because the folder and every stored name changed, WordPress treats CordWP as a new plugin. Deactivate and delete TetherPress, then install CordWP and connect your AI apps again. TetherPress's change history stays in its own tables until you delete it with "Remove all data" turned on.
+- Pack classes are named `<Plugin>Pack` (`AcfPack`, `YoastPack`, …) so no file looks like a bundled copy of another plugin.
+- The site settings allowlist keeps only content-presentation settings: search engine visibility (`blog_public`) is gone, and the denylist also refuses notification and ping settings, automatic updates, and any option named like an email, URL, domain, host or path.
+- readme.txt says plainly what a connected AI app may do (act as the user who connected it, on content and everyday settings only) and no longer claims that everything can be undone.
+- The admin bar indicator shows only in wp-admin and only to users with `manage_options`. The WordPress 6.9 and missing-vendor notices appear only on the Plugins screen.
+
+### Removed
+
+- `activate-plugin`, `deactivate-plugin` and `switch-theme`, with their journal types. CordWP no longer offers anything that installs, activates, updates or deletes plugins or themes, switches the theme, or manages users. `list-plugins` and `list-themes` stay, read only.
+
+### Security
+
+- OAuth authorization codes are claimed atomically in a new `cordwp_oauth_codes` table (one conditional `UPDATE`, affected rows checked) instead of transients, so two concurrent exchanges of one code cannot both get tokens. A replayed code revokes every token issued from it, also when the replay arrives while the first exchange is still issuing them.
+- Lists no longer show other people's unpublished work: `list-posts` and the WooCommerce product list only include other people's drafts, pending and scheduled posts for roles that can edit them, and private posts for roles that can read them. `list-media`, `get-media`, `list-comments`, Polylang translations, `list-changes` and the Activity screen follow the same rule.
+- Undo never lets a user do what they could not do directly: restoring a published, scheduled or private status needs the publish right, restoring another author needs `edit_others_posts`, registered custom fields need `edit_post_meta`, comments are not moved to posts the user cannot edit, and WooCommerce products need `publish_products`.
+- Styles go through the WordPress styles API (`wp_add_inline_style()`) on the admin bar and the OAuth consent page, instead of hand-written `<style>` tags.
+- CordWP checks that the loaded mcp-adapter (its bundled copy or another plugin's) exists and is at least 0.7.0 before it starts the MCP server.
+
 ## [1.0.1] - 2026-12-21
 
 ### Changed
@@ -82,7 +107,8 @@ First development release.
 - Core tools: `site-info`, `list-posts`, `get-post`, `create-post`, `update-post`, `list-changes`, `undo`. Every other public ability is reachable through discover, get-info and execute.
 - End-to-end smoke test (`bin/smoke.sh`).
 
-[Unreleased]: https://github.com/asrafilll/tetherpress/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/asrafilll/tetherpress/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/asrafilll/tetherpress/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/asrafilll/tetherpress/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/asrafilll/tetherpress/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/asrafilll/tetherpress/commit/bdb6a4a

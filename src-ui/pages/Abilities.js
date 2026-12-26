@@ -71,10 +71,7 @@ function Count( { on, total } ) {
 		return (
 			<span className="whitespace-nowrap rounded-full bg-t-green px-2.5 py-1 text-12 font-semibold text-green-ink">
 				{ sprintf(
-					/* translators: %s: number. */ __(
-						'All %s on',
-						'cordwp'
-					),
+					/* translators: %s: number. */ __( 'All %s on', 'cordwp' ),
 					num( total )
 				) }
 			</span>
@@ -84,10 +81,7 @@ function Count( { on, total } ) {
 		return (
 			<span className="whitespace-nowrap rounded-full bg-chip px-2.5 py-1 text-12 font-semibold text-ink2">
 				{ sprintf(
-					/* translators: %s: number. */ __(
-						'All %s off',
-						'cordwp'
-					),
+					/* translators: %s: number. */ __( 'All %s off', 'cordwp' ),
 					num( total )
 				) }
 			</span>
@@ -746,10 +740,7 @@ export default function Abilities() {
 									),
 									search.trim()
 							  )
-							: __(
-									'Nothing matches these filters',
-									'cordwp'
-							  )
+							: __( 'Nothing matches these filters', 'cordwp' )
 					}
 					action={
 						<Button

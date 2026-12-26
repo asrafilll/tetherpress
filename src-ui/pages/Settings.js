@@ -370,10 +370,7 @@ export default function Settings( { tab = 'general' } ) {
 						<Section>
 							<Row
 								id="cordwp-days"
-								title={ __(
-									'Keep history for',
-									'cordwp'
-								) }
+								title={ __( 'Keep history for', 'cordwp' ) }
 								help={ sprintf(
 									/* translators: %s: size like "14 MB". */ __(
 										'Older changes can’t be undone after this. History uses %s now.',
@@ -479,10 +476,7 @@ export default function Settings( { tab = 'general' } ) {
 						>
 							<div className="flex min-w-[220px] flex-1 flex-col gap-1">
 								<h2 className="text-14 font-semibold text-ink">
-									{ __(
-										'Delete all history',
-										'cordwp'
-									) }
+									{ __( 'Delete all history', 'cordwp' ) }
 								</h2>
 								<p className="text-13 leading-[1.5] text-ink3">
 									{ sprintf(

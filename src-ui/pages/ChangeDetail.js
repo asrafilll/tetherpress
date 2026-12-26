@@ -607,10 +607,7 @@ export default function ChangeDetail( { id } ) {
 				}
 			>
 				{ partial?.only
-					? __(
-							'The other edits stay as they are now.',
-							'cordwp'
-					  )
+					? __( 'The other edits stay as they are now.', 'cordwp' )
 					: undoSentence( item, data?.supports_redo ) +
 					  ' ' +
 					  __( 'The later edit is removed too.', 'cordwp' ) }

@@ -13,9 +13,7 @@ export function AppProvider( { children } ) {
 	const [ enabled, setEnabledState ] = useState( !! boot().enabled );
 	const setEnabled = useCallback( ( on ) => {
 		setEnabledState( !! on );
-		const node = document.getElementById(
-			'wp-admin-bar-cordwp-status'
-		);
+		const node = document.getElementById( 'wp-admin-bar-cordwp-status' );
 		if ( node ) {
 			node.classList.toggle( 'cordwp-ab-on', !! on );
 			node.classList.toggle( 'cordwp-ab-off', ! on );

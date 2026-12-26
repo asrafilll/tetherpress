@@ -55,8 +55,8 @@ final class ConsentPage {
 
 		$items = array(
 			array( 'file', 'blue', __( 'Read and change posts, pages and media', 'cordwp' ) ),
-			array( 'sliders', 'amber', __( 'Change settings and run plugin tools', 'cordwp' ) ),
-			array( 'undo', 'green', __( 'Every change is saved, and you can undo it', 'cordwp' ) ),
+			array( 'sliders', 'amber', __( 'Change everyday settings and run plugin tools', 'cordwp' ) ),
+			array( 'undo', 'green', __( 'Changes are saved first, and most can be undone', 'cordwp' ) ),
 		);
 		$list  = '';
 		foreach ( $items as $item ) {

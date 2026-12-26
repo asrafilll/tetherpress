@@ -1,10 +1,10 @@
 # CordWP – MCP for WordPress
 
-CordWP is an open-source MCP server for WordPress. It lets an AI agent work on your site with scoped access, a full change history and one-call undo.
+CordWP is an open-source MCP server for WordPress. It lets an AI agent work on your site's content as the user who connected it, with a change history and one-call undo for most changes. It never manages plugins, themes or users.
 
 It works with any MCP client (Claude, ChatGPT, Cursor, Codex, Gemini CLI, VS Code and others), on any WordPress 6.9+ site, on ordinary shared hosting. No account, no licence key, nothing sent home.
 
-> Status: 1.0.1, submitted to the WordPress.org plugin directory.
+> Status: 1.1.0, in review for the WordPress.org plugin directory. Until 1.1.0 the plugin was called TetherPress; see [CHANGELOG.md](CHANGELOG.md) if you run a 1.0.x install from GitHub.
 
 ## What it does today
 
@@ -35,7 +35,7 @@ All names start with `cordwp/` (MCP tool names use `-`: `cordwp-update-block`). 
 
 ### Plugin packs
 
-A pack adds abilities for one popular plugin. It turns on by itself when that plugin is active, and an administrator can switch any pack off. Pack abilities are reached through discover / execute, and `site-info` lists the active packs. Every write records its before-state and can be undone.
+A pack adds abilities for one popular plugin. It turns on by itself when that plugin is active, and an administrator can switch any pack off. Pack abilities are reached through discover / execute, and `site-info` lists the active packs. Every write records its before-state, so you can undo it from Activity.
 
 | Pack | Plugin | Abilities (`cordwp/…`) |
 |---|---|---|
@@ -61,7 +61,7 @@ Other plugins can add their own pack with the `cordwp_packs` filter; see [docs/a
 ## How it is built
 
 - WordPress core [Abilities API](https://developer.wordpress.org/apis/abilities-api/) (WordPress 6.9).
-- The official [MCP Adapter](https://github.com/WordPress/mcp-adapter). If the MCP Adapter plugin is installed, CordWP uses it; otherwise it uses its bundled copy.
+- The official [MCP Adapter](https://github.com/WordPress/mcp-adapter), bundled through the Jetpack Autoloader, which loads one copy for the whole site (the newest any plugin ships, the MCP Adapter plugin included). See [docs/architecture.md](docs/architecture.md#bundled-code-only-mcp-adapter).
 - Endpoint: `POST /wp-json/mcp/cordwp` (streamable HTTP).
 
 See [docs/architecture.md](docs/architecture.md).

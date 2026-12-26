@@ -37,8 +37,7 @@ import { notify } from '../components/ui/toast';
 const ucfirst = ( text ) => text.charAt( 0 ).toUpperCase() + text.slice( 1 );
 
 function copy( text, message ) {
-	const done = () =>
-		notify.success( message || __( 'Copied.', 'cordwp' ) );
+	const done = () => notify.success( message || __( 'Copied.', 'cordwp' ) );
 	if ( navigator.clipboard?.writeText ) {
 		return navigator.clipboard
 			.writeText( text )
@@ -489,10 +488,7 @@ function SignIn( { client, onUseKey } ) {
 										>
 											{
 												/* translators: %s: app name. */ sprintf(
-													__(
-														'Add to %s',
-														'cordwp'
-													),
+													__( 'Add to %s', 'cordwp' ),
 													client.name
 												)
 											}
@@ -536,10 +532,7 @@ function SignIn( { client, onUseKey } ) {
 												'Or paste this link yourself:',
 												'cordwp'
 										  )
-										: __(
-												'Your site’s link:',
-												'cordwp'
-										  ) }
+										: __( 'Your site’s link:', 'cordwp' ) }
 								</span>
 								<code
 									className="min-w-0 flex-1 truncate font-mono text-13 text-ink"
@@ -693,10 +686,7 @@ function Manual( { client, username, onBack } ) {
 		e.preventDefault();
 		if ( ! label.trim() ) {
 			setErr(
-				__(
-					'Give the key a name, like “Zed on my laptop”.',
-					'cordwp'
-				)
+				__( 'Give the key a name, like “Zed on my laptop”.', 'cordwp' )
 			);
 			return;
 		}
@@ -753,7 +743,9 @@ function Manual( { client, username, onBack } ) {
 							onChange={ ( e ) => setLabel( e.target.value ) }
 							disabled={ !! key }
 							aria-invalid={ !! err }
-							aria-describedby={ err ? 'cordwp-key-err' : undefined }
+							aria-describedby={
+								err ? 'cordwp-key-err' : undefined
+							}
 						/>
 						{ err && (
 							<p
@@ -819,10 +811,7 @@ function Manual( { client, username, onBack } ) {
 						{ __( 'Copy settings', 'cordwp' ) }
 					</Button>
 					<span className="text-13 text-subtle">
-						{ __(
-							'Needs Node.js on your computer.',
-							'cordwp'
-						) }
+						{ __( 'Needs Node.js on your computer.', 'cordwp' ) }
 					</span>
 				</div>
 				{ onBack && (
@@ -833,10 +822,7 @@ function Manual( { client, username, onBack } ) {
 							onClick={ onBack }
 						>
 							{ client.key === 'other'
-								? __(
-										'Back to the sign-in link',
-										'cordwp'
-								  )
+								? __( 'Back to the sign-in link', 'cordwp' )
 								: sprintf(
 										/* translators: %s: app name. */
 										__(
@@ -858,10 +844,7 @@ function Manual( { client, username, onBack } ) {
 							aria-hidden="true"
 						/>
 						{ client.key === 'other'
-							? __(
-									'Waiting for the app to sign in…',
-									'cordwp'
-							  )
+							? __( 'Waiting for the app to sign in…', 'cordwp' )
 							: sprintf(
 									/* translators: %s: app name. */
 									__(

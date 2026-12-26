@@ -66,7 +66,7 @@ Open **CordWP → Activity**. The new draft is listed there with an **Undo** but
 - "Approve the pending comments that are not spam."
 - "Which plugins have updates waiting?"
 
-Settings that control security, such as the site address, the admin email and who may register, cannot be changed by an AI app.
+Settings that control security, such as the site address, the admin email, who may register and search engine visibility, cannot be changed by an AI app. An AI app also cannot install, turn on or off, update or delete plugins and themes, or manage users.
 
 ## Connect with a key
 

@@ -27,6 +27,15 @@ function cordwp_uninstall_site(): void {
 	}
 	delete_option( 'cordwp_oauth_db_version' );
 
+	// Cached data (transients such as the OAuth client cache and the health check) goes too.
+	foreach ( array( '_transient_cordwp_', '_transient_timeout_cordwp_' ) as $prefix ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup.
+		$cached = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $prefix ) . '%' ) );
+		foreach ( $cached as $option ) {
+			delete_option( $option );
+		}
+	}
+
 	if ( '1' !== (string) get_option( 'cordwp_remove_data', '0' ) ) {
 		return;
 	}
@@ -43,6 +52,7 @@ function cordwp_uninstall_site(): void {
 	foreach ( $options as $option ) {
 		delete_option( $option );
 	}
+	delete_metadata( 'user', 0, 'cordwp_dismissed_todos', '', true );
 }
 
 if ( is_multisite() ) {

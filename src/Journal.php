@@ -74,12 +74,12 @@ final class Journal {
 	 */
 	public static function register_type( string $type, array $adapter ): void {
 		if ( ! preg_match( '/^[a-z0-9_\-:]{1,64}$/', $type ) || null !== JournalTypes::adapter( $type ) || in_array( $type, array( 'post', 'option', 'term' ), true ) || str_starts_with( $type, 'meta:' ) ) {
-			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Journal type "%s" is reserved or invalid.', $type ) ), '1.0.1' );
+			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Journal type "%s" is reserved or invalid.', $type ) ), '1.1.0' );
 			return;
 		}
 		foreach ( array( 'current', 'restore', 'remove', 'label' ) as $required ) {
 			if ( ! isset( $adapter[ $required ] ) || ! is_callable( $adapter[ $required ] ) ) {
-				_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Journal type "%1$s" needs a callable "%2$s".', $type, $required ) ), '1.0.1' );
+				_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Journal type "%1$s" needs a callable "%2$s".', $type, $required ) ), '1.1.0' );
 				return;
 			}
 		}

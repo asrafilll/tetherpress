@@ -53,8 +53,7 @@ export function undoSentence( item, supportsRedo ) {
 		);
 	}
 	if ( supportsRedo ) {
-		text +=
-			' ' + __( 'You can redo it later from Activity.', 'cordwp' );
+		text += ' ' + __( 'You can redo it later from Activity.', 'cordwp' );
 	}
 	return text;
 }
@@ -94,10 +93,7 @@ export function useUndo( { onChanged, supportsRedo } ) {
 					? __( 'Change redone.', 'cordwp' )
 					: title
 					? /* translators: %s: title. */ sprintf(
-							__(
-								'Change undone. “%s” is restored.',
-								'cordwp'
-							),
+							__( 'Change undone. “%s” is restored.', 'cordwp' ),
 							title
 					  )
 					: __( 'Change undone.', 'cordwp' );
@@ -164,9 +160,7 @@ export function useUndo( { onChanged, supportsRedo } ) {
  */
 export function RowAction( { item, onUndo, failedTone = 'neutral' } ) {
 	if ( item.kind === 'failed' ) {
-		return (
-			<Badge tone={ failedTone }>{ __( 'Failed', 'cordwp' ) }</Badge>
-		);
+		return <Badge tone={ failedTone }>{ __( 'Failed', 'cordwp' ) }</Badge>;
 	}
 	if ( item.kind === 'no_undo' ) {
 		return <Badge>{ __( 'No undo', 'cordwp' ) }</Badge>;
@@ -213,9 +207,7 @@ export function RowAction( { item, onUndo, failedTone = 'neutral' } ) {
 					  )
 			}
 		>
-			{ item.is_undo
-				? __( 'Redo', 'cordwp' )
-				: __( 'Undo', 'cordwp' ) }
+			{ item.is_undo ? __( 'Redo', 'cordwp' ) : __( 'Undo', 'cordwp' ) }
 		</Button>
 	);
 }

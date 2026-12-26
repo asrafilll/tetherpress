@@ -16,7 +16,7 @@ A pack turns on by itself when its plugin is active. You don't need to set anyth
 
 ## Undo works here too
 
-Every change a pack makes is saved in the history first, like any other change. You can undo it from **CordWP → Activity**, or ask the app to undo it.
+Every change a pack makes is saved in the history first, like any other change. You can undo it from **CordWP → Activity**, or ask the app to undo it. Emails a plugin sends (WooCommerce order emails, for example) cannot be taken back.
 
 If someone changed the same thing after the app did, CordWP asks before it undoes anything.
 

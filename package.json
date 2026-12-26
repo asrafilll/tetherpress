@@ -1,6 +1,6 @@
 {
 	"name": "cordwp",
-	"version": "1.0.1",
+	"version": "1.1.0",
 	"private": true,
 	"description": "CordWP wp-admin app.",
 	"license": "GPL-2.0-or-later",

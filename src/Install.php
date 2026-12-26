@@ -37,17 +37,6 @@ final class Install {
 	public static function maybe_upgrade(): void {
 		if ( get_option( 'cordwp_db_version' ) !== self::DB_VERSION ) {
 			self::create_tables();
-			self::drop_removed();
-		}
-	}
-
-	/** Removes what older versions created: the rate-limit table and the site lock options. */
-	private static function drop_removed(): void {
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Table name is built from $wpdb->prefix.
-		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::table( 'rate' ) ) );
-		foreach ( array( 'cordwp_site_host', 'cordwp_allowed_tiers', 'cordwp_rate_limit', 'cordwp_tier_overrides' ) as $old ) {
-			delete_option( $old );
 		}
 	}
 

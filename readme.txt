@@ -4,17 +4,21 @@ Tags: mcp, ai, ai agent, claude, chatgpt
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let any AI app work on your WordPress site through MCP. Every change is saved, and you can undo it.
+Let AI apps work on your WordPress content through MCP, as you. Each change is saved first, and most can be undone in one click.
 
 == Description ==
 
 CordWP connects your WordPress site to the AI app you already use, such as Claude, ChatGPT, Cursor, VS Code with Copilot, Codex or Gemini CLI. It does this through MCP (Model Context Protocol), the open standard these apps use to talk to other tools.
 
 Once connected, you can ask the AI app to do things on your site in plain words: write a draft, fix a typo on a page, tidy up categories, or tell you which plugins are active.
+
+**What connecting an AI app means**
+
+A connected AI app acts on your site as the WordPress user who connected it, with that user's rights. It can only use what CordWP offers: your content (posts, pages, media, categories, menus and comments) and a short list of everyday settings. It cannot install, activate, update or delete plugins or themes, switch the theme, create or manage users, sign in as anyone, or change sensitive settings such as the site address, the admin email, who can register or whether search engines may index the site. An administrator can pause all AI access, turn off any single ability, and disconnect any app at any time.
 
 **What an AI app can do on your site**
 
@@ -23,17 +27,17 @@ Once connected, you can ask the AI app to do things on your site in plain words:
 * Add images from a web address with alt text, and fix titles, captions and alt text in the media library.
 * Create, rename and assign categories and tags.
 * Add, rename, move and remove menu links.
-* Change everyday settings such as the site title, tagline, time zone, homepage and permalinks. Settings that control security, like the site address or the admin email, stay out of reach.
+* Change everyday settings such as the site title, tagline, time zone, homepage and permalinks. Settings that control security or how the site is reached, like the site address, the admin email or search engine visibility, stay out of reach.
 * Approve, reply to, edit or clean up comments.
 * See who writes on the site, and which plugins and themes are installed (read only).
 
-**Everything is allowed, and everything can be undone.**
+**Everything is on by default, and most changes can be undone in one click.**
 
-CordWP does not ask you to set up permissions. The AI app can use every ability on your site, including abilities added by other plugins. What keeps your site safe is the change history:
+CordWP does not ask you to set up permissions. The AI app can use every ability CordWP offers, plus abilities other plugins add, within the rights of the user who connected it. What keeps your site safe is the change history:
 
-* Every change is saved before it happens, with what it looked like before.
-* You can undo a change from the Activity screen, or ask the AI app to undo it.
-* The few actions that cannot be undone, such as clearing a cache, are marked "No undo" in Activity.
+* Every change CordWP makes is saved before it happens, with what it looked like before.
+* You can undo a change from the Activity screen, or ask the AI app to undo it. Undo never does anything the user could not do directly; for example, it will not publish a post for someone who cannot publish.
+* Some actions cannot be undone, such as clearing a cache, an email another plugin sent, or a tool another plugin adds. Activity marks these "No undo". See Known limits below.
 * Posts an AI app created go to the trash on undo. Nothing is deleted for good.
 * An AI app can try a change first (a "dry run") and show you the before and after without saving it.
 
@@ -53,11 +57,13 @@ CordWP does not ask you to set up permissions. The AI app can use every ability 
 
 * Works on bare WordPress 6.9 and newer, on shared hosting.
 * A Health check finds common hosting problems (for example a server that removes the sign-in header) and fixes most of them for you.
-* Plugin packs for Yoast SEO, Rank Math, Slim SEO, Polylang, WooCommerce, Advanced Custom Fields and Kadence Blocks. A pack turns on only when its plugin is active, and every change it makes can be undone.
+* Plugin packs for Yoast SEO, Rank Math, Slim SEO, Polylang, WooCommerce, Advanced Custom Fields and Kadence Blocks. A pack turns on only when its plugin is active, and its changes are saved in the same history, so you can undo them too.
 
 **Known limits**
 
 * Undo cannot take back what already left your database: emails WooCommerce or another plugin sent, files left on disk, or data another plugin created while it was active.
+* Tools that other plugins add are not part of the change history, so their changes cannot be undone from CordWP.
+* If someone edited the same item after the AI app, undo asks before it overwrites that later edit.
 * Advanced Custom Fields repeater and flexible content fields can be read, but not changed.
 * CordWP is tested on WordPress 6.9 and 7.2.
 
@@ -104,9 +110,13 @@ CordWP itself sends nothing anywhere. There is no phone-home, no tracking and no
 
 = Can I undo what the AI app did? =
 
-Yes. Every change made through CordWP is saved with its previous state. Open CordWP → Activity, pick the change and choose "Undo this change". You can also ask the AI app to undo it. If someone edited the same item after the AI app did, CordWP tells you before it undoes anything.
+Most of it, yes. Every change made through CordWP's own abilities and plugin packs is saved with its previous state. Open CordWP → Activity, pick the change and choose "Undo this change". You can also ask the AI app to undo it. If someone edited the same item after the AI app did, CordWP tells you before it undoes anything.
 
-A few actions cannot be undone because there is nothing to put back, for example clearing a cache or sending an email through another plugin. Activity marks these "No undo".
+Some actions cannot be undone because there is nothing to put back, for example clearing a cache, sending an email through another plugin, or a tool another plugin adds. Activity marks these "No undo".
+
+= Can an AI app take over my site? =
+
+No. A connected AI app works as the user who connected it and only through CordWP's abilities, which cover content and a short list of everyday settings. It cannot install, activate, update or delete plugins or themes, switch the theme, create or manage users, sign in as anyone, or change the site address, the admin email, registration or search engine settings. To stop it, turn off "AI access" or disconnect the app under CordWP → Connected apps.
 
 = Can I stop the AI app from doing certain things? =
 
@@ -154,6 +164,15 @@ Yes. Turn on "Email me a weekly summary" under CordWP → Settings → History. 
 
 == Changelog ==
 
+= 1.1.0 =
+* New name: CordWP. If you installed an earlier version from GitHub under the old name, deactivate and delete it, then install CordWP and connect your AI apps again. Settings and history do not move over.
+* Removed: turning plugins on or off and switching the theme. AI apps can still see which plugins and themes are installed.
+* Safer: AI apps can no longer change search engine visibility.
+* Safer: lists no longer show other people's drafts to users who cannot edit them.
+* Safer: undo never does something you could not do yourself, such as publishing a post when you cannot publish.
+* Safer: an app's sign-in code works exactly once, even when two requests arrive at the same moment.
+* The "AI access" badge in the admin bar shows only to administrators, and setup notices appear only on the Plugins screen.
+
 = 1.0.1 =
 * Tested with WordPress 7.2.
 * Safer database queries: table names go through WordPress's own placeholder.
@@ -168,7 +187,7 @@ Yes. Turn on "Email me a weekly summary" under CordWP → Settings → History. 
 * New: Health check that finds common hosting problems and explains the fix.
 * New: plugin packs for popular plugins, turned on only when their plugin is active.
 * New: activity log of every AI call, with secrets removed.
-* New: work with media, categories and tags, menus, site settings, comments, users, plugins and themes. Every change can be undone.
+* New: work with media, categories and tags, menus, site settings, comments, users, plugins and themes.
 * New: edit one block of a page without rewriting the rest.
 * New: weekly summary email for administrators, sent only when AI apps were busy.
 * New: developer log of failed calls, for when someone is fixing a problem.
@@ -181,6 +200,9 @@ Yes. Turn on "Email me a weekly summary" under CordWP → Settings → History. 
 * First development release: MCP server, off switches, change journal, undo and core post tools.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+New name: CordWP. Installed from GitHub under the old name? Deactivate that version, install CordWP and connect your AI apps again. Turning plugins on or off and switching themes were removed.
 
 = 1.0.1 =
 Works with WordPress 7.2. No changes to how you use it.

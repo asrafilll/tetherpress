@@ -50,10 +50,7 @@ function AppCard( { conn, onDisconnect, onSeeChanges } ) {
 		conn.type === 'oauth'
 			? __( 'Sign-in link', 'cordwp' )
 			: sprintf(
-					/* translators: %s: key name. */ __(
-						'Key “%s”',
-						'cordwp'
-					),
+					/* translators: %s: key name. */ __( 'Key “%s”', 'cordwp' ),
 					conn.label
 			  );
 	return (

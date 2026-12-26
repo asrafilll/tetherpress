@@ -161,10 +161,7 @@ export default function Home() {
 				  } )
 				: api( `/health/fix/${ a.id }`, { method: 'POST' } ).then( () =>
 						notify.success(
-							__(
-								'Fixed. AI apps can sign in now.',
-								'cordwp'
-							)
+							__( 'Fixed. AI apps can sign in now.', 'cordwp' )
 						)
 				  );
 		req.then( () => reload( { quiet: true } ) )
@@ -258,10 +255,7 @@ export default function Home() {
 							/>
 						</span>
 						<p className="text-14 font-medium text-ink2">
-							{ __(
-								'Nothing needs you right now.',
-								'cordwp'
-							) }
+							{ __( 'Nothing needs you right now.', 'cordwp' ) }
 						</p>
 					</Card>
 				) }
@@ -312,10 +306,7 @@ export default function Home() {
 										variant="primary"
 										onClick={ () => navigate( '/connect' ) }
 									>
-										{ __(
-											'Connect an AI app',
-											'cordwp'
-										) }
+										{ __( 'Connect an AI app', 'cordwp' ) }
 									</Button>
 								)
 							}
