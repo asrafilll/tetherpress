@@ -95,8 +95,17 @@ final class Plugin {
 		return $trigger;
 	}
 
-	/** Shown on WordPress older than 6.9. */
+	/** Shown on WordPress older than 6.9, on the Plugins screen only, to people who manage plugins. */
 	public static function notice_needs_wp_69(): void {
+		if ( ! self::on_plugins_screen() ) {
+			return;
+		}
 		echo '<div class="notice notice-error"><p>' . esc_html__( 'CordWP needs WordPress 6.9 or newer (the Abilities API).', 'cordwp' ) . '</p></div>';
+	}
+
+	/** True on the Plugins screen for people who can manage plugins: the one place setup notices appear. */
+	public static function on_plugins_screen(): bool {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		return $screen && in_array( $screen->id, array( 'plugins', 'plugins-network' ), true ) && current_user_can( 'activate_plugins' );
 	}
 }

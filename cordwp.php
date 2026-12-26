@@ -33,6 +33,11 @@ if ( ! is_readable( $cordwp_autoload ) ) {
 	add_action(
 		'admin_notices',
 		static function (): void {
+			// Only on the Plugins screen, to people who manage plugins.
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			if ( ! $screen || 'plugins' !== $screen->id || ! current_user_can( 'activate_plugins' ) ) {
+				return;
+			}
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'CordWP is missing its vendor folder. Run "composer install" or install a release zip.', 'cordwp' ) . '</p></div>';
 		}
 	);

@@ -3,7 +3,8 @@
  * The sign-in page an AI app opens: Allow, Done, Paused, No rights and Error states.
  * Matches design/tetherpress.lembar "Sign-in · Allow v2" and the Sign-in state row.
  *
- * No external fonts, scripts or CDNs; everything is inline and escaped.
+ * No external fonts, scripts or CDNs. The styles are a registered style handle with
+ * wp_add_inline_style(), printed in the head with wp_print_styles(); text is escaped.
  *
  * @package CordWP
  */
@@ -152,7 +153,7 @@ final class ConsentPage {
 			. '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
 			. '<meta name="referrer" content="no-referrer">'
 			. '<title>' . esc_html( $title . ' · ' . self::site_name() ) . '</title>' . $head_extra
-			. '<style>' . self::css() . '</style></head><body>'
+			. self::styles() . '</head><body>'
 			. $body
 			. '<footer><span class="brand">' . self::icon( 'link', 12 ) . '</span>' . esc_html__( 'Secured by CordWP · open source', 'cordwp' ) . '</footer>'
 			. '</body></html>';
@@ -166,6 +167,18 @@ final class ConsentPage {
 		$response->header( 'Referrer-Policy', 'no-referrer' );
 		$response->header( 'Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src https: http: data:; frame-ancestors 'none'; base-uri 'none'" );
 		return $response;
+	}
+
+	/** The page's styles, through the WordPress styles API (no hand-written style tag). */
+	private static function styles(): string {
+		$styles = wp_styles();
+		wp_deregister_style( 'cordwp-consent' );
+		$styles->done = array_values( array_diff( $styles->done, array( 'cordwp-consent' ) ) );
+		wp_register_style( 'cordwp-consent', false, array(), CORDWP_VERSION );
+		wp_add_inline_style( 'cordwp-consent', self::css() );
+		ob_start();
+		wp_print_styles( array( 'cordwp-consent' ) );
+		return (string) ob_get_clean();
 	}
 
 	private static function site_name(): string {
