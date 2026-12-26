@@ -21,7 +21,7 @@ function cordwp_uninstall_site(): void {
 	}
 
 	// Sign-in tokens are credentials: always remove them, even when history is kept.
-	foreach ( array( 'oauth_clients', 'oauth_tokens' ) as $table ) {
+	foreach ( array( 'oauth_clients', 'oauth_tokens', 'oauth_codes' ) as $table ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Our own tables.
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'cordwp_' . $table ) );
 	}

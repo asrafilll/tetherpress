@@ -255,6 +255,17 @@ async function main() {
 	const afterReuse = await mcp(tok.body.access_token, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'x', version: '0' } });
 	check(afterReuse.status === 401, 'reusing a code revokes the tokens it issued');
 
+	// 8b. Two exchanges of one code at the same moment: at most one gets tokens, and none stay valid.
+	const raceFlow = await getCode(admin, clientId);
+	const raceParams = { grant_type: 'authorization_code', code: raceFlow.code, client_id: clientId, redirect_uri: REDIRECT, code_verifier: raceFlow.verifier, resource: mcpUrl };
+	const race = await Promise.all([tokenRequest(raceParams), tokenRequest(raceParams), tokenRequest(raceParams)]);
+	const winners = race.filter((r) => r.status === 200);
+	check(winners.length <= 1 && race.filter((r) => r.status === 400).length >= 2, 'concurrent exchanges of one code: only one can win', race.map((r) => r.status));
+	for (const w of winners) {
+		const still = await mcp(w.body.access_token, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'x', version: '0' } });
+		check(still.status === 401, 'a replayed code revokes the tokens the winning exchange got');
+	}
+
 	// 9. Refresh with rotation; reuse of an old refresh token ends the whole grant.
 	const flow2 = await getCode(admin, clientId);
 	const t2 = (await tokenRequest({ grant_type: 'authorization_code', code: flow2.code, client_id: clientId, redirect_uri: REDIRECT, code_verifier: flow2.verifier, resource: mcpUrl })).body;
